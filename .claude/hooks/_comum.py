@@ -27,7 +27,11 @@ def block(message: str) -> None:
 
 
 def project_dir() -> Path:
-    return Path(os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd())
+    path = str(os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd())
+    # O vitest quebra todas as suítes quando a letra da unidade do Windows vem minúscula.
+    if Path(path).drive.endswith(":"):
+        path = path[0].upper() + path[1:]
+    return Path(path)
 
 
 def is_sensitive(path: str) -> bool:
