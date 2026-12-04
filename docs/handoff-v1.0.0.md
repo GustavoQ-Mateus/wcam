@@ -64,3 +64,20 @@ Relatórios em `docs/relatorio-v1.0.0-app.md`, `docs/relatorio-v1.0.0-agent.md` 
   - manter downloads (CSV e PNG) e `<input type=file>` funcionando;
   - `IsZoomControlEnabled = false`, para o zoom da página não disputar com o Ctrl+roda do editor;
   - decidir o menu de contexto padrão, as teclas do navegador (F5, Ctrl+P) e as DevTools: desligados no build de Release.
+
+## Adendo de 2026-12-04 (interface em Avalonia, ADR 0025)
+
+A ADR 0025 substitui a ADR 0024 e a parte de WinUI e WebView2 da ADR 0022. Na sessão app valem agora as regras abaixo, e os itens 2 e 3 da "Sessão app" e o adendo da WebView2 deixam de valer.
+
+- Terminal da sessão app: `app1.0.0`. O WCam do usuário não roda mais pelo `wcam1.0.0`; antes de usar as portas 8080 e 8443 ou a câmera, fale comigo.
+- Em `feature/windows-app-app`, a interface em WinUI 3 e a WebView2 saem. Ficam o ciclo de vida do agente (processo filho, Job Object, `--child`, `GET /api/health`), a prioridade e o instalador.
+- As páginas React do atalho em `feature/windows-app-web` são descartadas e não entram na integração. A sessão web não tem trabalho nesta versão além do `version` 1.0.0.
+
+Ordem da sessão app, cada etapa entregue ao usuário antes da seguinte:
+
+1. **Identidade visual** em `docs/design-v1.0.0.md`: marca e logo, ícone do app (bandeja, barra de tarefas e instalador), tipografia, grade, componentes e movimento, a partir dos tokens de §5.6. Skill `taste-skill` para a direção e `impeccable` (`shape`) para as telas.
+2. **Protótipo Avalonia executável** (12.x, versão confirmada no Context7) que o usuário abre com um comando: janela com barra de título própria, navegação e a tela principal com dados falsos. No spike, confirmar o Native AOT e o publish sem avisos e me mandar os números.
+3. **Telas finais** ligadas à API do console (HTTP e SSE em `127.0.0.1:8080`): QR, estado da conexão, prévia pela seção `Local\WCamFrames` (ADR 0023), controles, biblioteca e linha do tempo. Bandeja em Avalonia, com "Iniciar com o Windows".
+4. **Atalho na tela**: ícone de câmera pequeno e quadrado que só aparece com o Ctrl pressionado e o mouse perto da borda; painel moderno com animação de entrada e saída e um ícone em cada botão; prévia flutuante; exclusão de captura de tela. Skills `emil-design-eng`, `animate` e `review-animations`.
+
+Textos novos sempre por `locales/` e com as chaves pedidas a mim antes. Contrato sem mudança: se a janela precisar de algo que a API do console não tem, me peça primeiro.
