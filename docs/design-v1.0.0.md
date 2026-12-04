@@ -2,7 +2,65 @@
 
 Registro das decisões de interface da sessão app na v1.0.0, com a skill que guiou cada uma (CLAUDE.md, seção Front). Tokens de `docs/planejamento.md` §5.6.
 
+## Identidade visual (ADR 0025)
+
+Etapa 1 do adendo de 2026-12-04. A rodada de perguntas do `impeccable shape` foi substituída pela spec v1.0.0 (emenda de 2026-11-23), pela ADR 0025 e pela crítica do usuário à primeira versão ("parece uma página com partes soltas, sem marca"), como no design v0.8.0. Suposições marcadas com (S); o usuário valida no protótipo da etapa 2.
+
+### Brief (`impeccable shape`)
+
+1. **Quem e quando.** Uma pessoa antes e durante uma reunião, no PC, olhando o WCam de relance: "o celular está saindo como câmera?". Modo Operate: ler o estado em menos de um segundo e agir em um clique. Uso longo só na biblioteca de vídeo.
+2. **Resultado.** O app parece um produto, não um console embutido: tem marca, uma moldura própria e as mesmas formas em todo lugar (janela, bandeja, atalho, instalador).
+3. **O que é só do WCam.** O celular vira a lente do PC. A marca é a lente; o tally "ao vivo" é o único ponto de cor. Nenhum concorrente usa a combinação lente branca em preto absoluto com um ponto verde de câmera em uso.
+4. **Anti-objetivos.** Nada de cara de página (cards soltos, rolagem de documento), nada de visual do Windows padrão, nada de cor na moldura, sombras, gradientes, vidro ou ícone em quadrado colorido.
+5. **Fora desta etapa.** Telas finais, textos novos (pedidos ao orquestrador antes) e movimento fino do atalho (etapa 4).
+
+### Direção (`taste-skill`, telas de app)
+
+Sorteio `draw.mjs --app --kind devtools --theme dark`, semente 1383414487, entre `achromatic-ledger`, `data-terminal` e `framed-sheet` mais o estilo pedido pelo planejamento. Escolhido **`true-black-flat`**, porque é o estilo já fixado em §5.6 e porque o WCam é consultado de relance no escuro de uma reunião. O movimento do estilo: elevação só por luminosidade (`--ground` #000, `--surface` #111, `--raised` #2a2a2a), sem borda nem sombra, item ativo da navegação marcado só pelo texto indo de `--muted` a `--ink`, ação principal por inversão (pílula branca de 36 px com texto preto).
+
+Troca em relação à folha sorteada, por causa da paleta do projeto: o verde-limão sorteado (#c6f24e) sai e fica `--data` #3ecf8e, que já é a tally e o positivo em §5.6. Orçamento de cor da folha mantido: no máximo 3% da tela, e o verde nunca em botão, aba ou navegação.
+
+**Rosto do produto** (a folha exige um): a prévia da câmera é o elemento principal da janela, grande, sem moldura, com a tally em `--data` sobre ela. É o que só o WCam tem.
+
+### Marca
+
+- **Símbolo:** quadrado de cantos arredondados (raio de 25% do lado) em `--surface`, com uma lente: anel branco (`--ink`) de espessura 1/20 do lado, miolo `--ground` e pupila `--raised`. No canto superior direito, o ponto de tally em `--data`, no lugar do flash dos ícones de câmera de celular, sem copiar o de nenhuma marca. Arquivos em `docs/marca/wcam-icone.svg` (256 px) e `docs/marca/wcam-icone-16.svg` (desenho próprio para 16 px: sem pupila, anel de 1,5 px).
+- **Logotipo:** símbolo mais "WCam" em Inter 600, espaçamento -0,03 em, sempre em `--ink` sobre `--ground` (`docs/marca/wcam-logotipo.svg`). O símbolo sozinho é a marca em espaço pequeno.
+- **Variações de estado** (bandeja e atalho na tela): o ponto do canto troca pelas formas de estado de §5.4, nunca só pela cor: círculo cheio `--data` ao vivo, quadrado `--ink` congelada, duas barras `--warning` câmera desligada, círculo vazado `--muted` sem celular, triângulo `--negative` problema, triângulo de reprodução `--ink` vídeo.
+- **Onde aparece:** `.ico` do app e da barra de tarefas (16, 20, 24, 32, 48, 256), bandeja (16 e 20 com o estado), atalho na tela, instalador (imagem pequena do assistente) e barra de título da janela. Gerados a partir dos SVG na etapa 2.
+
+### Tipografia
+
+- **Inter** (OFL), embutida no app pelo Avalonia (`avares://`), pesos 400, 500 e 600. Fallback Segoe UI Variable. Uma família só.
+- Escala (px a 100%): título 20/600, seção 16/600, número de destaque 24/600, corpo 14/400, apoio 12/400. Nada acima de 600; sem caixa alta espaçada; tabulares (`tnum`) em todo número que muda (tempo, fps, tamanhos).
+- Texto corrido em `--ink`; `--muted` para rótulos, `--faint` para terciário e indisponível.
+
+### Grade e moldura
+
+- **Janela:** sem moldura do sistema. Barra de título própria de 48 px em `--ground` com o símbolo (20 px), o nome do celular conectado ou o estado em texto, e os botões de janela à direita. Navegação lateral de 210 px no mesmo `--ground`, separada por filete `--rule` de 1 px; itens com 34 px de passo, ícone de 16 px mais rótulo: Câmera, Vídeo (biblioteca e linha do tempo), Detalhes e Ajustes (S).
+- **Área de trabalho:** unidade de 4 px; espaço único de 14 px entre blocos e 22 px de respiro interno; painéis em `--surface` com raio de 20 px, aninhados em `--raised` com raio 12 px. Margem de 28 px até a navegação e a borda.
+- **Tela Câmera:** a prévia ocupa a largura útil em 16:9, como peça principal; ao lado ou abaixo (conforme a largura), a coluna de controles e o estado. Sem celular conectado, o QR toma o lugar da prévia, no mesmo tamanho, para a tela não mudar de forma.
+- Tamanho mínimo da janela 960x600 (S); abaixo de 1200 de largura a coluna de controles desce para baixo da prévia.
+
+### Componentes
+
+- **Botão principal:** pílula `--ink` com texto `--ground`, 36 px, uma por tela. **Secundário:** pílula `--raised` com texto `--ink`. **Desabilitado:** texto `--faint`, sem fundo extra.
+- **Botão de controle** (pausar, congelar, trocar câmera, vídeo): quadrado de 64 px em `--raised`, raio 16, ícone de 20 px e rótulo curto de 12 px embaixo. Estado aceso por inversão (fundo `--ink`, ícone e texto `--ground`), não por cor. O mesmo componente no painel do atalho.
+- **Pílula de estado:** 24 px, texto 12/500, com a forma de estado antes do texto, sobre o tint correspondente (`--positive-tint`, `--warning-tint`, `--negative-tint`) ou `--raised` no neutro.
+- **Ícones:** traço de 1,5 px, cantos arredondados, desenhados em grade de 20 px como geometria do Avalonia (sem fonte de ícones de terceiros) (S).
+- **Foco:** anel `--focus` de 2 px com 2 px de afastamento, em tudo que recebe teclado.
+- **Sobre o vídeo:** só `--scrim` como fundo de texto e controle.
+
+### Movimento
+
+- Duração curta, com função: troca de tela da navegação 120 ms (opacidade), botão aceso 90 ms, painel do atalho 160 ms na entrada e 110 ms na saída, saindo do ícone (escala de 0,96 a 1 e opacidade) com ease-out. Nada em laço, nada decorativo; a tally não pisca.
+- Com "Efeitos de animação" desligado no Windows, tudo instantâneo.
+- Detalhes do atalho ficam para a etapa 4 (`emil-design-eng`, `animate`, `review-animations`).
+
 ## Atalho na tela: brief do `impeccable shape`
+
+> Superado pela ADR 0025 e pela emenda da spec de 2026-11-23 (ícone quadrado com lente, escondido até o Ctrl, painel de botões com ícone). Mantido como histórico; o novo brief do atalho entra na etapa 4.
+
 
 A rodada de perguntas da skill foi substituída pela spec v1.0.0 §1.1 e pelo planejamento §5, como no design v0.8.0; o brief foi aprovado pelo orquestrador em 2026-11-23. Suposições marcadas com (S). Pela ADR 0024, o desenho passou para páginas React do `web`; o comportamento de janela abaixo continua com o app.
 
