@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-04T23:35:57.202Z",
+        "reason": "identidade aprovada pelo usuário em 2026-12-04 (docs/design-v1.0.0.md, Tipografia)"
+      }
+    ]
+  }
+}

@@ -57,6 +57,19 @@ Troca em relação à folha sorteada, por causa da paleta do projeto: o verde-li
 - Com "Efeitos de animação" desligado no Windows, tudo instantâneo.
 - Detalhes do atalho ficam para a etapa 4 (`emil-design-eng`, `animate`, `review-animations`).
 
+### Etapa 2, segunda rodada: três direções da tela principal (2026-12-04)
+
+O usuário reprovou o primeiro protótipo Avalonia (`app/src/Wcam.Prototype`, mantido): estrutura de painel genérico com menu lateral, cards e pílulas, botões sem personalidade. Esta rodada é feita em mockup estático (HTML renderizado para PNG pelo Edge sem janela), sem código Avalonia até a escolha. Arquivos em `docs/capturas/v1.0.0-direcoes/`. A foto da prévia é CC0, "Free close view man working", via rawpixel.
+
+| Decisão | Skill |
+|---|---|
+| Descartar menu lateral, cards e pílulas; uma estrutura própria por direção, a partir de referências de apps de câmera e de vídeo (Halide e o app de câmera da Blackmagic; mesa ATEM e Stream Deck; Teenage Engineering e Opal Composer) | `taste-skill` (telas de app, folha `true-black-flat`) |
+| Três direções: A "Visor" (prévia de ponta a ponta, faixa de teclas com o botão de desligar no centro, como um obturador), B "Mesa de corte" (monitor de programa com moldura de tally, fileira de fontes, painel de teclas), C "Lente" (estado em tipografia de 64 px e controles em anel, ecoando o anel da marca) | `taste-skill` |
+| Crítica de cada direção: avaliação de design numa sessão isolada mais o detector. A Inter, marcada como "fonte batida", foi ignorada por ser a identidade aprovada | `impeccable critique` |
+| Correções da crítica: em A, o botão central fica neutro (o verde é só estado) e os rótulos não se sobrepõem mais; em B, as barrinhas sem sentido saem, os controles ficam ao lado do topo do monitor e mostram o estado em texto ("Congelada, toque para soltar"), e a câmera frontal ganha ícone de câmera; em C, o anel ativo vira disco preenchido, a fileira fica com cinco anéis numa linha e o conteúdo fica centralizado na vertical | `impeccable critique` |
+
+Notas da crítica, antes das correções: A 22/40, B 26/40, C 25/40. A crítica apontou a B como a mais forte. Depois da escolha do usuário entram `emil-design-eng` e o código.
+
 ## Atalho na tela: brief do `impeccable shape`
 
 > Superado pela ADR 0025 e pela emenda da spec de 2026-11-23 (ícone quadrado com lente, escondido até o Ctrl, painel de botões com ícone). Mantido como histórico; o novo brief do atalho entra na etapa 4.

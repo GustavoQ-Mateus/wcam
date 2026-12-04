@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>WCam, direção A, Visor</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .stage { position: relative; display: grid; grid-template-rows: 1fr 128px; }
+  .view { position: relative; margin: 0 16px; overflow: hidden; }
+  .view .photo { position: absolute; inset: 0; }
+  .osd { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: flex-start; justify-content: space-between; padding: 20px 24px; }
+  .tally { display: flex; align-items: center; gap: 10px; background: var(--ground); padding: 10px 16px 10px 14px; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+  .tally i { width: 12px; height: 12px; border-radius: 50%; background: var(--data); }
+  .source { background: var(--scrim); padding: 8px 12px; font-size: 13px; }
+  .format { position: absolute; right: 24px; bottom: 20px; background: var(--scrim); padding: 8px 12px; font-size: 13px; color: var(--muted); }
+  .tabs { display: flex; gap: 24px; margin-left: 28px; }
+  .tabs b { font-weight: 500; color: var(--muted); }
+  .tabs b.on { color: var(--ink); }
+  .dock { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 16px; }
+  .keys { display: flex; gap: 2px; }
+  .keys.right { justify-content: flex-end; }
+  .key { width: 168px; height: 64px; background: var(--surface); display: flex; align-items: center; gap: 12px; padding: 0 18px; font-weight: 500; }
+  .key:first-child { border-radius: 14px 0 0 14px; }
+  .key:last-child { border-radius: 0 14px 14px 0; }
+  .key.on { background: var(--ink); color: var(--ground); }
+  .key.quiet { color: var(--muted); margin-left: 24px; border-radius: 14px; }
+  .key small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+  .center { display: grid; justify-items: center; gap: 8px; margin: 0 28px; }
+  .shutter { width: 80px; height: 80px; border-radius: 50%; border: 4px solid var(--ink); display: grid; place-items: center; }
+  .shutter span { width: 60px; height: 60px; border-radius: 50%; background: var(--raised); display: grid; place-items: center; color: var(--ink); }
+  .center b { font-size: 12px; font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="window">
+  <header class="titlebar"><span data-icon="mark"></span>
+    <span class="name">WCam</span>
+    <nav class="tabs"><b class="on">Câmera</b><b>Vídeos</b><b>Ajustes</b></nav>
+    <div class="caption" data-icon="caption"></div>
+  </header>
+  <main class="stage">
+    <section class="view">
+      <div class="photo"></div>
+      <div class="osd">
+        <div class="tally"><i></i>Ao vivo nos apps</div>
+        <div class="source">iPhone · câmera traseira</div>
+      </div>
+      <div class="format">1920 × 1080 · 30 quadros/s</div>
+    </section>
+    <footer class="dock">
+      <div class="keys">
+        <div class="key" data-icon="swap">Trocar</div>
+        <div class="key" data-icon="freeze"><span>Congelar<small>imagem em movimento</small></span></div>
+      </div>
+      <div class="center"><div class="shutter"><span data-icon="off"></span></div><b>Desligar câmera</b></div>
+      <div class="keys right">
+        <div class="key" data-icon="play"><span>Usar vídeo<small>no lugar da câmera</small></span></div>
+        <div class="key quiet" data-icon="unplug">Desconectar</div>
+      </div>
+    </footer>
+  </main>
+</div>
+<script src="icons.js"></script>
+</body>
+</html>
