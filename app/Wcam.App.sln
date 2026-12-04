@@ -11,6 +11,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Wcam.App.Tests", "tests\Wcam.App.Tests\Wcam.App.Tests.csproj", "{5AF423A1-C3F0-4303-965F-3498FA02DFDC}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Wcam.Prototype", "src\Wcam.Prototype\Wcam.Prototype.csproj", "{6310EE84-2928-4A1B-A96D-E448778672B1}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -45,6 +47,18 @@ Global
 		{5AF423A1-C3F0-4303-965F-3498FA02DFDC}.Release|x64.Build.0 = Release|x64
 		{5AF423A1-C3F0-4303-965F-3498FA02DFDC}.Release|x86.ActiveCfg = Release|x64
 		{5AF423A1-C3F0-4303-965F-3498FA02DFDC}.Release|x86.Build.0 = Release|x64
+		{6310EE84-2928-4A1B-A96D-E448778672B1}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{6310EE84-2928-4A1B-A96D-E448778672B1}.Debug|Any CPU.Build.0 = Debug|x64
+		{6310EE84-2928-4A1B-A96D-E448778672B1}.Debug|x64.ActiveCfg = Debug|x64
+		{6310EE84-2928-4A1B-A96D-E448778672B1}.Debug|x64.Build.0 = Debug|x64
+		{6310EE84-2928-4A1B-A96D-E448778672B1}.Debug|x86.ActiveCfg = Debug|x64
+		{6310EE84-2928-4A1B-A96D-E448778672B1}.Debug|x86.Build.0 = Debug|x64
+		{6310EE84-2928-4A1B-A96D-E448778672B1}.Release|Any CPU.ActiveCfg = Release|x64
+		{6310EE84-2928-4A1B-A96D-E448778672B1}.Release|Any CPU.Build.0 = Release|x64
+		{6310EE84-2928-4A1B-A96D-E448778672B1}.Release|x64.ActiveCfg = Release|x64
+		{6310EE84-2928-4A1B-A96D-E448778672B1}.Release|x64.Build.0 = Release|x64
+		{6310EE84-2928-4A1B-A96D-E448778672B1}.Release|x86.ActiveCfg = Release|x64
+		{6310EE84-2928-4A1B-A96D-E448778672B1}.Release|x86.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -52,5 +66,6 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{F10CD49B-0CF6-477D-9FF5-4634BB084E9F} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{5AF423A1-C3F0-4303-965F-3498FA02DFDC} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{6310EE84-2928-4A1B-A96D-E448778672B1} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 	EndGlobalSection
 EndGlobal
