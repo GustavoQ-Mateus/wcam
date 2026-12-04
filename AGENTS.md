@@ -22,7 +22,7 @@ Fontes da verdade, nesta ordem:
 - Nunca declare pronto o que não foi verificado. Mostre a evidência, como a saída dos testes, o comando rodado ou o print da tela. O que não deu para verificar é dito explicitamente.
 - Interface só é dada como pronta depois de vista no navegador, e no celular real quando for o `/cam`. No WCam há um tema só, o escuro (`docs/planejamento.md` §5.6).
 - Não leia, não imprima e não copie segredos, `.env`, chaves, certificados ou tokens.
-- Não altere README, contrato, schema, pipeline de CI nem este arquivo sem pedido explícito. Encontrou algo desatualizado, avise. No WCam, o orquestrador altera o contrato junto com a spec aprovada, antes do código.
+- Não altere contrato, schema, pipeline de CI nem este arquivo sem pedido explícito. O README e a vitrine só mudam no fechamento de spec, conforme a seção 2, ou com pedido explícito. Encontrou algo desatualizado, avise. No WCam, o orquestrador altera o contrato junto com a spec aprovada, antes do código.
 - Em projeto com mais de um serviço, a sessão na raiz é a orquestradora. Ela escreve specs, handoffs em `docs/handoff-*.md` e revisa diffs, sem implementar. Cada sessão implementadora mexe só no seu escopo e fecha o trabalho em `docs/relatorio-*.md`.
 
 ## 2. Spec-Driven Development
@@ -36,6 +36,8 @@ Estrutura de `docs/` no WCam:
 | `docs/contrato.md` | Contrato entre `web`, `agent` e `app`: rotas HTTP, eventos SSE, mensagens do DataChannel, variáveis de ambiente |
 | `docs/backlog.md` | Ideias ainda não validadas, com os princípios e a validação de cada uma |
 | `docs/handoff-*.md`, `docs/relatorio-*.md`, `docs/design-*.md` | Envio de trabalho às sessões, fechamento de cada sessão e decisões de design por versão |
+| `docs/vitrine.md` | Ficha de divulgação do projeto, atualizada a cada spec entregue, base dos posts e do currículo |
+| `docs/midia/` | Prints, GIFs e vídeos curtos usados no README e nos posts |
 
 Regras:
 - Fluxo da spec: `Status: Draft`, o autor aprova e passa para `Aprovada`, vem o código, e ela fecha como `Entregue` com changelog e o resultado da verificação de cada critério.
@@ -44,6 +46,12 @@ Regras:
 - Toda spec traz, na medida do que ela toca: critérios de aceite testáveis, impacto em contrato e schema, impacto em segurança e como verificar.
 - Contrato primeiro. Mudou rota, evento ou mensagem, muda o `docs/contrato.md` na mesma spec, antes do código.
 - ADR aceita trava a decisão. Mudar exige ADR nova que substitua a anterior.
+- Toda spec marca, no cabeçalho, a classificação de divulgação: `Post` quando entrega algo visível, `Agrupa` quando vira post junto com a próxima e `Interno` quando não vira post.
+- Spec só fecha como `Entregue` com a documentação pública em dia:
+  - `README.md` em inglês e `README.pt-BR.md` em português, com a mesma estrutura, atualizados com o que a spec mudou.
+  - `docs/vitrine.md` atualizado.
+  - Mídias novas salvas em `docs/midia/`, nunca soltas na raiz.
+- README e vitrine só afirmam o que existe no código. Número só entra se foi medido em teste, benchmark ou documento do repositório.
 
 ## 3. Arquitetura
 - O estilo do WCam é um monorepo (ADR 0001) com um agente local modular por domínio (ADR 0002), um front React com duas superfícies (ADR 0007), a câmera nativa em C# (ADR 0011) e o app Windows em C#.
