@@ -81,3 +81,28 @@ Ordem da sessão app, cada etapa entregue ao usuário antes da seguinte:
 4. **Atalho na tela**: ícone de câmera pequeno e quadrado que só aparece com o Ctrl pressionado e o mouse perto da borda; painel moderno com animação de entrada e saída e um ícone em cada botão; prévia flutuante; exclusão de captura de tela. Skills `emil-design-eng`, `animate` e `review-animations`.
 
 Textos novos sempre por `locales/` e com as chaves pedidas a mim antes. Contrato sem mudança: se a janela precisar de algo que a API do console não tem, me peça primeiro.
+
+## Adendo de 2026-12-05 (tela principal aprovada)
+
+O usuário reprovou o protótipo e as três direções da etapa 2. Ele aprovou a tela principal desenhada pelo orquestrador no protótipo clicável https://claude.ai/artifact/3HiSTYyucdfzK8kg1qtHHV. Essa tela é a referência da etapa 3. As direções A, B e C de `docs/capturas/v1.0.0-direcoes/` ficam superadas.
+
+Estrutura:
+- Barra de título de 48 px com a marca à esquerda, "Ajustes" à direita e os botões da janela. Não há abas. Os vídeos não têm tela própria.
+- Faixa de estado no topo, com o indicador, o título do estado e uma frase. O "Desconectar" fica fixo à direita dessa faixa, e nada embaixo o empurra.
+- Prévia grande à esquerda, reta e sem cantos arredondados. Sem celular conectado, ela vira o QR com a instrução.
+- Coluna de controles à direita, com até 300 px e sem caixas em volta:
+  - "Origem" com Câmera traseira, Câmera frontal e Vídeos, uma opção por linha;
+  - "Imagem" com Congelar e Desligar câmera;
+  - "Detalhes" recolhido no fim, e só ali aparecem as métricas e "iPhone, Safari" (o `deviceName`).
+- Ao escolher Vídeos, a linha do tempo aparece embaixo da prévia, na mesma tela.
+
+Regras:
+- Escala de cantos: 12 px em painéis, 8 px em botões e 0 na prévia.
+- Ícones só do Lucide: Camera, User, Film, Snowflake, VideoOff, Unplug, Info e Settings.
+- Botões de 44 px de altura com rótulo numa linha. Opção ligada em branco com texto preto, desligada em `--surface`.
+- O indicador de estado muda de forma, não só de cor: círculo verde ao vivo, quadrado branco congelada, anel cinza desligada e anel tracejado esperando.
+- Texto sem nome de app de reunião: só "os apps". O celular aparece como "celular" e a marca só em Detalhes.
+
+Pedidos do usuário para a etapa de acabamento:
+- Congelar e Desligar câmera com animação ao ligar e desligar (`emil-design-eng` e `animate`).
+- A linha do tempo no formato de editor de vídeo, com o Clipchamp como referência de forma, sem copiar o visual: régua de tempo, clipes com miniaturas em sequência, alças de corte nas pontas, cursor de reprodução com alça, zoom da linha e arrastar para reordenar. O protótipo atual da linha do tempo é só um lugar marcado.
