@@ -346,5 +346,13 @@
   "app.timeline_saved": "Vídeos guardados",
   "app.timeline_in_line": "Na linha",
   "app.timeline_zoom": "Aproximar a linha do tempo",
-  "app.timeline_shortcuts": "Espaço pausa · S divide no cursor · Delete exclui o trecho · Ctrl e roda aproximam"
+  "app.timeline_shortcuts": "Espaço pausa · S divide no cursor · Delete exclui o trecho · Ctrl e roda aproximam",
+  "app.pause_picture": "Pausar imagem",
+  "app.resume_picture": "Continuar imagem",
+  "app.status_paused": "Imagem pausada",
+  "app.status_paused_text": "Os apps continuam vendo o último quadro até você continuar.",
+  "app.connected_for": "Conectado há {duration}",
+  "app.duration_seconds": "{seconds} s",
+  "app.duration_minutes": "{minutes} min {seconds} s",
+  "app.duration_hours": "{hours} h {minutes} min"
 }

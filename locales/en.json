@@ -346,5 +346,13 @@
   "app.timeline_saved": "Saved videos",
   "app.timeline_in_line": "In the timeline",
   "app.timeline_zoom": "Zoom the timeline",
-  "app.timeline_shortcuts": "Space pauses · S splits at the playhead · Delete removes the clip · Ctrl and the wheel zoom"
+  "app.timeline_shortcuts": "Space pauses · S splits at the playhead · Delete removes the clip · Ctrl and the wheel zoom",
+  "app.pause_picture": "Pause picture",
+  "app.resume_picture": "Resume picture",
+  "app.status_paused": "Picture paused",
+  "app.status_paused_text": "Your apps keep seeing the last frame until you resume.",
+  "app.connected_for": "Connected for {duration}",
+  "app.duration_seconds": "{seconds} s",
+  "app.duration_minutes": "{minutes} min {seconds} s",
+  "app.duration_hours": "{hours} h {minutes} min"
 }
