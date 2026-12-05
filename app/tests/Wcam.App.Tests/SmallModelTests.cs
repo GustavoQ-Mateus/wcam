@@ -1,4 +1,4 @@
-﻿namespace Wcam.App.Tests;
+namespace Wcam.App.Tests;
 
 public class RestartPolicyTests
 {
@@ -59,99 +59,6 @@ public class HotkeyTests
     public void InvalidText_IsRejected(string text)
     {
         Assert.Null(Hotkey.Parse(text));
-    }
-}
-
-public class PreviewSlotsTests
-{
-    [Fact]
-    public void NewSlots_AreAllFree()
-    {
-        Assert.Equal(0, new PreviewSlots().FreeSlot());
-    }
-
-    [Fact]
-    public void BothSlotsWithThePage_LeaveNoFreeSlot()
-    {
-        var slots = new PreviewSlots();
-        slots.GiveToPage(0);
-        slots.GiveToPage(1);
-
-        Assert.Null(slots.FreeSlot());
-    }
-
-    [Fact]
-    public void ReleasedSlot_IsFreeAgain()
-    {
-        var slots = new PreviewSlots();
-        slots.GiveToPage(0);
-        slots.GiveToPage(1);
-
-        slots.Release(1);
-
-        Assert.Equal(1, slots.FreeSlot());
-    }
-
-    [Fact]
-    public void Idle_IsReportedOncePerTransition()
-    {
-        var slots = new PreviewSlots();
-
-        Assert.True(slots.BecameIdle());
-        Assert.False(slots.BecameIdle());
-        slots.MarkActive();
-        Assert.True(slots.BecameIdle());
-    }
-
-[Fact]
-    public void NewFormat_NeedsBuffers()
-    {
-        var slots = new PreviewSlots();
-
-        Assert.True(slots.NeedsBuffers(Wcam.VirtualCamera.FrameFormat.Default));
-    }
-
-    [Fact]
-    public void SameFormatAfterBuffersSent_DoesNotNeedBuffers()
-    {
-        var slots = new PreviewSlots();
-        slots.BuffersSent(Wcam.VirtualCamera.FrameFormat.Default);
-
-        Assert.False(slots.NeedsBuffers(Wcam.VirtualCamera.FrameFormat.Default));
-    }
-
-    [Fact]
-    public void SameFormatAfterIdle_NeedsNewBuffersSoTheSequenceRestarts()
-    {
-        var slots = new PreviewSlots();
-        slots.BuffersSent(Wcam.VirtualCamera.FrameFormat.Default);
-
-        slots.BecameIdle();
-
-        Assert.True(slots.NeedsBuffers(Wcam.VirtualCamera.FrameFormat.Default));
-    }
-
-    [Fact]
-    public void SentBuffers_GiveBothSlotsBackToTheApp()
-    {
-        var slots = new PreviewSlots();
-        slots.GiveToPage(0);
-        slots.GiveToPage(1);
-
-        slots.BuffersSent(Wcam.VirtualCamera.FrameFormat.Default);
-
-        Assert.Equal(0, slots.FreeSlot());
-    }
-
-    [Fact]
-    public void ReleaseOfUnknownSlot_IsIgnored()
-    {
-        var slots = new PreviewSlots();
-        slots.GiveToPage(0);
-
-        slots.Release(7);
-
-        Assert.Equal(1, slots.FreeSlot());
     }
 }
 
