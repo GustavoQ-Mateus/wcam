@@ -354,5 +354,7 @@
   "app.connected_for": "Connected for {duration}",
   "app.duration_seconds": "{seconds} s",
   "app.duration_minutes": "{minutes} min {seconds} s",
-  "app.duration_hours": "{hours} h {minutes} min"
+  "app.duration_hours": "{hours} h {minutes} min",
+  "app.quality": "Quality",
+  "app.quality_hint": "What this phone and this computer can handle right now."
 }
