@@ -31,6 +31,7 @@ O resultado vai numa seção da própria ideia abaixo. Aprovada pelo usuário, e
 | F5 | Sobreposições: nome, logo, legenda | Composição no PC; desligado por padrão com exceção ao CA-2; textos e imagens só locais. |
 | F6 | Integrações: Stream Deck, atalhos globais do Windows, WebSocket do OBS | C#. Toda porta ou canal novo só em localhost e com autorização própria; nada exposto na LAN. |
 | F7 | Spike de transporte e codec: WebCodecs com WebTransport, HEVC ou AV1 do celular | Ganho real de latência e qualidade contra o WebRTC atual; suporte no Safari e no Chrome; mexe na ADR 0014 e no contrato. |
+| F8 | Formatos livres por aparelho: oferecer todo formato que a câmera do celular entrega de fato (pedido e conferido com `getSettings()`) e que o PC sustenta, sem tabela fixa nem formato tirado da lista por causa de outro aparelho; inclui 60 fps acima de 720p quando o navegador entregar | Pedido do usuário em 2026-12-05. Hoje o `1080p60`, o `1440p60` e o `2160p60` saíram para todos porque o Safari do iPhone entrega 30 fps acima de 720p (contrato, spike `h264-levels`). Sem lista de modelos: a decisão é feita na hora, com a câmera em uso. Muda contrato (`camera_capabilities` e formatos oferecidos) e pede medição de CPU no PC. Só testado no iPhone do usuário. |
 
 ## Engenharia e qualidade
 
