@@ -339,5 +339,12 @@
   "app.detail_format": "Format",
   "app.detail_format_value": "{width} × {height}, {fps} fps",
   "app.detail_rate_value": "{mbps} Mbit/s, {codec}",
-  "app.detail_cpu": "Processor"
+  "app.detail_cpu": "Processor",
+  "app.timeline": "Timeline",
+  "app.timeline_add": "Add video",
+  "app.timeline_pick_file": "Choose a video from this computer",
+  "app.timeline_saved": "Saved videos",
+  "app.timeline_in_line": "In the timeline",
+  "app.timeline_zoom": "Zoom the timeline",
+  "app.timeline_shortcuts": "Space pauses · S splits at the playhead · Delete removes the clip · Ctrl and the wheel zoom"
 }

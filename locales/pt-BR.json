@@ -339,5 +339,12 @@
   "app.detail_format": "Formato",
   "app.detail_format_value": "{width} × {height}, {fps} fps",
   "app.detail_rate_value": "{mbps} Mbit/s, {codec}",
-  "app.detail_cpu": "Processador"
+  "app.detail_cpu": "Processador",
+  "app.timeline": "Linha do tempo",
+  "app.timeline_add": "Adicionar vídeo",
+  "app.timeline_pick_file": "Escolher vídeo do computador",
+  "app.timeline_saved": "Vídeos guardados",
+  "app.timeline_in_line": "Na linha",
+  "app.timeline_zoom": "Aproximar a linha do tempo",
+  "app.timeline_shortcuts": "Espaço pausa · S divide no cursor · Delete exclui o trecho · Ctrl e roda aproximam"
 }
