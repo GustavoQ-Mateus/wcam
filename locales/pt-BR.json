@@ -354,5 +354,7 @@
   "app.connected_for": "Conectado há {duration}",
   "app.duration_seconds": "{seconds} s",
   "app.duration_minutes": "{minutes} min {seconds} s",
-  "app.duration_hours": "{hours} h {minutes} min"
+  "app.duration_hours": "{hours} h {minutes} min",
+  "app.quality": "Qualidade",
+  "app.quality_hint": "O que este celular e este computador aguentam agora."
 }
