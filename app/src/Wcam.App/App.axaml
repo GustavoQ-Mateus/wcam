@@ -2,7 +2,30 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Wcam.App.App"
              RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://WCam/Icons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <FontFamily x:Key="Inter">avares://WCam/Assets/Fonts#Inter</FontFamily>
+      <SolidColorBrush x:Key="Ground" Color="#000000" />
+      <SolidColorBrush x:Key="Surface" Color="#111111" />
+      <SolidColorBrush x:Key="SurfaceHover" Color="#1c1c1c" />
+      <SolidColorBrush x:Key="Raised" Color="#2a2a2a" />
+      <SolidColorBrush x:Key="RaisedHover" Color="#353535" />
+      <SolidColorBrush x:Key="Rule" Color="#1a1a1a" />
+      <SolidColorBrush x:Key="Ink" Color="#ffffff" />
+      <SolidColorBrush x:Key="InkHover" Color="#e6e6e6" />
+      <SolidColorBrush x:Key="Muted" Color="#b4b4b4" />
+      <SolidColorBrush x:Key="Faint" Color="#949494" />
+      <SolidColorBrush x:Key="Data" Color="#3ecf8e" />
+      <SolidColorBrush x:Key="CloseHover" Color="#c42b1c" />
+      <CornerRadius x:Key="PanelRadius">12</CornerRadius>
+      <CornerRadius x:Key="ButtonRadius">8</CornerRadius>
+    </ResourceDictionary>
+  </Application.Resources>
   <Application.Styles>
     <FluentTheme />
+    <StyleInclude Source="avares://WCam/Theme.axaml" />
   </Application.Styles>
 </Application>

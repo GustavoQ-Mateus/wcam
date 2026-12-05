@@ -61,6 +61,27 @@ internal sealed class ConsoleClient : IHealthProbe, IDisposable
 
     public Task DisconnectAsync() => SendAsync(HttpMethod.Delete, "api/sessions/current", null);
 
+    public Task ConfirmAsync() => SendAsync(HttpMethod.Post, "api/sessions/current/confirm", null);
+
+    public Task RejectAsync() => SendAsync(HttpMethod.Post, "api/sessions/current/reject", null);
+
+    public async Task<Pairing?> OpenPairingAsync(CancellationToken cancellation)
+    {
+        try
+        {
+            using HttpResponseMessage response = await _http.PostAsync("api/pairing", null, cancellation);
+            if (!response.IsSuccessStatusCode)
+            {
+                return null;
+            }
+            return Pairing.Parse(await response.Content.ReadAsStringAsync(cancellation));
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
+        {
+            return null;
+        }
+    }
+
     public static string Json(bool value) => value ? "true" : "false";
 
     public void Dispose()

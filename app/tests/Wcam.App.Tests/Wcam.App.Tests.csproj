@@ -11,9 +11,12 @@
     <Compile Include="..\..\src\Wcam.App\AgentStatus.cs" Link="App\AgentStatus.cs" />
     <Compile Include="..\..\src\Wcam.App\AgentSupervisor.cs" Link="App\AgentSupervisor.cs" />
     <Compile Include="..\..\src\Wcam.App\AppSettings.cs" Link="App\AppSettings.cs" />
+    <Compile Include="..\..\src\Wcam.App\DetailsText.cs" Link="App\DetailsText.cs" />
     <Compile Include="..\..\src\Wcam.App\EdgePlacement.cs" Link="App\EdgePlacement.cs" />
     <Compile Include="..\..\src\Wcam.App\Hotkey.cs" Link="App\Hotkey.cs" />
     <Compile Include="..\..\src\Wcam.App\Localization.cs" Link="App\Localization.cs" />
+    <Compile Include="..\..\src\Wcam.App\MainScreen.cs" Link="App\MainScreen.cs" />
+    <Compile Include="..\..\src\Wcam.App\Pairing.cs" Link="App\Pairing.cs" />
     <Compile Include="..\..\src\Wcam.App\PanelPlacement.cs" Link="App\PanelPlacement.cs" />
     <Compile Include="..\..\src\Wcam.App\PublishedFrameReader.cs" Link="App\PublishedFrameReader.cs" />
     <Compile Include="..\..\src\Wcam.App\RestartPolicy.cs" Link="App\RestartPolicy.cs" />

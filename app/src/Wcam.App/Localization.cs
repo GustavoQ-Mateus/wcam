@@ -32,4 +32,7 @@ internal sealed class Localization
     public string Text(string key) => _catalog[key];
 
     public string Text(string key, string name, string value) => _catalog[key].Replace($"{{{name}}}", value);
+
+    public string Text(string key, params (string Name, string Value)[] values) =>
+        values.Aggregate(_catalog[key], (text, value) => text.Replace($"{{{value.Name}}}", value.Value));
 }

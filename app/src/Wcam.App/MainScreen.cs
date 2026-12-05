@@ -1,0 +1,161 @@
+namespace Wcam.App;
+
+internal enum StateMark
+{
+    Live,
+    Frozen,
+    Off,
+    Waiting,
+}
+
+internal enum Stage
+{
+    Empty,
+    Code,
+    Confirmation,
+    Image,
+    CameraOff,
+}
+
+internal enum Source
+{
+    Back,
+    Front,
+    Videos,
+}
+
+internal sealed record ScreenState(
+    StateMark Mark,
+    string TitleKey,
+    string TextKey,
+    Stage Stage,
+    bool ShowControls,
+    bool CanDisconnect,
+    Source Source,
+    bool Frozen,
+    bool CameraOff,
+    bool CanFreeze,
+    bool CanTurnCameraOff,
+    bool CanChooseCamera)
+{
+    public bool ShowTimeline => ShowControls && Source == Source.Videos;
+}
+
+internal static class MainScreen
+{
+    private static readonly Dictionary<string, string> CameraProblemKeys = new()
+    {
+        ["driver_missing"] = "console.virtual_camera_driver_missing",
+        ["device_in_use"] = "console.virtual_camera_device_in_use",
+    };
+
+    public static ScreenState From(AgentLifecycle lifecycle, AgentStatus status, bool videosChosen)
+    {
+        ScreenState? stopped = Unavailable(lifecycle);
+        if (stopped is not null)
+        {
+            return stopped;
+        }
+        ScreenState state = Running(status, videosChosen);
+        if (!status.CameraActive)
+        {
+            return state with
+            {
+                Mark = StateMark.Waiting,
+                TitleKey = "state.problem",
+                TextKey = CameraProblemKeys.GetValueOrDefault(status.CameraProblem ?? string.Empty, "console.virtual_camera_error"),
+            };
+        }
+        return state;
+    }
+
+    private static ScreenState? Unavailable(AgentLifecycle lifecycle) => lifecycle switch
+    {
+        AgentLifecycle.Starting => Empty("app.status_starting", "app.status_starting_text"),
+        AgentLifecycle.Restarting => Empty("tray.agent_restarting", "app.status_starting_text"),
+        AgentLifecycle.Stopped => Empty("state.problem", "tray.agent_stopped"),
+        AgentLifecycle.NoNetwork => Empty("state.problem", "tray.agent_no_network"),
+        AgentLifecycle.PortBusy => Empty("state.problem", "tray.agent_port_busy"),
+        _ => null,
+    };
+
+    private static ScreenState Running(AgentStatus status, bool videosChosen)
+    {
+        Controls controls = status.Controls;
+        if (status.VideoActive)
+        {
+            return Controlled(status, Source.Videos) with
+            {
+                Mark = controls.Frozen ? StateMark.Frozen : StateMark.Live,
+                TitleKey = controls.Frozen ? "state.frozen" : "app.status_live",
+                TextKey = controls.Frozen ? "app.status_frozen" : "app.status_video",
+            };
+        }
+        if (!status.HasSession)
+        {
+            return Empty("app.status_waiting", "app.status_waiting_text") with { Stage = Stage.Code };
+        }
+        if (status.Confirming)
+        {
+            return Empty("state.confirming", "console.confirm_title") with
+            {
+                Stage = Stage.Confirmation,
+                CanDisconnect = true,
+            };
+        }
+        if (!status.Live)
+        {
+            return Empty("console.state_connecting", "app.status_connecting") with { CanDisconnect = true };
+        }
+        Source source = videosChosen ? Source.Videos : controls.Facing == Facing.User ? Source.Front : Source.Back;
+        ScreenState live = Controlled(status, source);
+        if (controls.CameraOff)
+        {
+            return live with
+            {
+                Mark = StateMark.Off,
+                TitleKey = "state.camera_off",
+                TextKey = "app.status_camera_off",
+                Stage = Stage.CameraOff,
+            };
+        }
+        if (controls.Frozen)
+        {
+            return live with { Mark = StateMark.Frozen, TitleKey = "state.frozen", TextKey = "app.status_frozen" };
+        }
+        return live with { TextKey = controls.Facing == Facing.User ? "app.status_live_front" : "app.status_live_back" };
+    }
+
+    private static ScreenState Controlled(AgentStatus status, Source source)
+    {
+        Controls controls = status.Controls;
+        bool phoneCamera = status.Live && !status.VideoActive;
+        return new ScreenState(
+            StateMark.Live,
+            "app.status_live",
+            "app.status_live_back",
+            Stage.Image,
+            ShowControls: true,
+            CanDisconnect: status.HasSession,
+            source,
+            controls.Frozen,
+            controls.CameraOff,
+            CanFreeze: !controls.CameraOff,
+            CanTurnCameraOff: phoneCamera,
+            CanChooseCamera: status.Live);
+    }
+
+    private static ScreenState Empty(string titleKey, string textKey) => new(
+        StateMark.Waiting,
+        titleKey,
+        textKey,
+        Stage.Empty,
+        ShowControls: false,
+        CanDisconnect: false,
+        Source.Back,
+        Frozen: false,
+        CameraOff: false,
+        CanFreeze: false,
+        CanTurnCameraOff: false,
+        CanChooseCamera: false);
+}

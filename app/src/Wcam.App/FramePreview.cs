@@ -1,0 +1,255 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Media;
+using Avalonia.Platform;
+using Avalonia.Rendering.SceneGraph;
+using Avalonia.Skia;
+using SkiaSharp;
+using Wcam.VirtualCamera;
+
+namespace Wcam.App;
+
+internal sealed class FramePreview : Control
+{
+    private readonly Func<PublishedFrameReader> _openReader;
+    private PublishedFrameReader? _reader;
+    private byte[] _buffer = [];
+    private FrameFormat _format;
+    private Nv12Frame? _frame;
+    private bool _active;
+    private bool _ticking;
+
+    public FramePreview()
+        : this(() => new PublishedFrameReader(AppPaths.FramesSection, TimeProvider.System))
+    {
+    }
+
+    public FramePreview(Func<PublishedFrameReader> openReader)
+    {
+        _openReader = openReader;
+        ClipToBounds = true;
+    }
+
+    public event Action<bool>? ShowingChanged;
+
+    public bool Showing => _frame is not null;
+
+    public bool Active
+    {
+        get => _active;
+        set
+        {
+            if (value == _active)
+            {
+                return;
+            }
+            _active = value;
+            if (value)
+            {
+                Tick();
+                return;
+            }
+            Stop();
+        }
+    }
+
+    public override void Render(DrawingContext context)
+    {
+        Nv12Frame? frame = _frame;
+        if (frame is null)
+        {
+            return;
+        }
+        context.Custom(new Nv12DrawOperation(new Rect(Bounds.Size), frame.Share()));
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        Active = false;
+    }
+
+    private void Tick()
+    {
+        if (!_active || _ticking)
+        {
+            return;
+        }
+        TopLevel? top = TopLevel.GetTopLevel(this);
+        if (top is null)
+        {
+            return;
+        }
+        _ticking = true;
+        top.RequestAnimationFrame(_ =>
+        {
+            _ticking = false;
+            if (!_active)
+            {
+                return;
+            }
+            ReadFrame();
+            Tick();
+        });
+    }
+
+    private void ReadFrame()
+    {
+        _reader ??= _openReader();
+        if (!_reader.TryReadFormat(out FrameFormat format))
+        {
+            Show(null);
+            return;
+        }
+        if (format != _format)
+        {
+            _format = format;
+            _buffer = new byte[format.FrameSize];
+        }
+        FrameRead read = _reader.ReadLatest(_buffer, format, out _);
+        if (read == FrameRead.Idle)
+        {
+            Show(null);
+            return;
+        }
+        if (read == FrameRead.New)
+        {
+            Show(Nv12Frame.Copy(_buffer, format.Width, format.Height));
+        }
+    }
+
+    private void Show(Nv12Frame? frame)
+    {
+        if (frame is null && _frame is null)
+        {
+            return;
+        }
+        bool wasShowing = Showing;
+        _frame?.Release();
+        _frame = frame;
+        InvalidateVisual();
+        if (wasShowing != Showing)
+        {
+            ShowingChanged?.Invoke(Showing);
+        }
+    }
+
+    private void Stop()
+    {
+        Show(null);
+        _reader?.Dispose();
+        _reader = null;
+        _format = default;
+        _buffer = [];
+    }
+
+    private sealed class Nv12DrawOperation(Rect bounds, Nv12Frame frame) : ICustomDrawOperation
+    {
+        public Rect Bounds { get; } = bounds;
+
+        public bool HitTest(Point p) => false;
+
+        public bool Equals(ICustomDrawOperation? other) => false;
+
+        public void Render(ImmediateDrawingContext context)
+        {
+            ISkiaSharpApiLeaseFeature? feature = context.TryGetFeature<ISkiaSharpApiLeaseFeature>();
+            if (feature is null)
+            {
+                return;
+            }
+            using ISkiaSharpApiLease lease = feature.Lease();
+            frame.Draw(lease.SkCanvas, Bounds);
+        }
+
+        public void Dispose() => frame.Release();
+    }
+}
+
+internal sealed class Nv12Frame
+{
+    private const string Shader = """
+        uniform shader luma;
+        uniform shader chroma;
+
+        half4 main(float2 position) {
+            float y = (luma.eval(position).r - 0.0627451) * 1.1643836;
+            half2 uv = chroma.eval(position * 0.5).rg;
+            float u = (uv.r - 0.5019608) * 1.1383929;
+            float v = (uv.g - 0.5019608) * 1.1383929;
+            float red = y + 1.5748 * v;
+            float green = y - 0.1873 * u - 0.4681 * v;
+            float blue = y + 1.8556 * u;
+            return half4(saturate(half3(red, green, blue)), 1.0);
+        }
+        """;
+
+    private static readonly Lazy<SKRuntimeShaderBuilder> Builder = new(() =>
+        new SKRuntimeShaderBuilder(
+            SKRuntimeEffect.CreateShader(Shader, out string errors) ?? throw new InvalidOperationException(errors)));
+
+    private static readonly SKSamplingOptions Sampling = new(SKFilterMode.Linear);
+    private readonly SKImage _luma;
+    private readonly SKImage _chroma;
+    private int _references = 1;
+
+    private Nv12Frame(SKImage luma, SKImage chroma, int width, int height)
+    {
+        _luma = luma;
+        _chroma = chroma;
+        Width = width;
+        Height = height;
+    }
+
+    public int Width { get; }
+
+    public int Height { get; }
+
+    public static unsafe Nv12Frame Copy(byte[] frame, int width, int height)
+    {
+        fixed (byte* pixels = frame)
+        {
+            var lumaInfo = new SKImageInfo(width, height, SKColorType.Gray8, SKAlphaType.Opaque);
+            var chromaInfo = new SKImageInfo(width / 2, height / 2, SKColorType.Rg88, SKAlphaType.Opaque);
+            SKImage luma = SKImage.FromPixelCopy(lumaInfo, (IntPtr)pixels, width);
+            SKImage chroma = SKImage.FromPixelCopy(chromaInfo, (IntPtr)(pixels + width * height), width);
+            return new Nv12Frame(luma, chroma, width, height);
+        }
+    }
+
+    public Nv12Frame Share()
+    {
+        Interlocked.Increment(ref _references);
+        return this;
+    }
+
+    public void Release()
+    {
+        if (Interlocked.Decrement(ref _references) != 0)
+        {
+            return;
+        }
+        _luma.Dispose();
+        _chroma.Dispose();
+    }
+
+    public void Draw(SKCanvas canvas, Rect bounds)
+    {
+        float scale = (float)Math.Max(bounds.Width / Width, bounds.Height / Height);
+        float left = (float)(bounds.Width - Width * scale) / 2;
+        float top = (float)(bounds.Height - Height * scale) / 2;
+        using SKShader luma = _luma.ToShader(SKShaderTileMode.Clamp, SKShaderTileMode.Clamp, Sampling);
+        using SKShader chroma = _chroma.ToShader(SKShaderTileMode.Clamp, SKShaderTileMode.Clamp, Sampling);
+        SKRuntimeShaderBuilder builder = Builder.Value;
+        builder.Children["luma"] = luma;
+        builder.Children["chroma"] = chroma;
+        using SKShader shader = builder.Build();
+        using var paint = new SKPaint { Shader = shader };
+        canvas.Save();
+        canvas.ClipRect(new SKRect(0, 0, (float)bounds.Width, (float)bounds.Height));
+        canvas.Translate(left, top);
+        canvas.Scale(scale);
+        canvas.DrawRect(new SKRect(0, 0, Width, Height), paint);
+        canvas.Restore();
+    }
+}

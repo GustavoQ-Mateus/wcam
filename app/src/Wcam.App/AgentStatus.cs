@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 
 namespace Wcam.App;
@@ -11,6 +12,8 @@ internal enum Facing
 
 internal sealed record Controls(bool Frozen, bool CameraOff, bool Mirror, Facing Facing);
 
+internal sealed record VideoMetrics(int Width, int Height, double FramesPerSecond, int? BitrateKbps, string? Codec);
+
 internal sealed record AgentStatus(
     bool CameraActive,
     string? CameraSource,
@@ -20,14 +23,31 @@ internal sealed record AgentStatus(
     bool TimelineHasClips)
 {
     public const string LiveState = "live";
+    public const string ConfirmingState = "awaiting_confirmation";
     public const string PhoneSource = "phone";
 
     public static readonly AgentStatus Unknown =
         new(false, null, null, new Controls(false, false, false, Facing.None), false, false);
 
+    public DateTimeOffset? PairingExpiresAt { get; init; }
+
+    public string? CameraProblem { get; init; }
+
+    public string? DeviceName { get; init; }
+
+    public string? ConfirmationCode { get; init; }
+
+    public bool PcConfirmed { get; init; }
+
+    public VideoMetrics? Video { get; init; }
+
+    public double? CpuPercent { get; init; }
+
     public bool HasSession => SessionState is not null;
 
     public bool Live => SessionState == LiveState;
+
+    public bool Confirming => SessionState == ConfirmingState;
 
     public static AgentStatus Parse(string json)
     {
@@ -49,7 +69,34 @@ internal sealed record AgentStatus(
                 Boolean(controls, "mirror"),
                 ParseFacing(String(controls, "facing"))),
             Boolean(video, "active"),
-            clips.ValueKind == JsonValueKind.Array && clips.GetArrayLength() > 0);
+            clips.ValueKind == JsonValueKind.Array && clips.GetArrayLength() > 0)
+        {
+            PairingExpiresAt = Time(Child(root, "pairing"), "expiresAt"),
+            CameraProblem = String(camera, "reason"),
+            DeviceName = String(session, "deviceName"),
+            ConfirmationCode = String(session, "confirmationCode"),
+            PcConfirmed = Boolean(Child(session, "confirmations"), "pc"),
+            Video = ParseVideo(Child(session, "video")),
+            CpuPercent = Number(Child(root, "process"), "cpuPercent"),
+        };
+    }
+
+    private static VideoMetrics? ParseVideo(JsonElement video)
+    {
+        double? width = Number(video, "width");
+        double? height = Number(video, "height");
+        double? fps = Number(video, "fps");
+        if (width is null || height is null || fps is null)
+        {
+            return null;
+        }
+        double? bitrate = Number(video, "bitrateKbps");
+        return new VideoMetrics(
+            (int)width,
+            (int)height,
+            fps.Value,
+            bitrate is null ? null : (int)bitrate,
+            String(video, "codec"));
     }
 
     private static Facing ParseFacing(string? facing) => facing switch
@@ -69,4 +116,19 @@ internal sealed record AgentStatus(
     }
 
     private static bool Boolean(JsonElement parent, string name) => Child(parent, name).ValueKind == JsonValueKind.True;
+
+    private static double? Number(JsonElement parent, string name)
+    {
+        JsonElement value = Child(parent, name);
+        return value.ValueKind == JsonValueKind.Number ? value.GetDouble() : null;
+    }
+
+    private static DateTimeOffset? Time(JsonElement parent, string name) =>
+        DateTimeOffset.TryParse(
+            String(parent, name),
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.AssumeUniversal,
+            out DateTimeOffset time)
+            ? time
+            : null;
 }

@@ -95,6 +95,32 @@ public class LocalizationTests
         Assert.All(keys, key => Assert.NotEmpty(english.Text(key) + portuguese.Text(key)));
     }
 
+    [Fact]
+    public void BothLocales_HaveTheMainWindowTexts()
+    {
+        string locales = Path.Combine(RepositoryRoot(), "locales");
+        Localization english = Localization.Load(locales, Localization.English);
+        Localization portuguese = Localization.Load(locales, Localization.Portuguese);
+        string[] keys =
+        [
+            "app.settings", "app.window_minimize", "app.window_maximize", "app.window_restore", "app.window_close",
+            "app.status_live", "app.status_live_back", "app.status_live_front", "app.status_video",
+            "app.status_frozen", "app.status_camera_off", "app.status_waiting", "app.status_waiting_text",
+            "app.status_connecting", "app.status_starting", "app.status_starting_text", "app.source", "app.picture",
+            "app.source_videos", "app.freeze", "app.preview_camera_off", "app.qr_title", "app.qr_text",
+            "app.detail_format", "app.detail_format_value", "app.detail_rate_value", "app.detail_cpu",
+            "state.frozen", "state.camera_off", "state.confirming", "state.problem", "console.state_connecting",
+            "console.confirm_title", "console.confirm", "console.reject", "console.confirm_hint",
+            "console.confirmation_phone", "console.confirmation_waiting", "console.pairing_expires",
+            "console.preview_label", "console.preview_waiting", "console.details", "console.phone_title",
+            "console.detail_bitrate", "console.detail_percent", "console.detail_none", "console.device_unknown",
+            "console.timeline_empty", "console.virtual_camera_driver_missing", "console.virtual_camera_device_in_use",
+            "console.virtual_camera_error", "controls.disconnect", "controls.camera_off", "camera.back", "camera.front",
+        ];
+
+        Assert.All(keys, key => Assert.NotEmpty(english.Text(key) + portuguese.Text(key)));
+    }
+
     private static string RepositoryRoot()
     {
         DirectoryInfo? directory = new(AppContext.BaseDirectory);
@@ -224,6 +250,30 @@ public class AgentStatusTests
         AgentStatus status = AgentStatus.Parse(json);
 
         Assert.Equal(new AgentStatus(true, "held", "live", new Controls(true, false, true, Facing.User), false, true), status);
+    }
+
+    [Fact]
+    public void StatusForTheMainScreen_IsParsed()
+    {
+        const string json = """
+            {"pairing": {"expiresAt": "2026-12-05T10:02:00Z"},
+             "session": {"state": "awaiting_confirmation", "deviceName": "iPhone · Safari", "confirmationCode": "92Q-M2H",
+                         "confirmations": {"pc": true, "phone": false},
+                         "video": {"width": 1920, "height": 1080, "fps": 30.0, "bitrateKbps": 9800, "codec": "H264"}},
+             "virtualCamera": {"state": "unavailable", "reason": "driver_missing"},
+             "process": {"cpuPercent": 12.5}}
+            """;
+
+        AgentStatus status = AgentStatus.Parse(json);
+
+        Assert.Equal(new DateTimeOffset(2026, 12, 5, 10, 2, 0, TimeSpan.Zero), status.PairingExpiresAt);
+        Assert.Equal("iPhone · Safari", status.DeviceName);
+        Assert.Equal("92Q-M2H", status.ConfirmationCode);
+        Assert.True(status.PcConfirmed);
+        Assert.True(status.Confirming);
+        Assert.Equal(new VideoMetrics(1920, 1080, 30.0, 9800, "H264"), status.Video);
+        Assert.Equal("driver_missing", status.CameraProblem);
+        Assert.Equal(12.5, status.CpuPercent);
     }
 
     [Fact]
