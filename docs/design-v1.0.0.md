@@ -70,6 +70,23 @@ O usuário reprovou o primeiro protótipo Avalonia (`app/src/Wcam.Prototype`, ma
 
 Notas da crítica, antes das correções: A 22/40, B 26/40, C 25/40. A crítica apontou a B como a mais forte. Depois da escolha do usuário entram `emil-design-eng` e o código.
 
+### Etapa 3: tela principal em Avalonia (2026-12-05)
+
+Referência: o protótipo clicável aprovado pelo usuário (adendo de 2026-12-05 do handoff). As direções A, B e C acima e o `app/src/Wcam.Prototype` ficam superados.
+
+| Decisão | Origem |
+|---|---|
+| Estrutura, textos, escala de cantos (12 px painel, 8 px botão, 0 na prévia), ícones Lucide (Camera, User, Film, Snowflake, VideoOff, Unplug, Info, Settings) e indicador que muda de forma (círculo verde, quadrado branco, anel cinza, anel tracejado) | Protótipo aprovado (orquestrador e usuário) |
+| Ícones desenhados como traço de 1,75 sobre a grade de 24 do Lucide, no próprio Avalonia, sem fonte de ícones | `impeccable` (craft floor: ícones de uma família só) |
+| Confirmação do código no lugar da prévia, com o código grande, "É igual" e "É diferente" de 44 px e a dica; depois de confirmar no PC, "Celular: Aguardando" | Decisão do orquestrador (CA-3) |
+| QR renovado sozinho ao vencer, com a contagem embaixo | Decisão do orquestrador |
+| A prévia acompanha a largura da coluna, mas a altura é limitada ao espaço da janela, para não haver rolagem no tamanho padrão; sem controles, a prévia usa a largura toda | `impeccable` (layout: a peça principal cabe na primeira tela) |
+| Abaixo de 820 px de largura, os controles descem para baixo da prévia | `impeccable` (adapt) |
+| "Ajustes" abre por enquanto um menu com "Iniciar com o Windows", até a tela de ajustes existir | Proposta da sessão app, a confirmar |
+| A prévia desenha o NV12 da seção `Local\WCamFrames` com um shader do Skia (BT.709, faixa limitada, como a câmera declara), lida no ritmo da tela | ADR 0025 |
+
+Animação de Congelar e Desligar câmera e a linha do tempo de editor ficam para as próximas rodadas (`emil-design-eng`, `animate` e proposta própria da linha do tempo).
+
 ## Atalho na tela: brief do `impeccable shape`
 
 > Superado pela ADR 0025 e pela emenda da spec de 2026-11-23 (ícone quadrado com lente, escondido até o Ctrl, painel de botões com ícone). Mantido como histórico; o novo brief do atalho entra na etapa 4.
