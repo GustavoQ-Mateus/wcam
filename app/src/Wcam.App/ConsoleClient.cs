@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Net.Http.Headers;
 using System.Text;
+using System.Text.Json;
 
 namespace Wcam.App;
 
@@ -9,6 +11,8 @@ internal sealed class ConsoleClient : IHealthProbe, IDisposable
     private const string PortVariable = "WCAM_CONSOLE_PORT";
     private const string StatusEvent = "event: status";
     private const string DataPrefix = "data: ";
+    private const string NetworkError = "network_error";
+    private const string UnknownError = "unknown";
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan ReconnectDelay = TimeSpan.FromSeconds(1);
 
@@ -56,8 +60,56 @@ internal sealed class ConsoleClient : IHealthProbe, IDisposable
     public Task ChangeControlsAsync(string field, string jsonValue) =>
         SendAsync(HttpMethod.Patch, "api/controls", $"{{\"{field}\":{jsonValue}}}");
 
-    public Task SetVideoSourceAsync(bool active) =>
-        SendAsync(HttpMethod.Put, "api/video-source", $"{{\"active\":{Json(active)}}}");
+    public Task<string?> SetVideoSourceAsync(bool active) =>
+        RequestAsync(HttpMethod.Put, "api/video-source", $"{{\"active\":{Json(active)}}}");
+
+    public Task<string?> ChangeTimelineAsync(IReadOnlyList<TimelineClip> clips) =>
+        RequestAsync(HttpMethod.Put, "api/timeline", Timeline.ToJson(clips));
+
+    public Task<string?> SeekAsync(double seconds) => RequestAsync(
+        HttpMethod.Put,
+        "api/video-source/position",
+        $"{{\"seconds\":{seconds.ToString("0.###", CultureInfo.InvariantCulture)}}}");
+
+    public async Task<byte[]?> FilmstripAsync(string videoId, CancellationToken cancellation)
+    {
+        try
+        {
+            using HttpResponseMessage response = await _events.GetAsync(
+                $"api/videos/{Uri.EscapeDataString(videoId)}/filmstrip", cancellation);
+            return response.IsSuccessStatusCode ? await response.Content.ReadAsByteArrayAsync(cancellation) : null;
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
+        {
+            return null;
+        }
+    }
+
+    public async Task<VideoUploadResult> UploadVideoAsync(
+        string path,
+        Action<double> progress,
+        CancellationToken cancellation)
+    {
+        try
+        {
+            await using FileStream file = File.OpenRead(path);
+            using var request = new HttpRequestMessage(HttpMethod.Post, "api/videos")
+            {
+                Content = new ProgressContent(file, progress),
+            };
+            request.Content.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
+            request.Headers.Add("X-File-Name", Uri.EscapeDataString(Path.GetFileName(path)));
+            using HttpResponseMessage response = await _events.SendAsync(request, cancellation);
+            string body = await response.Content.ReadAsStringAsync(cancellation);
+            return response.IsSuccessStatusCode
+                ? new VideoUploadResult(ParseVideo(body), null)
+                : new VideoUploadResult(null, ErrorCode(body));
+        }
+        catch (Exception exception) when (exception is HttpRequestException or IOException)
+        {
+            return new VideoUploadResult(null, NetworkError);
+        }
+    }
 
     public Task DisconnectAsync() => SendAsync(HttpMethod.Delete, "api/sessions/current", null);
 
@@ -112,7 +164,9 @@ internal sealed class ConsoleClient : IHealthProbe, IDisposable
         }
     }
 
-    private async Task SendAsync(HttpMethod method, string path, string? json)
+    private Task SendAsync(HttpMethod method, string path, string? json) => RequestAsync(method, path, json);
+
+    private async Task<string?> RequestAsync(HttpMethod method, string path, string? json)
     {
         using var request = new HttpRequestMessage(method, path);
         if (json is not null)
@@ -122,11 +176,33 @@ internal sealed class ConsoleClient : IHealthProbe, IDisposable
         try
         {
             using HttpResponseMessage response = await _http.SendAsync(request);
+            return response.IsSuccessStatusCode ? null : ErrorCode(await response.Content.ReadAsStringAsync());
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
         {
+            return NetworkError;
         }
     }
+
+    private static string ErrorCode(string body)
+    {
+        try
+        {
+            using JsonDocument document = JsonDocument.Parse(body);
+            return document.RootElement.TryGetProperty("error", out JsonElement error)
+                && error.TryGetProperty("code", out JsonElement code)
+                && code.GetString() is { } value
+                    ? value
+                    : UnknownError;
+        }
+        catch (JsonException)
+        {
+            return UnknownError;
+        }
+    }
+
+    private static LibraryVideo? ParseVideo(string body) =>
+        AgentStatus.Parse($"{{\"videoSource\":{{\"videos\":[{body}]}}}}").Library.FirstOrDefault();
 
     private static async Task<bool> DelayAsync(CancellationToken cancellation)
     {
@@ -144,3 +220,5 @@ internal sealed class ConsoleClient : IHealthProbe, IDisposable
     private static int Port() =>
         int.TryParse(Environment.GetEnvironmentVariable(PortVariable), out int port) ? port : DefaultPort;
 }
+
+internal sealed record VideoUploadResult(LibraryVideo? Video, string? ErrorCode);
