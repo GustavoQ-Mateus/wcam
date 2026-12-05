@@ -1,4 +1,4 @@
-﻿using System.IO.MemoryMappedFiles;
+using System.IO.MemoryMappedFiles;
 using Wcam.VirtualCamera;
 
 namespace Wcam.App;

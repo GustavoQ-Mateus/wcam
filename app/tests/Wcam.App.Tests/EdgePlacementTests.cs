@@ -1,4 +1,4 @@
-﻿namespace Wcam.App.Tests;
+namespace Wcam.App.Tests;
 
 public class EdgePlacementTests
 {
@@ -59,7 +59,7 @@ public class EdgePlacementTests
         Assert.Equal((1920 - Size, 0), placement.Position([Primary], Size, 0));
     }
 
-[Fact]
+    [Fact]
     public void Inset_KeepsTheIconAwayFromTheEdge()
     {
         var placement = new EdgePlacement("primary", ScreenEdge.Right, 0);

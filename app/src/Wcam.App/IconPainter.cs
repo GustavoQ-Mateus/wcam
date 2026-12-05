@@ -1,4 +1,4 @@
-﻿namespace Wcam.App;
+namespace Wcam.App;
 
 internal static class IconPainter
 {

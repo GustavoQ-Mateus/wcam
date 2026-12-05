@@ -1,4 +1,4 @@
-﻿namespace Wcam.App;
+namespace Wcam.App;
 
 internal enum TrayState
 {
@@ -113,7 +113,7 @@ internal static class TrayMenu
         ];
     }
 
-public static IReadOnlyList<MenuEntry> PanelEntries(AgentLifecycle lifecycle, AgentStatus status, bool floatingPreview)
+    public static IReadOnlyList<MenuEntry> PanelEntries(AgentLifecycle lifecycle, AgentStatus status, bool floatingPreview)
     {
         var entries = new List<MenuEntry>();
         if (lifecycle == AgentLifecycle.Running)

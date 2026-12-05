@@ -1,4 +1,4 @@
-﻿namespace Wcam.App.Tests;
+namespace Wcam.App.Tests;
 
 public class AgentSupervisorTests
 {
@@ -226,7 +226,7 @@ public class AgentSupervisorTests
         }
     }
 
-private sealed class MissingLauncher : IAgentLauncher
+    private sealed class MissingLauncher : IAgentLauncher
     {
         public IAgentProcess Start() => throw new System.ComponentModel.Win32Exception(2);
     }

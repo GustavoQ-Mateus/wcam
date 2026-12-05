@@ -1,4 +1,4 @@
-﻿namespace Wcam.App.Tests;
+namespace Wcam.App.Tests;
 
 public class TrayMenuTests
 {
@@ -151,7 +151,7 @@ public class TrayMenuTests
         Assert.True(entries.Single(entry => entry.Action == TrayAction.ToggleStartWithWindows).Checked);
     }
 
-[Fact]
+    [Fact]
     public void Panel_FollowsTheStatusOfTheControls()
     {
         AgentStatus status = Live with { Controls = Normal with { CameraOff = true } };
