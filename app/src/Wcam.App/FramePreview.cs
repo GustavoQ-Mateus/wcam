@@ -12,8 +12,8 @@ namespace Wcam.App;
 internal sealed class FramePreview : Control
 {
     private readonly Func<PublishedFrameReader> _openReader;
+    private readonly FrameBuffers _buffers = new();
     private PublishedFrameReader? _reader;
-    private byte[] _buffer = [];
     private FrameFormat _format;
     private Nv12Frame? _frame;
     private bool _active;
@@ -101,12 +101,13 @@ internal sealed class FramePreview : Control
             Show(null);
             return;
         }
-        if (format != _format)
+        _format = format;
+        FrameBuffer buffer = _buffers.Rent(format.FrameSize);
+        FrameRead read = _reader.ReadLatest(buffer.Span, format, out _);
+        if (read != FrameRead.New)
         {
-            _format = format;
-            _buffer = new byte[format.FrameSize];
+            _buffers.Return(buffer);
         }
-        FrameRead read = _reader.ReadLatest(_buffer, format, out _);
         if (read == FrameRead.Idle)
         {
             Show(null);
@@ -114,7 +115,7 @@ internal sealed class FramePreview : Control
         }
         if (read == FrameRead.New)
         {
-            Show(Nv12Frame.Copy(_buffer, format.Width, format.Height));
+            Show(Nv12Frame.Wrap(buffer, format.Width, format.Height));
         }
     }
 
@@ -140,7 +141,7 @@ internal sealed class FramePreview : Control
         _reader?.Dispose();
         _reader = null;
         _format = default;
-        _buffer = [];
+        _buffers.Dispose();
     }
 
     private sealed class Nv12DrawOperation(Rect bounds, Nv12Frame frame) : ICustomDrawOperation
@@ -205,16 +206,16 @@ internal sealed class Nv12Frame
 
     public int Height { get; }
 
-    public static unsafe Nv12Frame Copy(byte[] frame, int width, int height)
+    public static unsafe Nv12Frame Wrap(FrameBuffer buffer, int width, int height)
     {
-        fixed (byte* pixels = frame)
-        {
-            var lumaInfo = new SKImageInfo(width, height, SKColorType.Gray8, SKAlphaType.Opaque);
-            var chromaInfo = new SKImageInfo(width / 2, height / 2, SKColorType.Rg88, SKAlphaType.Opaque);
-            SKImage luma = SKImage.FromPixelCopy(lumaInfo, (IntPtr)pixels, width);
-            SKImage chroma = SKImage.FromPixelCopy(chromaInfo, (IntPtr)(pixels + width * height), width);
-            return new Nv12Frame(luma, chroma, width, height);
-        }
+        var lumaInfo = new SKImageInfo(width, height, SKColorType.Gray8, SKAlphaType.Opaque);
+        var chromaInfo = new SKImageInfo(width / 2, height / 2, SKColorType.Rg88, SKAlphaType.Opaque);
+        buffer.LendToImages();
+        using var lumaPixels = new SKPixmap(lumaInfo, (IntPtr)buffer.Pointer, width);
+        using var chromaPixels = new SKPixmap(chromaInfo, (IntPtr)(buffer.Pointer + width * height), width);
+        SKImage luma = SKImage.FromPixels(lumaPixels, ReleasePixels, buffer);
+        SKImage chroma = SKImage.FromPixels(chromaPixels, ReleasePixels, buffer);
+        return new Nv12Frame(luma, chroma, width, height);
     }
 
     public Nv12Frame Share()
@@ -252,4 +253,6 @@ internal sealed class Nv12Frame
         canvas.DrawRect(new SKRect(0, 0, Width, Height), paint);
         canvas.Restore();
     }
+
+    private static void ReleasePixels(IntPtr pixels, object context) => ((FrameBuffer)context).ImageReleased();
 }
