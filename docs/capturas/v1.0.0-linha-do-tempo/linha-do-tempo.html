@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>WCam, linha do tempo</title>
+<style>
+@font-face { font-family: Inter; font-weight: 400; src: url(../../../app/src/Wcam.App/Assets/Fonts/Inter-Regular.ttf); }
+@font-face { font-family: Inter; font-weight: 500; src: url(../../../app/src/Wcam.App/Assets/Fonts/Inter-Medium.ttf); }
+@font-face { font-family: Inter; font-weight: 600; src: url(../../../app/src/Wcam.App/Assets/Fonts/Inter-SemiBold.ttf); }
+:root {
+  --ground: #000; --surface: #111; --raised: #2a2a2a; --rule: #1a1a1a; --ink: #fff; --muted: #b4b4b4;
+  --faint: #949494; --data: #3ecf8e; --scrim: rgba(0, 0, 0, 0.6);
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--ground); color: var(--ink); font: 400 14px/1.4 Inter, sans-serif; letter-spacing: -0.005em; }
+svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+svg.s { width: 16px; height: 16px; }
+.window { width: 1280px; height: 800px; display: flex; flex-direction: column; overflow: hidden; }
+header { height: 48px; flex: none; display: flex; align-items: center; padding-left: 16px; border-bottom: 1px solid var(--rule); gap: 10px; }
+header .name { font-weight: 600; font-size: 15px; }
+header .grow { flex: 1; }
+header .settings { display: flex; align-items: center; gap: 8px; color: var(--muted); margin-right: 18px; }
+header .caps { display: flex; color: var(--muted); }
+header .caps span { width: 46px; display: grid; place-items: center; }
+main { flex: 1; padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+.strip { display: flex; align-items: center; gap: 16px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; background: var(--data); flex: none; }
+.strip .t { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.strip .t b { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+.strip .t span { color: var(--muted); }
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; background: var(--surface); border-radius: 8px; color: var(--ink); white-space: nowrap; }
+.btn.ghost { background: none; color: var(--muted); }
+.btn.icon { width: 36px; padding: 0; justify-content: center; }
+.btn.raised { background: var(--raised); }
+.content { display: flex; gap: 32px; align-items: flex-start; }
+.left { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.stage { width: 761px; height: 428px; background: url(reuniao.jpg) center / cover; position: relative; }
+.stage .tag { position: absolute; left: 12px; bottom: 12px; background: var(--scrim); padding: 6px 10px; border-radius: 8px; font-size: 12px; }
+aside { width: 300px; flex: none; display: flex; flex-direction: column; gap: 24px; }
+.group { display: flex; flex-direction: column; gap: 10px; }
+.label { color: var(--faint); font-size: 13px; }
+.opt { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 14px; border-radius: 8px; color: var(--faint); font-size: 13px; }
+.opt.on { background: var(--raised); color: var(--ink); font-weight: 500; }
+.tog { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 14px; border-radius: 8px; background: var(--surface); font-size: 15px; }
+
+.timeline { display: flex; flex-direction: column; gap: 8px; }
+.bar { display: flex; align-items: center; gap: 4px; }
+.time { font-variant-numeric: tabular-nums; color: var(--muted); margin: 0 12px 0 8px; }
+.time b { color: var(--ink); font-weight: 500; }
+.grow { flex: 1; }
+.zoom { display: flex; align-items: center; gap: 6px; color: var(--muted); margin-right: 8px; }
+.slider { width: 88px; height: 2px; background: var(--raised); position: relative; }
+.slider::before { content: ""; position: absolute; left: 0; top: 0; height: 2px; width: 46%; background: var(--muted); }
+.slider::after { content: ""; position: absolute; left: 46%; top: -5px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--ink); }
+.lane { position: relative; background: var(--surface); border-radius: 12px; padding: 8px 12px 12px; overflow: hidden; }
+.ruler { position: relative; height: 26px; }
+.tick { position: absolute; bottom: 0; width: 1px; background: var(--raised); height: 5px; }
+.tick.major { height: 10px; background: #444; }
+.mark { position: absolute; top: 4px; margin-left: 4px; font-size: 11px; line-height: 1; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.track { position: relative; height: 72px; display: flex; gap: 2px; }
+.clip { position: relative; height: 72px; border-radius: 8px; overflow: hidden; flex: none; background-size: auto 100%; background-repeat: repeat-x; }
+.clip .name { position: absolute; left: 6px; z-index: 1; top: 6px; background: var(--scrim); border-radius: 6px; padding: 2px 6px; font-size: 12px; max-width: calc(100% - 12px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.clip .name em { font-style: normal; color: var(--muted); font-variant-numeric: tabular-nums; margin-left: 6px; }
+.clip.selected { box-shadow: inset 0 0 0 2px var(--ink); }
+.clip.selected .name { left: 18px; max-width: calc(100% - 36px); }
+.handle { position: absolute; top: 0; bottom: 0; width: 12px; background: var(--ink); display: flex; align-items: center; justify-content: center; gap: 2px; }
+.handle.l { left: 0; border-radius: 8px 0 0 8px; }
+.handle.r { right: 0; border-radius: 0 8px 8px 0; }
+.handle i { width: 1.5px; height: 18px; background: var(--ground); opacity: 0.55; }
+.playhead { position: absolute; top: 12px; bottom: 12px; width: 2px; background: var(--data); }
+.playhead::before { content: ""; position: absolute; left: -6px; top: 0; width: 14px; height: 16px; background: var(--data); clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%); border-radius: 2px; }
+.hint { color: var(--faint); font-size: 12px; display: flex; gap: 16px; }
+.kbd { color: var(--muted); }
+
+.sheet { width: 1280px; padding: 40px 48px 48px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; background: var(--ground); }
+.sheet h2 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.sheet p { color: var(--muted); font-size: 13px; margin-bottom: 14px; line-height: 1.5; }
+.empty { height: 152px; padding: 16px; background: var(--surface); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--muted); }
+.empty .btn { margin-top: 4px; background: var(--raised); color: var(--ink); }
+.upload { height: 152px; background: var(--surface); border-radius: 12px; padding: 38px 12px 12px; display: flex; gap: 2px; }
+.upload .clip { width: 150px; }
+.pending { width: 120px; height: 72px; border-radius: 8px; background: var(--raised); position: relative; overflow: hidden; padding: 8px; font-size: 12px; display: flex; flex-direction: column; justify-content: space-between; }
+.pending .pct { color: var(--muted); font-variant-numeric: tabular-nums; }
+.pending .prog { position: absolute; left: 0; bottom: 0; height: 3px; width: 64%; background: var(--data); }
+.panel { background: var(--surface); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.panel .pick { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; border-radius: 8px; background: var(--raised); }
+.lib { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.lib div { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.lib div i { display: block; aspect-ratio: 16 / 9; border-radius: 8px; background-size: cover; background-position: center; position: relative; }
+.lib div i.in::after { content: "Na linha"; position: absolute; left: 4px; bottom: 4px; font-style: normal; font-size: 11px; background: var(--scrim); border-radius: 6px; padding: 1px 5px; }
+.lib small { color: var(--faint); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div class="window">
+  <header>
+    <svg width="22" height="22" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#2a2a2a"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="18.5" cy="5.5" r="2.5" fill="#3ecf8e"/></svg>
+    <span class="name">WCam</span><span class="grow"></span>
+    <span class="settings"><svg class="i" style="width:18px;height:18px" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>Ajustes</span>
+    <span class="caps"><span><svg class="i s" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></span><span><svg class="i" style="width:14px;height:14px" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/></svg></span><span><svg class="i s" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></span></span>
+  </header>
+  <main>
+    <div class="strip">
+      <span class="dot"></span>
+      <div class="t"><b>Ao vivo nos apps</b><span>Os vídeos da linha do tempo tocam em repetição no lugar da câmera.</span></div>
+      <span class="btn"><svg class="i s" viewBox="0 0 24 24"><path d="m19 5 3-3M2 22l3-3M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4ZM7.5 13.5 10 11M10.5 16.5 13 14M12 6l6 6 2.3-2.3a2.4 2.4 0 0 0 0-3.4l-2.6-2.6a2.4 2.4 0 0 0-3.4 0Z"/></svg>Desconectar</span>
+    </div>
+    <div class="content">
+      <div class="left">
+        <div class="stage"><span class="tag">reuniao-abertura.mov</span></div>
+        <section class="timeline" aria-label="Linha do tempo">
+          <div class="bar">
+            <span class="btn icon raised" title="Pausar"><svg class="i s" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg></span>
+            <span class="time"><b>0:24</b> de 1:32</span>
+            <span class="btn ghost"><svg class="i s" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/></svg>Dividir</span>
+            <span class="btn ghost"><svg class="i s" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2M10 11v6M14 11v6"/></svg>Excluir trecho</span>
+            <span class="grow"></span>
+            <span class="zoom"><svg class="i s" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3M8 11h6"/></svg><span class="slider"></span><svg class="i s" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg></span>
+            <span class="btn"><svg class="i s" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>Adicionar vídeo</span>
+          </div>
+          <div class="lane">
+            <div class="ruler">
+              <div class="tick major" style="left:0"></div><span class="mark" style="left:0">0:00</span><div class="tick" style="left:44px"></div><div class="tick" style="left:88px"></div><div class="tick" style="left:132px"></div><div class="tick" style="left:176px"></div>
+              <div class="tick major" style="left:220px"></div><span class="mark" style="left:220px">0:25</span><div class="tick" style="left:264px"></div><div class="tick" style="left:308px"></div><div class="tick" style="left:352px"></div><div class="tick" style="left:396px"></div>
+              <div class="tick major" style="left:440px"></div><span class="mark" style="left:440px">0:50</span><div class="tick" style="left:484px"></div><div class="tick" style="left:528px"></div><div class="tick" style="left:572px"></div><div class="tick" style="left:616px"></div>
+              <div class="tick major" style="left:660px"></div><span class="mark" style="left:660px">1:15</span><div class="tick" style="left:704px"></div><div class="tick" style="left:748px"></div><div class="tick" style="left:792px"></div>
+            </div>
+            <div class="track">
+              <div class="clip selected" style="width:370px;background-image:url(reuniao.jpg)"><span class="name">reuniao-abertura.mov<em>0:42</em></span><span class="handle l"><i></i><i></i></span><span class="handle r"><i></i><i></i></span></div>
+              <div class="clip" style="width:156px;background-image:url(sala.jpg)"><span class="name">sala-vazia.mp4<em>0:18</em></span></div>
+              <div class="clip" style="width:282px;background-image:url(mesa.jpg)"><span class="name">mesa-trabalho.mov<em>0:32</em></span></div>
+            </div>
+            <div class="playhead" style="left:223px"></div>
+          </div>
+          <div class="hint"><span><span class="kbd">Espaço</span> pausa</span><span><span class="kbd">S</span> divide no cursor</span><span><span class="kbd">Delete</span> exclui o trecho</span><span><span class="kbd">Ctrl + roda</span> aproxima</span></div>
+        </section>
+      </div>
+      <aside>
+        <div class="group"><span class="label">Origem</span>
+          <div>
+            <div class="opt"><svg class="i" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>Câmera traseira</div>
+            <div class="opt"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>Câmera frontal</div>
+            <div class="opt on"><svg class="i" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18M3 7.5h4M3 12h18M3 16.5h4M17 3v18M17 7.5h4M17 16.5h4"/></svg>Vídeos</div>
+          </div>
+        </div>
+        <div class="group"><span class="label">Imagem</span>
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <div class="tog"><svg class="i" viewBox="0 0 24 24"><path d="M2 12h20M12 2v20m8 14-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"/></svg>Congelar</div>
+            <div class="tog" style="opacity:.4"><svg class="i" viewBox="0 0 24 24"><path d="M10.66 6H14a2 2 0 0 1 2 2v2.5l5.248-3.062A.5.5 0 0 1 22 7.87v8.196M16 16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2M2 2l20 20"/></svg>Desligar câmera</div>
+          </div>
+        </div>
+        <div class="opt" style="color:var(--muted);font-size:14px"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>Detalhes</div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<div class="sheet">
+  <div>
+    <h2>Linha do tempo vazia</h2>
+    <p>Ao escolher Vídeos sem trechos. Soltar um arquivo em qualquer ponto da área também envia.</p>
+    <div class="empty">
+      <svg class="i" style="width:28px;height:28px" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18M3 7.5h4M3 12h18M3 16.5h4M17 3v18M17 7.5h4M17 16.5h4"/></svg>
+      <span>Arraste um vídeo para cá</span>
+      <span class="btn"><svg class="i s" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>Escolher vídeo</span>
+    </div>
+  </div>
+  <div>
+    <h2>Enviando</h2>
+    <p>O trecho novo entra no fim da linha do tempo já com o progresso. O vídeo só toca depois de pronto.</p>
+    <div class="upload">
+      <div class="clip" style="background-image:url(reuniao.jpg)"><span class="name">reuniao-abertura.mov<em>0:42</em></span></div>
+      <div class="pending"><span>demo-produto.mp4</span><span class="pct">Enviando 64%</span><span class="prog"></span></div>
+    </div>
+  </div>
+  <div>
+    <h2>Adicionar vídeo</h2>
+    <p>O botão abre a biblioteca: um clique põe o vídeo no fim da linha do tempo; arrastar põe onde soltar.</p>
+    <div class="panel">
+      <span class="pick"><svg class="i s" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>Escolher vídeo do computador</span>
+      <span class="label">Vídeos guardados</span>
+      <div class="lib">
+        <div><i class="in" style="background-image:url(reuniao.jpg)"></i>reuniao-abertura<small>0:42</small></div>
+        <div><i class="in" style="background-image:url(sala.jpg)"></i>sala-vazia<small>0:18</small></div>
+        <div><i style="background-image:url(mesa.jpg)"></i>mesa-trabalho<small>1:05</small></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

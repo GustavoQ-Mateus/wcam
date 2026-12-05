@@ -87,6 +87,17 @@ Referência: o protótipo clicável aprovado pelo usuário (adendo de 2026-12-05
 
 Animação de Congelar e Desligar câmera e a linha do tempo de editor ficam para as próximas rodadas (`emil-design-eng`, `animate` e proposta própria da linha do tempo).
 
+### Linha do tempo: proposta (2026-12-05, aguardando aprovação)
+
+Desenho em `docs/capturas/v1.0.0-linha-do-tempo/linha-do-tempo.png` (fonte HTML ao lado; fotos CC0 do rawpixel). Forma de editor de vídeo, com o Clipchamp só como referência de forma; visual da identidade do WCam. Nada programado antes da aprovação.
+
+- Lugar: embaixo da prévia, na mesma coluna, quando a origem é Vídeos. A prévia encolhe para a janela caber sem rolagem.
+- Barra: pausar e continuar (o `frozen` do contrato, que para a posição com o vídeo ativo), posição "0:24 de 1:32", Dividir, Excluir trecho, zoom (botões e controle deslizante) e Adicionar vídeo.
+- Faixa (painel de 12 px): régua com marcas maiores e menores que se ajustam ao zoom; trechos como tiras de miniaturas (`GET /api/videos/{id}/filmstrip`) com nome e duração; trecho selecionado com contorno branco e alças brancas nas pontas; cursor verde (`--data`, é posição de dado) com alça na régua.
+- Gestos: arrastar o trecho reordena; arrastar as alças corta (mínimo de 0,5 s, como o contrato); clicar na régua ou arrastar a alça do cursor muda a posição (`PUT /api/video-source/position`); Ctrl e roda aproximam. Teclado: Espaço pausa, S divide no cursor, Delete exclui, setas movem o cursor. Toda mudança de trechos vira um `PUT /api/timeline`.
+- Estados: vazia (arrastar ou "Escolher vídeo"), enviando (trecho novo no fim com o progresso em `--data`), biblioteca no "Adicionar vídeo" (clique põe no fim, arrastar põe onde soltar; "Na linha" marca os que já estão na linha do tempo).
+- Sem rota nova no contrato. Textos novos a pedir depois da aprovação: a linha de atalhos, "Escolher vídeo do computador", "Vídeos guardados" e "Na linha".
+
 ## Atalho na tela: brief do `impeccable shape`
 
 > Superado pela ADR 0025 e pela emenda da spec de 2026-11-23 (ícone quadrado com lente, escondido até o Ctrl, painel de botões com ícone). Mantido como histórico; o novo brief do atalho entra na etapa 4.
