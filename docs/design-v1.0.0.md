@@ -77,6 +77,7 @@ Referência: o protótipo clicável aprovado pelo usuário (adendo de 2026-12-05
 | Decisão | Origem |
 |---|---|
 | Estrutura, textos, escala de cantos (12 px painel, 8 px botão, 0 na prévia), ícones Lucide (Camera, User, Film, Snowflake, VideoOff, Unplug, Info, Settings) e indicador que muda de forma (círculo verde, quadrado branco, anel cinza, anel tracejado) | Protótipo aprovado (orquestrador e usuário) |
+| Troca do indicador em 2026-12-05, a pedido do usuário (o quadrado branco parecia estranho): ao vivo continua o círculo verde; congelada vira o Snowflake branco e câmera desligada o VideoOff em `--faint`, os dois com 18 px e traço 2; esperando e abrindo continuam com o anel tracejado. Caixa fixa de 18 px, para o texto não mudar de lugar entre estados | Usuário, pelo orquestrador |
 | Ícones desenhados como traço de 1,75 sobre a grade de 24 do Lucide, no próprio Avalonia, sem fonte de ícones | `impeccable` (craft floor: ícones de uma família só) |
 | Confirmação do código no lugar da prévia, com o código grande, "É igual" e "É diferente" de 44 px e a dica; depois de confirmar no PC, "Celular: Aguardando" | Decisão do orquestrador (CA-3) |
 | QR renovado sozinho ao vencer, com a contagem embaixo | Decisão do orquestrador |
