@@ -356,5 +356,8 @@
   "app.duration_minutes": "{minutes} min {seconds} s",
   "app.duration_hours": "{hours} h {minutes} min",
   "app.quality": "Qualidade",
-  "app.quality_hint": "O que este celular e este computador aguentam agora."
+  "app.quality_hint": "O que este celular e este computador aguentam agora.",
+  "app.status_video_empty": "A linha do tempo está vazia. A câmera traseira continua indo para os apps até você adicionar um vídeo.",
+  "app.status_video_empty_front": "A linha do tempo está vazia. A câmera frontal continua indo para os apps até você adicionar um vídeo.",
+  "app.camera_off_in_videos": "Com os vídeos tocando, a câmera do celular já não vai para os apps."
 }
