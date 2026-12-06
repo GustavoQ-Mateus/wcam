@@ -87,8 +87,8 @@ internal static class MainScreen
             return Controlled(status, Source.Videos) with
             {
                 Mark = controls.Frozen ? StateMark.Frozen : StateMark.Live,
-                TitleKey = controls.Frozen ? "state.frozen" : "app.status_live",
-                TextKey = controls.Frozen ? "app.status_frozen" : "app.status_video",
+                TitleKey = controls.Frozen ? "app.status_paused" : "app.status_live",
+                TextKey = controls.Frozen ? "app.status_paused_text" : "app.status_video",
             };
         }
         if (!status.HasSession)
@@ -121,7 +121,7 @@ internal static class MainScreen
         }
         if (controls.Frozen)
         {
-            return live with { Mark = StateMark.Frozen, TitleKey = "state.frozen", TextKey = "app.status_frozen" };
+            return live with { Mark = StateMark.Frozen, TitleKey = "app.status_paused", TextKey = "app.status_paused_text" };
         }
         return live with { TextKey = controls.Facing == Facing.User ? "app.status_live_front" : "app.status_live_back" };
     }

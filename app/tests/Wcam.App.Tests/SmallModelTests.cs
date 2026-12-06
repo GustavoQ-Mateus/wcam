@@ -105,11 +105,11 @@ public class LocalizationTests
         [
             "app.settings", "app.window_minimize", "app.window_maximize", "app.window_restore", "app.window_close",
             "app.status_live", "app.status_live_back", "app.status_live_front", "app.status_video",
-            "app.status_frozen", "app.status_camera_off", "app.status_waiting", "app.status_waiting_text",
+            "app.status_paused", "app.status_paused_text", "app.pause_picture", "app.resume_picture", "app.status_camera_off", "app.status_waiting", "app.status_waiting_text",
             "app.status_connecting", "app.status_starting", "app.status_starting_text", "app.source", "app.picture",
             "app.source_videos", "app.freeze", "app.preview_camera_off", "app.qr_title", "app.qr_text",
             "app.detail_format", "app.detail_format_value", "app.detail_rate_value", "app.detail_cpu",
-            "state.frozen", "state.camera_off", "state.confirming", "state.problem", "console.state_connecting",
+            "app.quality", "app.quality_hint", "app.connected_for", "app.duration_seconds", "app.duration_minutes", "app.duration_hours", "controls.camera_on", "state.camera_off", "state.confirming", "state.problem", "console.state_connecting",
             "console.confirm_title", "console.confirm", "console.reject", "console.confirm_hint",
             "console.confirmation_phone", "console.confirmation_waiting", "console.pairing_expires",
             "console.preview_label", "console.preview_waiting", "console.details", "console.phone_title",

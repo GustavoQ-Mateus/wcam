@@ -49,6 +49,14 @@ internal sealed record AgentStatus(
 
     public double? PositionSeconds { get; init; }
 
+    public DateTimeOffset? SessionStartedAt { get; init; }
+
+    public string? SelectedFormat { get; init; }
+
+    public IReadOnlyList<string> AvailableFormats { get; init; } = [];
+
+    public bool FormatPending { get; init; }
+
     public bool HasSession => SessionState is not null;
 
     public bool Live => SessionState == LiveState;
@@ -87,6 +95,10 @@ internal sealed record AgentStatus(
             Library = Items(Child(video, "videos"), ParseLibraryVideo),
             Clips = Items(clips, ParseClip),
             PositionSeconds = Number(video, "positionSeconds"),
+            SessionStartedAt = Time(session, "startedAt"),
+            SelectedFormat = String(Child(root, "videoFormat"), "selected"),
+            AvailableFormats = Items(Child(Child(root, "videoFormat"), "available"), item => item.GetString()),
+            FormatPending = Boolean(Child(root, "videoFormat"), "pending"),
         };
     }
 

@@ -63,6 +63,9 @@ internal sealed class ConsoleClient : IHealthProbe, IDisposable
     public Task<string?> SetVideoSourceAsync(bool active) =>
         RequestAsync(HttpMethod.Put, "api/video-source", $"{{\"active\":{Json(active)}}}");
 
+    public Task<string?> ChangeVideoFormatAsync(string format) =>
+        RequestAsync(HttpMethod.Put, "api/video-format", $"{{\"format\":{JsonSerializer.Serialize(format, ClientJson.Default.String)}}}");
+
     public Task<string?> ChangeTimelineAsync(IReadOnlyList<TimelineClip> clips) =>
         RequestAsync(HttpMethod.Put, "api/timeline", Timeline.ToJson(clips));
 
@@ -222,3 +225,6 @@ internal sealed class ConsoleClient : IHealthProbe, IDisposable
 }
 
 internal sealed record VideoUploadResult(LibraryVideo? Video, string? ErrorCode);
+
+[System.Text.Json.Serialization.JsonSerializable(typeof(string))]
+internal sealed partial class ClientJson : System.Text.Json.Serialization.JsonSerializerContext;

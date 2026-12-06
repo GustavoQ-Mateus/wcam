@@ -96,7 +96,7 @@ internal static class TrayMenu
         return
         [
             new(
-                controls.Frozen ? "controls.unfreeze" : "controls.freeze",
+                controls.Frozen ? "app.resume_picture" : "app.pause_picture",
                 TrayAction.ToggleFreeze,
                 Enabled: (status.Live || status.VideoActive) && !controls.CameraOff),
             new(
@@ -145,7 +145,7 @@ internal static class TrayMenu
         }
         if (status.VideoActive)
         {
-            return status.Controls.Frozen ? (TrayState.Frozen, "state.frozen") : (TrayState.Video, "state.video");
+            return status.Controls.Frozen ? (TrayState.Frozen, "app.status_paused") : (TrayState.Video, "state.video");
         }
         if (!status.HasSession)
         {
@@ -161,7 +161,7 @@ internal static class TrayMenu
         }
         if (status.Controls.Frozen)
         {
-            return (TrayState.Frozen, "state.frozen");
+            return (TrayState.Frozen, "app.status_paused");
         }
         if (status.CameraSource != AgentStatus.PhoneSource)
         {

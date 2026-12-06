@@ -31,6 +31,8 @@ internal sealed class Localization
 
     public string Text(string key) => _catalog[key];
 
+    public bool Has(string key) => _catalog.ContainsKey(key);
+
     public string Text(string key, string name, string value) => _catalog[key].Replace($"{{{name}}}", value);
 
     public string Text(string key, params (string Name, string Value)[] values) =>

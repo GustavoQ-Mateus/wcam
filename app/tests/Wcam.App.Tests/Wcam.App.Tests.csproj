@@ -23,6 +23,7 @@
     <Compile Include="..\..\src\Wcam.App\SingleInstance.cs" Link="App\SingleInstance.cs" />
     <Compile Include="..\..\src\Wcam.App\StartupRegistration.cs" Link="App\StartupRegistration.cs" />
     <Compile Include="..\..\src\Wcam.App\Timeline.cs" Link="App\Timeline.cs" />
+    <Compile Include="..\..\src\Wcam.App\TimeText.cs" Link="App\TimeText.cs" />
     <Compile Include="..\..\src\Wcam.App\TrayMenu.cs" Link="App\TrayMenu.cs" />
     <Compile Include="..\..\..\vcam\src\Wcam.VirtualCamera\FrameChannel.cs" Link="VirtualCamera\FrameChannel.cs" />
     <Compile Include="..\..\..\vcam\src\Wcam.VirtualCamera\FrameFormat.cs" Link="VirtualCamera\FrameFormat.cs" />

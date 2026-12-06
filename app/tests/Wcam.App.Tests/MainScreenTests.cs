@@ -82,7 +82,7 @@ public class MainScreenTests
         ScreenState state = MainScreen.From(AgentLifecycle.Running, Live with { Controls = Normal with { Frozen = true } }, false);
 
         Assert.Equal(StateMark.Frozen, state.Mark);
-        Assert.Equal("state.frozen", state.TitleKey);
+        Assert.Equal("app.status_paused", state.TitleKey);
         Assert.True(state.Frozen);
     }
 

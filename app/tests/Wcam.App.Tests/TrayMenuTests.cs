@@ -57,7 +57,7 @@ public class TrayMenuTests
     {
         AgentStatus status = Live with { Controls = Normal with { Frozen = true } };
 
-        Assert.Equal((TrayState.Frozen, "state.frozen"), TrayMenu.State(AgentLifecycle.Running, status));
+        Assert.Equal((TrayState.Frozen, "app.status_paused"), TrayMenu.State(AgentLifecycle.Running, status));
     }
 
     [Fact]
@@ -111,7 +111,7 @@ public class TrayMenuTests
 
         MenuEntry freeze = TrayMenu.ControlEntries(status).Single(entry => entry.Action == TrayAction.ToggleFreeze);
 
-        Assert.Equal("controls.unfreeze", freeze.TextKey);
+        Assert.Equal("app.resume_picture", freeze.TextKey);
     }
 
     [Fact]
