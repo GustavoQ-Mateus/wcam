@@ -6,6 +6,7 @@ internal enum StateMark
     Frozen,
     Off,
     Waiting,
+    Confirming,
 }
 
 internal enum Stage
@@ -99,6 +100,7 @@ internal static class MainScreen
         {
             return Empty("state.confirming", "console.confirm_title") with
             {
+                Mark = StateMark.Confirming,
                 Stage = Stage.Confirmation,
                 CanDisconnect = true,
             };
@@ -123,7 +125,12 @@ internal static class MainScreen
         {
             return live with { Mark = StateMark.Frozen, TitleKey = "app.status_paused", TextKey = "app.status_paused_text" };
         }
-        return live with { TextKey = controls.Facing == Facing.User ? "app.status_live_front" : "app.status_live_back" };
+        bool front = controls.Facing == Facing.User;
+        if (source == Source.Videos && !status.TimelineHasClips)
+        {
+            return live with { TextKey = front ? "app.status_video_empty_front" : "app.status_video_empty" };
+        }
+        return live with { TextKey = front ? "app.status_live_front" : "app.status_live_back" };
     }
 
     private static ScreenState Controlled(AgentStatus status, Source source)

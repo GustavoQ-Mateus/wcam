@@ -192,6 +192,9 @@ public sealed partial class MainWindow : Window
         CameraOffToggle.IsEnabled = _state.CanTurnCameraOff;
         CameraOffToggleText.Text = _texts.Text(_state.CameraOff ? "controls.camera_on" : "controls.camera_off");
         CameraOffIcon.Data = IconGeometry(_state.CameraOff ? "LucideVideo" : "LucideVideoOff");
+        string? reason = _status.VideoActive ? _texts.Text("app.camera_off_in_videos") : null;
+        ToolTip.SetTip(CameraOffToggle, reason);
+        AutomationProperties.SetHelpText(CameraOffToggle, reason);
         Preview.Muted = _state.Frozen;
     }
 

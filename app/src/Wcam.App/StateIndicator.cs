@@ -19,6 +19,7 @@ internal sealed class StateIndicator : Control
     private const double TurnSeconds = 8;
     private static readonly IBrush LiveBrush = new SolidColorBrush(Color.Parse("#3ecf8e"));
     private static readonly IBrush FaintBrush = new SolidColorBrush(Color.Parse("#949494"));
+    private static readonly IBrush MutedBrush = new SolidColorBrush(Color.Parse("#b4b4b4"));
     private readonly DateTimeOffset _start = DateTimeOffset.UtcNow;
     private bool _ticking;
 
@@ -55,6 +56,9 @@ internal sealed class StateIndicator : Control
             case StateMark.Off:
                 DrawIcon(context, "LucideCircleSlash", FaintBrush, 1, 0);
                 break;
+            case StateMark.Confirming:
+                DrawIcon(context, "LucideShieldCheck", MutedBrush, 1, 0);
+                break;
             default:
                 DrawIcon(context, "LucideCircleDashed", FaintBrush, 1, seconds / TurnSeconds * 360);
                 break;
@@ -73,7 +77,7 @@ internal sealed class StateIndicator : Control
 
     private void Tick()
     {
-        if (_ticking || Motion.Reduced || Mark is StateMark.Frozen or StateMark.Off || !IsEffectivelyVisible)
+        if (_ticking || Motion.Reduced || Mark is StateMark.Frozen or StateMark.Off or StateMark.Confirming || !IsEffectivelyVisible)
         {
             return;
         }

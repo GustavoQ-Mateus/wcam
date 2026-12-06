@@ -98,13 +98,32 @@ public class MainScreenTests
     }
 
     [Fact]
-    public void VideosChosenWithoutTimeline_ShowsTheTimelineAreaAndKeepsTheCameraText()
+    public void VideosChosenWithoutTimeline_SaysTheBackCameraContinues()
     {
         ScreenState state = MainScreen.From(AgentLifecycle.Running, Live, videosChosen: true);
 
         Assert.Equal(Source.Videos, state.Source);
         Assert.True(state.ShowTimeline);
-        Assert.Equal("app.status_live_back", state.TextKey);
+        Assert.Equal("app.status_video_empty", state.TextKey);
+    }
+
+    [Fact]
+    public void VideosChosenWithoutTimelineOnFrontCamera_SaysTheFrontCameraContinues()
+    {
+        ScreenState state = MainScreen.From(
+            AgentLifecycle.Running,
+            Live with { Controls = Normal with { Facing = Facing.User } },
+            videosChosen: true);
+
+        Assert.Equal("app.status_video_empty_front", state.TextKey);
+    }
+
+    [Fact]
+    public void SessionAwaitingConfirmation_ShowsTheConfirmingMark()
+    {
+        ScreenState state = MainScreen.From(AgentLifecycle.Running, Live with { SessionState = "awaiting_confirmation" }, false);
+
+        Assert.Equal(StateMark.Confirming, state.Mark);
     }
 
     [Fact]

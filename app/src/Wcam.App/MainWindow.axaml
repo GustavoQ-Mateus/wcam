@@ -125,7 +125,8 @@
                   <TextBlock x:Name="PauseText" MinWidth="112" VerticalAlignment="Center" />
                 </StackPanel>
               </ToggleButton>
-              <ToggleButton Grid.Column="1" x:Name="CameraOffToggle" Classes="plain pill" Click="OnCameraOff">
+              <ToggleButton Grid.Column="1" x:Name="CameraOffToggle" Classes="plain pill" Click="OnCameraOff"
+                            ToolTip.ShowOnDisabled="True">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <app:StrokeIcon x:Name="CameraOffIcon" Data="{StaticResource LucideVideoOff}" Width="14" Height="14" />
                   <TextBlock x:Name="CameraOffToggleText" MinWidth="112" VerticalAlignment="Center" />
@@ -177,10 +178,10 @@
             </StackPanel>
 
             <StackPanel>
-              <ToggleButton x:Name="DetailsToggle" Classes="plain ghost" Height="44" Padding="14,0"
-                            Click="OnDetails">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                  <app:StrokeIcon Data="{StaticResource LucideInfo}" Width="20" Height="20" />
+              <ToggleButton x:Name="DetailsToggle" Classes="plain ghost" Height="34" Padding="10,0" FontSize="13"
+                            CornerRadius="6" HorizontalAlignment="Stretch" Click="OnDetails">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <app:StrokeIcon Data="{StaticResource LucideInfo}" Width="18" Height="18" />
                   <TextBlock x:Name="DetailsLabel" VerticalAlignment="Center" />
                 </StackPanel>
               </ToggleButton>
