@@ -371,5 +371,6 @@
   "app.overlay_first_hint": "Segure Ctrl e leve o mouse até a borda da tela para chamar o WCam.",
   "app.hotkey": "Atalho de teclado",
   "app.hotkey_press": "Aperte a nova combinação",
-  "app.hotkey_taken": "Essa combinação já é usada por outro programa."
+  "app.hotkey_taken": "Essa combinação já é usada por outro programa.",
+  "app.show_code": "Mostrar o código"
 }
