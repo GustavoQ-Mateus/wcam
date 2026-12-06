@@ -61,6 +61,7 @@
             </StackPanel>
           </Grid>
           <Button Grid.Column="1" x:Name="DisconnectButton" Classes="plain quiet faint" Height="32" Padding="8,0"
+                  Margin="0,0,-8,0"
                   FontSize="13" VerticalAlignment="Center" Click="OnDisconnect">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <app:StrokeIcon Data="{StaticResource LucideUnplug}" Width="14" Height="14" />

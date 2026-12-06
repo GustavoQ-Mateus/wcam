@@ -99,6 +99,17 @@ Desenho em `docs/capturas/v1.0.0-linha-do-tempo/linha-do-tempo.png` (fonte HTML 
 - Estados: vazia (arrastar ou "Escolher vídeo"), enviando (trecho novo no fim com o progresso em `--data`), biblioteca no "Adicionar vídeo" (clique põe no fim, arrastar põe onde soltar; "Na linha" marca os que já estão na linha do tempo).
 - Sem rota nova no contrato. Textos novos a pedir depois da aprovação: a linha de atalhos, "Escolher vídeo do computador", "Vídeos guardados" e "Na linha".
 
+### Etapa 3, rodada de 2026-12-06: layout do protótipo e acabamento
+
+| Decisão | Origem |
+|---|---|
+| Prévia com largura max(520, min(janela − 312, (altura − 330) × 16/9)), bloco centralizado com a prévia + 312, mesma posição em Câmera e Vídeos; coluna de 240; Origem em 34 px; linha abaixo da prévia em 30 px; título 17 e frase 13; linha do tempo com barra de 28, trechos de 44 e régua de 18 | Protótipo aprovado (usuário e orquestrador) |
+| Indicador em caixa de 24: Radio verde com ondas pulsando, CirclePause, CircleSlash e CircleDashed girando; parados com "reduzir movimento" | Protótipo e `emil-design-eng` |
+| Troca de estado com fade e subida de 4 px em 220 ms (curva 0.23, 1, 0.32, 1); fundo dos botões em 180 ms; escala 0,97 ao apertar em 140 ms; câmera desligada entra com fade; prévia escurece em 240 ms com a imagem pausada; com "reduzir movimento" fica só o fade | `emil-design-eng` |
+| Biblioteca abre num menu flutuante acima de "Adicionar vídeo" e a linha do tempo vazia tem a altura da faixa, para a tela não rolar nem mexer | `impeccable` (critique) sobre a tela real em 1366x768 |
+| Nome do trecho termina em reticências e a duração some quando não cabe; "Desconectar" alinhado à borda da coluna | `impeccable` (audit) |
+| Controle de zoom mantido (lupas e trilho fino com bolinha), só menor | Pedido do usuário |
+
 ## Atalho na tela: brief do `impeccable shape`
 
 > Superado pela ADR 0025 e pela emenda da spec de 2026-11-23 (ícone quadrado com lente, escondido até o Ctrl, painel de botões com ícone). Mantido como histórico; o novo brief do atalho entra na etapa 4.

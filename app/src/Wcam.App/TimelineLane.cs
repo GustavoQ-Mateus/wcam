@@ -21,6 +21,7 @@ internal sealed class TimelineLane : Control
     private const double ClipRadius = 6;
     private const double LabelInset = 6;
     private const double LabelHeight = 20;
+    private const double MinimumTitleWidth = 24;
     private const double MinorTickHeight = 5;
     private const double LabelGap = 72;
     private const double MinorTicksPerStep = 5;
@@ -383,14 +384,18 @@ internal sealed class TimelineLane : Control
         {
             return;
         }
-        double width = Math.Min(title.Width + LabelInset + length.Width + LabelInset * 2, available);
-        var label = new Rect(rect.Left + inset, rect.Top + LabelInset, width, LabelHeight);
+        double room = available - LabelInset * 3 - length.Width;
+        bool showLength = room >= MinimumTitleWidth;
+        title.MaxTextWidth = Math.Max(showLength ? room : available - LabelInset * 2, 1);
+        title.Trimming = TextTrimming.CharacterEllipsis;
+        double content = title.WidthIncludingTrailingWhitespace + (showLength ? LabelInset + length.Width : 0);
+        var label = new Rect(rect.Left + inset, rect.Top + LabelInset, Math.Min(content + LabelInset * 2, available), LabelHeight);
         context.FillRectangle(Scrim, label, 4);
-        using (context.PushClip(label.Deflate(new Thickness(LabelInset, 0))))
+        double top = label.Top + (LabelHeight - title.Height) / 2;
+        context.DrawText(title, new Point(label.Left + LabelInset, top));
+        if (showLength)
         {
-            double top = label.Top + (LabelHeight - title.Height) / 2;
-            context.DrawText(title, new Point(label.Left + LabelInset, top));
-            context.DrawText(length, new Point(label.Left + LabelInset * 2 + title.Width, top));
+            context.DrawText(length, new Point(label.Left + LabelInset * 2 + title.WidthIncludingTrailingWhitespace, top));
         }
     }
 
