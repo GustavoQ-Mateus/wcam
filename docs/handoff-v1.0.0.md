@@ -106,3 +106,17 @@ Regras:
 Pedidos do usuário para a etapa de acabamento:
 - Congelar e Desligar câmera com animação ao ligar e desligar (`emil-design-eng` e `animate`).
 - A linha do tempo no formato de editor de vídeo, com o Clipchamp como referência de forma, sem copiar o visual: régua de tempo, clipes com miniaturas em sequência, alças de corte nas pontas, cursor de reprodução com alça, zoom da linha e arrastar para reordenar. O protótipo atual da linha do tempo é só um lugar marcado.
+
+## Adendo de 2026-12-06 (atalho na tela e painel da bandeja aprovados)
+
+O usuário aprovou no mesmo protótipo clicável os quadros "Atalho na tela" e "Painel da bandeja". Os dois são a referência da etapa 4.
+
+Painel da bandeja:
+- Clique comum no ícone da bandeja abre e fecha um painel do WCam no canto inferior direito, logo acima da barra de tarefas, com 320 px de largura, canto de 12 px e entrada de baixo para cima (8 px, escala 0,97, 220 ms, sem animação com "reduzir movimento"). Clicar fora fecha.
+- Com o celular conectado, o conteúdo é o mesmo do painel do atalho na tela: estado com ícone e tempo de conexão, miniatura 16:9, Pausar imagem e Desligar câmera, Origem segmentada (Traseira, Frontal, Vídeos), Prévia flutuante e Abrir o WCam.
+- Sem celular: ícone CircleDashed girando devagar, "Esperando o celular", a frase de leitura do código e o botão branco "Mostrar o código" (QrCode), que abre a janela no QR. Embaixo, só Abrir o WCam.
+- Botão direito abre o menu nativo do Windows, sem estilo nosso: Abrir o WCam, Mostrar atalho na tela (marcável), Iniciar com o Windows (marcável), separador e Sair.
+- O ícone da bandeja leva um selo de 8 px que muda de forma, não só de cor: círculo verde ao vivo, quadrado branco pausada, círculo cinza desligada e anel tracejado esperando. A dica do ícone diz o estado.
+- O painel entra na exclusão de captura de tela, como o painel do atalho.
+
+Textos: chave nova `app.show_code`. O resto reaproveita `app.status_*`, `app.open_window`, `app.floating_preview`, `tray.show_overlay`, `tray.start_with_windows`, `tray.quit` e `tray.tooltip`.

@@ -371,5 +371,6 @@
   "app.overlay_first_hint": "Hold Ctrl and move the mouse to the screen edge to bring up WCam.",
   "app.hotkey": "Keyboard shortcut",
   "app.hotkey_press": "Press the new combination",
-  "app.hotkey_taken": "Another program already uses that combination."
+  "app.hotkey_taken": "Another program already uses that combination.",
+  "app.show_code": "Show the code"
 }
