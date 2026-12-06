@@ -359,5 +359,17 @@
   "app.quality_hint": "What this phone and this computer can handle right now.",
   "app.status_video_empty": "The timeline is empty. The back camera keeps going to your apps until you add a video.",
   "app.status_video_empty_front": "The timeline is empty. The front camera keeps going to your apps until you add a video.",
-  "app.camera_off_in_videos": "While the videos play, the phone camera is not going to your apps."
+  "app.camera_off_in_videos": "While the videos play, the phone camera is not going to your apps.",
+  "app.overlay_open": "Open the WCam shortcut",
+  "app.overlay_close": "Close the shortcut",
+  "app.source_back_short": "Back",
+  "app.source_front_short": "Front",
+  "app.floating_preview": "Floating preview",
+  "app.floating_preview_label": "Floating preview of what your apps see",
+  "app.open_window": "Open WCam",
+  "app.overlay_hint": "{keys} opens and closes it, and you can change it in Settings. None of this shows when you share your screen.",
+  "app.overlay_first_hint": "Hold Ctrl and move the mouse to the screen edge to bring up WCam.",
+  "app.hotkey": "Keyboard shortcut",
+  "app.hotkey_press": "Press the new combination",
+  "app.hotkey_taken": "Another program already uses that combination."
 }

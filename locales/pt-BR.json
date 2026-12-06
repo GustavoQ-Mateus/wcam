@@ -359,5 +359,17 @@
   "app.quality_hint": "O que este celular e este computador aguentam agora.",
   "app.status_video_empty": "A linha do tempo está vazia. A câmera traseira continua indo para os apps até você adicionar um vídeo.",
   "app.status_video_empty_front": "A linha do tempo está vazia. A câmera frontal continua indo para os apps até você adicionar um vídeo.",
-  "app.camera_off_in_videos": "Com os vídeos tocando, a câmera do celular já não vai para os apps."
+  "app.camera_off_in_videos": "Com os vídeos tocando, a câmera do celular já não vai para os apps.",
+  "app.overlay_open": "Abrir o atalho do WCam",
+  "app.overlay_close": "Fechar o atalho",
+  "app.source_back_short": "Traseira",
+  "app.source_front_short": "Frontal",
+  "app.floating_preview": "Prévia flutuante",
+  "app.floating_preview_label": "Prévia flutuante do que os apps estão vendo",
+  "app.open_window": "Abrir o WCam",
+  "app.overlay_hint": "{keys} abre e fecha, e dá para mudar em Ajustes. Nada disto aparece quando você compartilha a tela.",
+  "app.overlay_first_hint": "Segure Ctrl e leve o mouse até a borda da tela para chamar o WCam.",
+  "app.hotkey": "Atalho de teclado",
+  "app.hotkey_press": "Aperte a nova combinação",
+  "app.hotkey_taken": "Essa combinação já é usada por outro programa."
 }
