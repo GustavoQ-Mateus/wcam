@@ -18,35 +18,31 @@
     <x:Double x:Key="SliderTrackThemeHeight">2</x:Double>
   </UserControl.Resources>
   <StackPanel Spacing="6">
-    <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="4">
-      <Button x:Name="PlayButton" Classes="plain surface" Width="28" Height="28" Padding="0"
-              HorizontalContentAlignment="Center" Click="OnPlay">
-        <app:StrokeIcon x:Name="PlayIcon" Data="{StaticResource LucidePause}" Width="14" Height="14" />
-      </Button>
-      <TextBlock Grid.Column="1" x:Name="PositionText" Classes="figure" FontSize="13" Margin="8,0" VerticalAlignment="Center" />
-      <Button Grid.Column="2" x:Name="SplitButton" Classes="plain quiet" Height="28" Padding="8,0" FontSize="13" Click="OnSplit">
+    <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="4">
+      <TextBlock Grid.Column="0" x:Name="PositionText" Classes="figure" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center" />
+      <Button Grid.Column="1" x:Name="SplitButton" Classes="plain quiet" Height="28" Padding="8,0" FontSize="13" Click="OnSplit">
         <StackPanel Orientation="Horizontal" Spacing="8">
           <app:StrokeIcon Data="{StaticResource LucideScissors}" Width="14" Height="14" />
           <TextBlock x:Name="SplitText" VerticalAlignment="Center" />
         </StackPanel>
       </Button>
-      <Button Grid.Column="3" x:Name="DeleteButton" Classes="plain quiet" Height="28" Padding="8,0" FontSize="13" Click="OnDelete">
+      <Button Grid.Column="2" x:Name="DeleteButton" Classes="plain quiet" Height="28" Padding="8,0" FontSize="13" Click="OnDelete">
         <StackPanel Orientation="Horizontal" Spacing="8">
           <app:StrokeIcon Data="{StaticResource LucideTrash}" Width="14" Height="14" />
           <TextBlock x:Name="DeleteText" VerticalAlignment="Center" />
         </StackPanel>
       </Button>
-      <Button Grid.Column="5" x:Name="ZoomOutButton" Classes="plain quiet" Width="24" Height="28" Padding="0"
+      <Button Grid.Column="4" x:Name="ZoomOutButton" Classes="plain quiet" Width="24" Height="28" Padding="0"
               HorizontalContentAlignment="Center" Foreground="{StaticResource Faint}" Click="OnZoomOut">
         <app:StrokeIcon Data="{StaticResource LucideZoomOut}" Width="14" Height="14" />
       </Button>
-      <Slider Grid.Column="6" x:Name="ZoomSlider" Width="80" Minimum="0" Maximum="100" VerticalAlignment="Center" />
-      <Button Grid.Column="7" x:Name="ZoomInButton" Classes="plain quiet" Width="24" Height="28" Padding="0"
+      <Slider Grid.Column="5" x:Name="ZoomSlider" Width="80" Minimum="0" Maximum="100" VerticalAlignment="Center" />
+      <Button Grid.Column="6" x:Name="ZoomInButton" Classes="plain quiet" Width="24" Height="28" Padding="0"
               Margin="0,0,8,0" HorizontalContentAlignment="Center" Foreground="{StaticResource Faint}"
               Click="OnZoomIn">
         <app:StrokeIcon Data="{StaticResource LucideZoomIn}" Width="14" Height="14" />
       </Button>
-      <Button Grid.Column="8" x:Name="AddButton" Classes="plain surface" Height="28" Padding="8,0" FontSize="13">
+      <Button Grid.Column="7" x:Name="AddButton" Classes="plain surface" Height="28" Padding="8,0" FontSize="13">
         <StackPanel Orientation="Horizontal" Spacing="8">
           <app:StrokeIcon Data="{StaticResource LucidePlus}" Width="14" Height="14" />
           <TextBlock x:Name="AddText" VerticalAlignment="Center" />

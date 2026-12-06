@@ -173,12 +173,6 @@ public sealed partial class TimelineEditor : UserControl
     private void RenderToolbar()
     {
         IReadOnlyList<TimelineClip> clips = Clips;
-        bool playing = Playing;
-        PlayIcon.Data = (Geometry)this.FindResource(playing ? "LucidePause" : "LucidePlay")!;
-        string playKey = playing ? "console.timeline_pause" : "console.timeline_play";
-        AutomationProperties.SetName(PlayButton, _texts.Text(playKey));
-        ToolTip.SetTip(PlayButton, _texts.Text(playKey));
-        PlayButton.IsEnabled = clips.Count > 0;
         SplitButton.IsEnabled = clips.Count > 0;
         DeleteButton.IsEnabled = _selectedId is not null;
         PositionText.Inlines =
@@ -430,8 +424,6 @@ public sealed partial class TimelineEditor : UserControl
     private void OnZoomIn(object? sender, RoutedEventArgs e) => ApplyZoom(_zoom * ButtonZoomFactor, null);
 
     private void OnZoomOut(object? sender, RoutedEventArgs e) => ApplyZoom(_zoom / ButtonZoomFactor, null);
-
-    private void OnPlay(object? sender, RoutedEventArgs e) => TogglePlay();
 
     private void OnSplit(object? sender, RoutedEventArgs e) => Split();
 
