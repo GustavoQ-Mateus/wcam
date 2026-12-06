@@ -4,3 +4,5 @@ CreateJobObject
 JOBOBJECT_EXTENDED_LIMIT_INFORMATION
 SetInformationJobObject
 TerminateJobObject
+SystemParametersInfo
+SYSTEM_PARAMETERS_INFO_ACTION

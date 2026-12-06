@@ -1,8 +1,13 @@
 using System.Globalization;
 using Avalonia;
+using Avalonia.Animation;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.Threading;
 
 namespace Wcam.App;
@@ -10,12 +15,14 @@ namespace Wcam.App;
 public sealed partial class MainWindow : Window
 {
     private const double StageAspect = 9.0 / 16.0;
-    private const double StackedBelowWidth = 820;
-    private const double ControlsWidth = 300;
-    private const double ColumnGap = 32;
-    private static readonly TimeSpan CountdownInterval = TimeSpan.FromSeconds(1);
+    private const double MinimumPreviewWidth = 520;
+    private const double SideWidth = 312;
+    private const double ReservedHeight = 330;
+    private const double BlockChrome = 48;
+    private const double EnterOffset = 4;
+    private static readonly TimeSpan TickInterval = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan PairingDrift = TimeSpan.FromSeconds(2);
-    private readonly DispatcherTimer _countdown;
+    private readonly DispatcherTimer _clock;
     private Localization _texts = null!;
     private ConsoleClient _client = null!;
     private StartupRegistration _startup = null!;
@@ -25,18 +32,19 @@ public sealed partial class MainWindow : Window
     private Pairing? _pairing;
     private bool _openingPairing;
     private bool _videosChosen;
-    private string _layout = string.Empty;
+    private string? _shownTitle;
+    private Stage? _shownStage;
+    private IReadOnlyList<string> _shownFormats = [];
+    private string? _shownFormat;
 
     public MainWindow()
     {
         InitializeComponent();
-        _countdown = new DispatcherTimer { Interval = CountdownInterval };
-        _countdown.Tick += (_, _) => KeepPairingOpen();
-        PreviewColumn.SizeChanged += (_, _) => FitStage();
-        Scroller.SizeChanged += (_, _) => FitStage();
-        StatusStrip.SizeChanged += (_, _) => FitStage();
-        ContentGrid.SizeChanged += (_, _) => Arrange();
+        Classes.Set("reduced", Motion.Reduced);
+        _clock = new DispatcherTimer { Interval = TickInterval };
+        _clock.Tick += (_, _) => OnClockTick();
         Preview.ShowingChanged += _ => ShowStage();
+        AddHandler(KeyDownEvent, OnShortcut, RoutingStrategies.Tunnel);
     }
 
     internal bool AllowClose { get; set; }
@@ -46,6 +54,7 @@ public sealed partial class MainWindow : Window
         _texts = texts;
         _client = client;
         _startup = startup;
+        Editor.Connect(texts, client);
         ApplyTexts();
         Render();
     }
@@ -76,11 +85,16 @@ public sealed partial class MainWindow : Window
     {
         base.OnOpened(e);
         StartWithWindows.IsChecked = _startup.IsEnabled;
+        FitBlock();
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == ClientSizeProperty)
+        {
+            FitBlock();
+        }
         if (change.Property == IsVisibleProperty)
         {
             Render();
@@ -110,14 +124,11 @@ public sealed partial class MainWindow : Window
         ConfirmationHint.Text = _texts.Text("console.confirm_hint");
         ConfirmationWaiting.Text =
             $"{_texts.Text("console.confirmation_phone")}: {_texts.Text("console.confirmation_waiting")}";
-        TimelineEmpty.Text = _texts.Text("console.timeline_empty");
         SourceLabel.Text = _texts.Text("app.source");
         BackText.Text = _texts.Text("camera.back");
         FrontText.Text = _texts.Text("camera.front");
         VideosText.Text = _texts.Text("app.source_videos");
-        PictureLabel.Text = _texts.Text("app.picture");
-        FreezeText.Text = _texts.Text("app.freeze");
-        CameraOffToggleText.Text = _texts.Text("controls.camera_off");
+        QualityLabel.Text = _texts.Text("app.quality");
         DetailsLabel.Text = _texts.Text("console.details");
         AutomationProperties.SetName(StageBox, _texts.Text("console.preview_label"));
     }
@@ -136,19 +147,34 @@ public sealed partial class MainWindow : Window
             return;
         }
         _state = MainScreen.From(_lifecycle, _status, _videosChosen);
+        RenderStatus();
+        DisconnectButton.IsVisible = _state.CanDisconnect;
+        ControlsColumn.IsVisible = _state.ShowControls;
+        ImageControls.IsVisible = _state.ShowControls;
+        RenderControls();
+        RenderQuality();
+        RenderConfirmation();
+        RenderDetails();
+        Editor.IsVisible = _state.ShowTimeline;
+        if (Editor.IsVisible)
+        {
+            Editor.Show(_status);
+        }
+        ShowStage();
+        OnClockTick();
+        _clock.IsEnabled = IsVisible && (_state.Stage == Stage.Code || _status.SessionStartedAt is not null);
+    }
+
+    private void RenderStatus()
+    {
         Indicator.Mark = _state.Mark;
         StatusTitle.Text = _texts.Text(_state.TitleKey);
         StatusText.Text = _texts.Text(_state.TextKey);
-        DisconnectButton.IsVisible = _state.CanDisconnect;
-        ControlsColumn.IsVisible = _state.ShowControls;
-        Arrange();
-        RenderControls();
-        RenderConfirmation();
-        RenderDetails();
-        TimelineEmpty.IsVisible = _state.ShowTimeline && !_status.TimelineHasClips;
-        ShowStage();
-        KeepPairingOpen();
-        _countdown.IsEnabled = IsVisible && _state.Stage == Stage.Code;
+        if (_shownTitle is not null && _shownTitle != _state.TitleKey)
+        {
+            Enter(StatusContent);
+        }
+        _shownTitle = _state.TitleKey;
     }
 
     private void RenderControls()
@@ -158,10 +184,58 @@ public sealed partial class MainWindow : Window
         VideosOption.IsChecked = _state.Source == Source.Videos;
         BackOption.IsEnabled = _state.CanChooseCamera;
         FrontOption.IsEnabled = _state.CanChooseCamera;
-        FreezeToggle.IsChecked = _state.Frozen;
-        FreezeToggle.IsEnabled = _state.CanFreeze;
+        PauseToggle.IsChecked = _state.Frozen;
+        PauseToggle.IsEnabled = _state.CanFreeze;
+        PauseText.Text = _texts.Text(_state.Frozen ? "app.resume_picture" : "app.pause_picture");
+        PauseIcon.Data = IconGeometry(_state.Frozen ? "LucidePlay" : "LucidePause");
         CameraOffToggle.IsChecked = _state.CameraOff;
         CameraOffToggle.IsEnabled = _state.CanTurnCameraOff;
+        CameraOffToggleText.Text = _texts.Text(_state.CameraOff ? "controls.camera_on" : "controls.camera_off");
+        CameraOffIcon.Data = IconGeometry(_state.CameraOff ? "LucideVideo" : "LucideVideoOff");
+        Preview.Muted = _state.Frozen;
+    }
+
+    private void RenderQuality()
+    {
+        QualityButton.IsEnabled = _status.AvailableFormats.Count > 0;
+        QualityValue.Text = _status.SelectedFormat is { } selected ? TimeText.Format(selected, _texts) : string.Empty;
+        QualityHint.Text = _texts.Text(_status.FormatPending ? "console.format_pending" : "app.quality_hint");
+        if (_shownFormats.SequenceEqual(_status.AvailableFormats) && _shownFormat == _status.SelectedFormat)
+        {
+            return;
+        }
+        _shownFormats = _status.AvailableFormats;
+        _shownFormat = _status.SelectedFormat;
+        QualityOptions.Children.Clear();
+        foreach (string format in _status.AvailableFormats)
+        {
+            QualityOptions.Children.Add(QualityOption(format, format == _status.SelectedFormat));
+        }
+    }
+
+    private Button QualityOption(string format, bool selected)
+    {
+        string name = TimeText.Format(format, _texts);
+        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 12 };
+        row.Children.Add(new TextBlock { Text = name, Classes = { "figure" }, VerticalAlignment = VerticalAlignment.Center });
+        var check = new StrokeIcon { Data = IconGeometry("LucideCheck"), Width = 14, Height = 14, StrokeThickness = 2, IsVisible = selected };
+        Grid.SetColumn(check, 1);
+        row.Children.Add(check);
+        var option = new Button
+        {
+            Content = row,
+            Classes = { "plain", "option" },
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Stretch,
+        };
+        option.Classes.Set("selected", selected);
+        AutomationProperties.SetName(option, name);
+        option.Click += (_, _) =>
+        {
+            QualityButton.Flyout?.Hide();
+            _ = _client.ChangeVideoFormatAsync(format);
+        };
+        return option;
     }
 
     private void RenderConfirmation()
@@ -194,36 +268,67 @@ public sealed partial class MainWindow : Window
         Preview.Active = IsVisible && image;
         Preview.IsVisible = image;
         PreviewWaiting.IsVisible = image && !Preview.Showing;
-        CameraOffView.IsVisible = _state.Stage == Stage.CameraOff;
         CodeView.IsVisible = _state.Stage == Stage.Code && _pairing is not null;
         ConfirmationView.IsVisible = _state.Stage == Stage.Confirmation;
+        bool cameraOff = _state.Stage == Stage.CameraOff;
+        CameraOffView.IsVisible = cameraOff;
+        if (cameraOff && _shownStage is not null && _shownStage != Stage.CameraOff)
+        {
+            Enter(CameraOffView);
+        }
+        _shownStage = _state.Stage;
     }
 
-    private void Arrange()
+    private void FitBlock()
     {
-        bool stacked = ContentGrid.Bounds.Width < StackedBelowWidth;
-        bool beside = !stacked && ControlsColumn.IsVisible;
-        string layout = $"{beside}|{stacked}";
-        if (layout == _layout)
+        if (PreviewColumn is null)
         {
             return;
         }
-        _layout = layout;
-        ContentGrid.ColumnDefinitions[1].Width = new GridLength(beside ? ControlsWidth : 0);
-        ContentGrid.ColumnSpacing = beside ? ColumnGap : 0;
-        ContentGrid.RowSpacing = stacked && ControlsColumn.IsVisible ? ColumnGap : 0;
-        Grid.SetColumn(ControlsColumn, stacked ? 0 : 1);
-        Grid.SetRow(ControlsColumn, stacked ? 1 : 0);
+        double width = ClientSize.Width;
+        double height = ClientSize.Height;
+        double preview = Math.Max(
+            MinimumPreviewWidth,
+            Math.Min(width - SideWidth, (height - ReservedHeight) / StageAspect));
+        PreviewColumn.Width = preview;
+        StageBox.Width = preview;
+        StageBox.Height = preview * StageAspect;
+        Block.Width = preview + SideWidth - BlockChrome;
     }
 
-    private void FitStage()
+    private static void Enter(Visual visual)
     {
-        Thickness margin = ((Grid)Scroller.Content!).Margin;
-        double available = Scroller.Viewport.Height - margin.Top - margin.Bottom - StatusStrip.Bounds.Height
-            - ((Grid)Scroller.Content!).RowSpacing;
-        double width = Math.Min(PreviewColumn.Bounds.Width, Math.Max(available, 0) / StageAspect);
-        StageBox.Width = width;
-        StageBox.Height = width * StageAspect;
+        double offset = Motion.Reduced ? 0 : EnterOffset;
+        var animation = new Animation
+        {
+            Duration = Motion.StateChange,
+            Easing = Motion.EaseOut,
+            Children =
+            {
+                new KeyFrame
+                {
+                    Cue = new Cue(0),
+                    Setters = { new Setter(OpacityProperty, 0.0), new Setter(TranslateTransform.YProperty, offset) },
+                },
+                new KeyFrame
+                {
+                    Cue = new Cue(1),
+                    Setters = { new Setter(OpacityProperty, 1.0), new Setter(TranslateTransform.YProperty, 0.0) },
+                },
+            },
+        };
+        visual.RenderTransform ??= new TranslateTransform();
+        _ = animation.RunAsync(visual);
+    }
+
+    private void OnClockTick()
+    {
+        KeepPairingOpen();
+        ConnectedText.IsVisible = _status.Live && _status.SessionStartedAt is not null;
+        if (_status.SessionStartedAt is DateTimeOffset started)
+        {
+            ConnectedText.Text = TimeText.ConnectedFor(DateTimeOffset.UtcNow - started, _texts, CultureInfo.CurrentCulture);
+        }
     }
 
     private void KeepPairingOpen()
@@ -235,7 +340,8 @@ public sealed partial class MainWindow : Window
         DateTimeOffset now = DateTimeOffset.UtcNow;
         if (_pairing is not null)
         {
-            QrExpires.Text = _texts.Text("console.pairing_expires", "seconds", _pairing.SecondsLeft(now).ToString(CultureInfo.CurrentCulture));
+            QrExpires.Text = _texts.Text(
+                "console.pairing_expires", "seconds", _pairing.SecondsLeft(now).ToString(CultureInfo.CurrentCulture));
         }
         if (!PairingNeedsRenewal(now) || _openingPairing)
         {
@@ -272,6 +378,8 @@ public sealed partial class MainWindow : Window
             ShowStage();
         }
     }
+
+    private Geometry IconGeometry(string key) => (Geometry)this.FindResource(key)!;
 
     private void OnMinimize(object? sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
 
@@ -324,4 +432,14 @@ public sealed partial class MainWindow : Window
         _ = _client.ChangeControlsAsync("cameraOff", ConsoleClient.Json(!_state.CameraOff));
 
     private void OnDetails(object? sender, RoutedEventArgs e) => RenderDetails();
+
+    private void OnShortcut(object? sender, KeyEventArgs e)
+    {
+        if (!Editor.IsVisible || e.KeyModifiers != KeyModifiers.None
+            || FocusManager?.GetFocusedElement() is TextBox or Slider)
+        {
+            return;
+        }
+        e.Handled = Editor.HandleKey(e.Key);
+    }
 }

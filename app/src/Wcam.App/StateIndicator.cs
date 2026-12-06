@@ -1,5 +1,4 @@
 using Avalonia;
-using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Media;
 
@@ -10,17 +9,18 @@ internal sealed class StateIndicator : Control
     public static readonly StyledProperty<StateMark> MarkProperty =
         AvaloniaProperty.Register<StateIndicator, StateMark>(nameof(Mark), StateMark.Waiting);
 
-    private const double Size = 18;
-    private const double DotSize = 12;
-    private const double RingThickness = 2;
+    private const double Size = 24;
+    private const double IconSize = 22;
     private const double IconThickness = 2;
     private const double IconViewBox = 24;
+    private const double WaveSeconds = 1.8;
+    private const double InnerWaveDelaySeconds = 0.25;
+    private const double WaveLowest = 0.3;
+    private const double TurnSeconds = 8;
     private static readonly IBrush LiveBrush = new SolidColorBrush(Color.Parse("#3ecf8e"));
     private static readonly IBrush FaintBrush = new SolidColorBrush(Color.Parse("#949494"));
-    private static readonly IPen WaitingPen =
-        new Pen(FaintBrush, RingThickness, new DashStyle(new AvaloniaList<double> { 1.4, 1.2 }, 0));
-    private static readonly IPen FrozenPen = IconPen(Brushes.White);
-    private static readonly IPen OffPen = IconPen(FaintBrush);
+    private readonly DateTimeOffset _start = DateTimeOffset.UtcNow;
+    private bool _ticking;
 
     static StateIndicator()
     {
@@ -41,38 +41,84 @@ internal sealed class StateIndicator : Control
 
     public override void Render(DrawingContext context)
     {
-        var center = new Point(Size / 2, Size / 2);
+        double seconds = Motion.Reduced ? 0 : (DateTimeOffset.UtcNow - _start).TotalSeconds;
         switch (Mark)
         {
             case StateMark.Live:
-                context.DrawEllipse(LiveBrush, null, center, DotSize / 2, DotSize / 2);
+                DrawIcon(context, "LucideRadioCenter", LiveBrush, 1, 0);
+                DrawIcon(context, "LucideRadioInner", LiveBrush, Wave(seconds - InnerWaveDelaySeconds), 0);
+                DrawIcon(context, "LucideRadioOuter", LiveBrush, Wave(seconds), 0);
                 break;
             case StateMark.Frozen:
-                DrawIcon(context, "LucideSnowflake", FrozenPen);
+                DrawIcon(context, "LucideCirclePause", Brushes.White, 1, 0);
                 break;
             case StateMark.Off:
-                DrawIcon(context, "LucideVideoOff", OffPen);
+                DrawIcon(context, "LucideCircleSlash", FaintBrush, 1, 0);
                 break;
             default:
-                const double ringRadius = (DotSize - RingThickness) / 2;
-                context.DrawEllipse(null, WaitingPen, center, ringRadius, ringRadius);
+                DrawIcon(context, "LucideCircleDashed", FaintBrush, 1, seconds / TurnSeconds * 360);
                 break;
+        }
+        Tick();
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == IsVisibleProperty)
+        {
+            InvalidateVisual();
         }
     }
 
-    private void DrawIcon(DrawingContext context, string key, IPen pen)
+    private void Tick()
+    {
+        if (_ticking || Motion.Reduced || Mark is StateMark.Frozen or StateMark.Off || !IsEffectivelyVisible)
+        {
+            return;
+        }
+        TopLevel? top = TopLevel.GetTopLevel(this);
+        if (top is null)
+        {
+            return;
+        }
+        _ticking = true;
+        top.RequestAnimationFrame(_ =>
+        {
+            _ticking = false;
+            InvalidateVisual();
+        });
+    }
+
+    private void DrawIcon(DrawingContext context, string key, IBrush brush, double opacity, double degrees)
     {
         if (!this.TryFindResource(key, out object? resource) || resource is not Geometry icon)
         {
             return;
         }
-        double scale = Size / IconViewBox;
-        using (context.PushTransform(Matrix.CreateScale(scale, scale)))
+        double scale = IconSize / IconViewBox;
+        double offset = (Size - IconSize) / 2;
+        const double center = IconViewBox / 2;
+        Matrix transform = Matrix.CreateTranslation(-center, -center)
+            * Matrix.CreateRotation(degrees * Math.PI / 180)
+            * Matrix.CreateTranslation(center, center)
+            * Matrix.CreateScale(scale, scale)
+            * Matrix.CreateTranslation(offset, offset);
+        var pen = new Pen(brush, IconThickness, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+        using (context.PushOpacity(opacity))
+        using (context.PushTransform(transform))
         {
             context.DrawGeometry(null, pen, icon);
         }
     }
 
-    private static Pen IconPen(IBrush brush) =>
-        new(brush, IconThickness, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+    private static double Wave(double seconds)
+    {
+        if (seconds <= 0)
+        {
+            return 1;
+        }
+        double phase = (1 - Math.Cos(seconds / WaveSeconds * 2 * Math.PI)) / 2;
+        return 1 - (1 - WaveLowest) * phase;
+    }
 }

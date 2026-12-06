@@ -17,6 +17,9 @@ internal sealed class FramePreview : Control
     private FrameFormat _format;
     private Nv12Frame? _frame;
     private bool _active;
+    private bool _muted;
+    private double _dimFrom;
+    private DateTimeOffset _dimStart = DateTimeOffset.MinValue;
     private bool _ticking;
 
     public FramePreview()
@@ -33,6 +36,22 @@ internal sealed class FramePreview : Control
     public event Action<bool>? ShowingChanged;
 
     public bool Showing => _frame is not null;
+
+    public bool Muted
+    {
+        get => _muted;
+        set
+        {
+            if (value == _muted)
+            {
+                return;
+            }
+            _dimFrom = CurrentDim();
+            _dimStart = DateTimeOffset.UtcNow;
+            _muted = value;
+            InvalidateVisual();
+        }
+    }
 
     public bool Active
     {
@@ -60,7 +79,7 @@ internal sealed class FramePreview : Control
         {
             return;
         }
-        context.Custom(new Nv12DrawOperation(new Rect(Bounds.Size), frame.Share()));
+        context.Custom(new Nv12DrawOperation(new Rect(Bounds.Size), frame.Share(), (float)CurrentDim()));
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
@@ -89,6 +108,10 @@ internal sealed class FramePreview : Control
                 return;
             }
             ReadFrame();
+            if (Dimming)
+            {
+                InvalidateVisual();
+            }
             Tick();
         });
     }
@@ -144,7 +167,20 @@ internal sealed class FramePreview : Control
         _buffers.Dispose();
     }
 
-    private sealed class Nv12DrawOperation(Rect bounds, Nv12Frame frame) : ICustomDrawOperation
+    private bool Dimming => DateTimeOffset.UtcNow - _dimStart < Motion.Dim;
+
+    private double CurrentDim()
+    {
+        double target = _muted ? 1 : 0;
+        if (Motion.Reduced)
+        {
+            return target;
+        }
+        double progress = (DateTimeOffset.UtcNow - _dimStart) / Motion.Dim;
+        return _dimFrom + (target - _dimFrom) * Motion.Ease(progress);
+    }
+
+    private sealed class Nv12DrawOperation(Rect bounds, Nv12Frame frame, float dim) : ICustomDrawOperation
     {
         public Rect Bounds { get; } = bounds;
 
@@ -160,7 +196,7 @@ internal sealed class FramePreview : Control
                 return;
             }
             using ISkiaSharpApiLease lease = feature.Lease();
-            frame.Draw(lease.SkCanvas, Bounds);
+            frame.Draw(lease.SkCanvas, Bounds, dim);
         }
 
         public void Dispose() => frame.Release();
@@ -172,6 +208,7 @@ internal sealed class Nv12Frame
     private const string Shader = """
         uniform shader luma;
         uniform shader chroma;
+        uniform float dim;
 
         half4 main(float2 position) {
             float y = (luma.eval(position).r - 0.0627451) * 1.1643836;
@@ -181,7 +218,10 @@ internal sealed class Nv12Frame
             float red = y + 1.5748 * v;
             float green = y - 0.1873 * u - 0.4681 * v;
             float blue = y + 1.8556 * u;
-            return half4(saturate(half3(red, green, blue)), 1.0);
+            half3 color = saturate(half3(red, green, blue));
+            half gray = dot(color, half3(0.2126, 0.7152, 0.0722));
+            color = mix(half3(gray), color, 1.0 - 0.4 * dim) * (1.0 - 0.15 * dim);
+            return half4(color, 1.0);
         }
         """;
 
@@ -234,7 +274,7 @@ internal sealed class Nv12Frame
         _chroma.Dispose();
     }
 
-    public void Draw(SKCanvas canvas, Rect bounds)
+    public void Draw(SKCanvas canvas, Rect bounds, float dim)
     {
         float scale = (float)Math.Max(bounds.Width / Width, bounds.Height / Height);
         float left = (float)(bounds.Width - Width * scale) / 2;
@@ -244,6 +284,7 @@ internal sealed class Nv12Frame
         SKRuntimeShaderBuilder builder = Builder.Value;
         builder.Children["luma"] = luma;
         builder.Children["chroma"] = chroma;
+        builder.Uniforms["dim"] = dim;
         using SKShader shader = builder.Build();
         using var paint = new SKPaint { Shader = shader };
         canvas.Save();

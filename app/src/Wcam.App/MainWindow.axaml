@@ -2,7 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:app="clr-namespace:Wcam.App"
         x:Class="Wcam.App.MainWindow"
-        Width="1280" Height="800" MinWidth="720" MinHeight="560"
+        Width="1366" Height="768" MinWidth="880" MinHeight="600"
         WindowStartupLocation="CenterScreen"
         ExtendClientAreaToDecorationsHint="True"
         WindowDecorations="BorderOnly">
@@ -49,27 +49,29 @@
     </Border>
 
     <ScrollViewer Grid.Row="1" x:Name="Scroller" HorizontalScrollBarVisibility="Disabled">
-      <Grid Margin="24" RowDefinitions="Auto,Auto" RowSpacing="20">
+      <StackPanel x:Name="Block" Spacing="16" Margin="24,20" HorizontalAlignment="Center">
 
-        <Grid x:Name="StatusStrip" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
-          <app:StateIndicator x:Name="Indicator" VerticalAlignment="Center" />
-          <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-            <TextBlock x:Name="StatusTitle" Classes="title" TextWrapping="Wrap" />
-            <TextBlock x:Name="StatusText" Classes="muted" TextWrapping="Wrap" />
-          </StackPanel>
-          <Button Grid.Column="2" x:Name="DisconnectButton" Classes="plain surface" Height="36" Padding="12,0"
-                  VerticalAlignment="Center" Click="OnDisconnect">
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <app:StrokeIcon Data="{StaticResource LucideUnplug}" Width="16" Height="16" />
+        <Grid x:Name="StatusStrip" ColumnDefinitions="*,Auto" ColumnSpacing="16" MinHeight="40">
+          <Grid x:Name="StatusContent" ColumnDefinitions="Auto,*" ColumnSpacing="14" VerticalAlignment="Center">
+            <app:StateIndicator x:Name="Indicator" VerticalAlignment="Center" />
+            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+              <TextBlock x:Name="StatusTitle" FontSize="17" FontWeight="SemiBold" LetterSpacing="-0.25"
+                         TextWrapping="Wrap" />
+              <TextBlock x:Name="StatusText" Classes="muted" FontSize="13" TextWrapping="Wrap" />
+            </StackPanel>
+          </Grid>
+          <Button Grid.Column="1" x:Name="DisconnectButton" Classes="plain quiet faint" Height="32" Padding="8,0"
+                  FontSize="13" VerticalAlignment="Center" Click="OnDisconnect">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <app:StrokeIcon Data="{StaticResource LucideUnplug}" Width="14" Height="14" />
               <TextBlock x:Name="DisconnectText" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
         </Grid>
 
-        <Grid Grid.Row="1" x:Name="ContentGrid" ColumnDefinitions="*,300" RowDefinitions="Auto,Auto"
-              ColumnSpacing="32">
-          <StackPanel x:Name="PreviewColumn" Spacing="16">
-            <Border x:Name="StageBox" Background="{StaticResource Surface}" ClipToBounds="True" HorizontalAlignment="Left">
+        <Grid x:Name="ContentRow" ColumnDefinitions="Auto,240" ColumnSpacing="24">
+          <StackPanel x:Name="PreviewColumn" Spacing="10">
+            <Border x:Name="StageBox" Background="{StaticResource Surface}" ClipToBounds="True">
               <Panel>
                 <TextBlock x:Name="PreviewWaiting" Classes="label" HorizontalAlignment="Center"
                            VerticalAlignment="Center" IsVisible="False" />
@@ -80,81 +82,96 @@
                                   Foreground="{StaticResource Faint}" HorizontalAlignment="Center" />
                   <TextBlock x:Name="CameraOffText" FontSize="15" Foreground="{StaticResource Faint}" />
                 </StackPanel>
-                <Grid x:Name="CodeView" ColumnDefinitions="Auto,Auto" ColumnSpacing="48" Margin="32"
-                      HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="False">
-                  <app:QrCode x:Name="Qr" Width="220" Height="220" />
-                  <StackPanel Grid.Column="1" MaxWidth="300" Spacing="12" VerticalAlignment="Center">
-                    <TextBlock x:Name="QrTitle" FontSize="24" FontWeight="SemiBold" LetterSpacing="-0.5"
-                               TextWrapping="Wrap" />
-                    <TextBlock x:Name="QrText" Classes="muted" LineHeight="21" TextWrapping="Wrap" />
-                    <TextBlock x:Name="QrExpires" Classes="label figure" />
+                <Viewbox x:Name="CodeView" StretchDirection="DownOnly" Margin="24" IsVisible="False">
+                  <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="48">
+                    <app:QrCode x:Name="Qr" Width="220" Height="220" />
+                    <StackPanel Grid.Column="1" Width="300" Spacing="12" VerticalAlignment="Center">
+                      <TextBlock x:Name="QrTitle" FontSize="24" FontWeight="SemiBold" LetterSpacing="-0.5"
+                                 TextWrapping="Wrap" />
+                      <TextBlock x:Name="QrText" Classes="muted" LineHeight="21" TextWrapping="Wrap" />
+                      <TextBlock x:Name="QrExpires" Classes="label figure" />
+                    </StackPanel>
+                  </Grid>
+                </Viewbox>
+                <Viewbox x:Name="ConfirmationView" StretchDirection="DownOnly" Margin="24" IsVisible="False">
+                  <StackPanel Spacing="20" Width="440">
+                    <TextBlock x:Name="ConfirmationCode" FontSize="56" FontWeight="SemiBold" LetterSpacing="2"
+                               Classes="figure" HorizontalAlignment="Center" />
+                    <StackPanel x:Name="ConfirmationButtons" Orientation="Horizontal" Spacing="8"
+                                HorizontalAlignment="Center">
+                      <Button x:Name="ConfirmButton" Classes="plain primary" Height="40" Padding="18,0"
+                              Click="OnConfirm">
+                        <TextBlock x:Name="ConfirmText" />
+                      </Button>
+                      <Button x:Name="RejectButton" Classes="plain raised" Height="40" Padding="18,0"
+                              Click="OnReject">
+                        <TextBlock x:Name="RejectText" />
+                      </Button>
+                    </StackPanel>
+                    <TextBlock x:Name="ConfirmationWaiting" Classes="muted" HorizontalAlignment="Center"
+                               IsVisible="False" />
+                    <TextBlock x:Name="ConfirmationHint" Classes="label" LineHeight="19" TextWrapping="Wrap"
+                               TextAlignment="Center" />
                   </StackPanel>
-                </Grid>
-                <StackPanel x:Name="ConfirmationView" Spacing="20" MaxWidth="440" Margin="32"
-                            HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="False">
-                  <TextBlock x:Name="ConfirmationCode" FontSize="56" FontWeight="SemiBold" LetterSpacing="2"
-                             Classes="figure" HorizontalAlignment="Center" />
-                  <StackPanel x:Name="ConfirmationButtons" Orientation="Horizontal" Spacing="8"
-                              HorizontalAlignment="Center">
-                    <Button x:Name="ConfirmButton" Classes="plain primary" Height="44" Padding="20,0"
-                            Click="OnConfirm">
-                      <TextBlock x:Name="ConfirmText" />
-                    </Button>
-                    <Button x:Name="RejectButton" Classes="plain raised" Height="44" Padding="20,0"
-                            Click="OnReject">
-                      <TextBlock x:Name="RejectText" />
-                    </Button>
-                  </StackPanel>
-                  <TextBlock x:Name="ConfirmationWaiting" Classes="muted" HorizontalAlignment="Center"
-                             IsVisible="False" />
-                  <TextBlock x:Name="ConfirmationHint" Classes="label" LineHeight="19" TextWrapping="Wrap"
-                             TextAlignment="Center" />
-                </StackPanel>
+                </Viewbox>
               </Panel>
             </Border>
-            <TextBlock x:Name="TimelineEmpty" Classes="label" IsVisible="False" />
+
+            <Grid x:Name="ImageControls" ColumnDefinitions="Auto,Auto,Auto,*,Auto" ColumnSpacing="6">
+              <ToggleButton x:Name="PauseToggle" Classes="plain pill" Click="OnFreeze">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <app:StrokeIcon x:Name="PauseIcon" Data="{StaticResource LucidePause}" Width="14" Height="14" />
+                  <TextBlock x:Name="PauseText" MinWidth="112" VerticalAlignment="Center" />
+                </StackPanel>
+              </ToggleButton>
+              <ToggleButton Grid.Column="1" x:Name="CameraOffToggle" Classes="plain pill" Click="OnCameraOff">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <app:StrokeIcon x:Name="CameraOffIcon" Data="{StaticResource LucideVideoOff}" Width="14" Height="14" />
+                  <TextBlock x:Name="CameraOffToggleText" MinWidth="112" VerticalAlignment="Center" />
+                </StackPanel>
+              </ToggleButton>
+              <Button Grid.Column="2" x:Name="QualityButton" Classes="plain surface pill">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock x:Name="QualityLabel" Foreground="{StaticResource Faint}" VerticalAlignment="Center" />
+                  <TextBlock x:Name="QualityValue" Classes="figure" VerticalAlignment="Center" />
+                  <app:StrokeIcon Data="{StaticResource LucideChevronDown}" Width="14" Height="14" StrokeThickness="2" />
+                </StackPanel>
+                <Button.Flyout>
+                  <Flyout Placement="TopEdgeAlignedLeft" FlyoutPresenterClasses="menu">
+                    <StackPanel MinWidth="220">
+                      <StackPanel x:Name="QualityOptions" />
+                      <TextBlock x:Name="QualityHint" Classes="label" FontSize="12" LineHeight="17" MaxWidth="240"
+                                 TextWrapping="Wrap" Margin="10,8,10,6" />
+                    </StackPanel>
+                  </Flyout>
+                </Button.Flyout>
+              </Button>
+              <TextBlock Grid.Column="4" x:Name="ConnectedText" Classes="label figure" VerticalAlignment="Center" />
+            </Grid>
           </StackPanel>
 
-          <StackPanel Grid.Column="1" x:Name="ControlsColumn" Spacing="24">
+          <StackPanel Grid.Column="1" x:Name="ControlsColumn" Spacing="20">
             <StackPanel Spacing="10">
               <TextBlock x:Name="SourceLabel" Classes="label" />
               <StackPanel Spacing="2">
                 <RadioButton x:Name="BackOption" Classes="plain source" GroupName="source" Click="OnBack">
-                  <StackPanel Orientation="Horizontal" Spacing="12">
-                    <app:StrokeIcon Data="{StaticResource LucideCamera}" Width="20" Height="20" />
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <app:StrokeIcon Data="{StaticResource LucideCamera}" Width="18" Height="18" />
                     <TextBlock x:Name="BackText" VerticalAlignment="Center" />
                   </StackPanel>
                 </RadioButton>
                 <RadioButton x:Name="FrontOption" Classes="plain source" GroupName="source" Click="OnFront">
-                  <StackPanel Orientation="Horizontal" Spacing="12">
-                    <app:StrokeIcon Data="{StaticResource LucideUser}" Width="20" Height="20" />
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <app:StrokeIcon Data="{StaticResource LucideUser}" Width="18" Height="18" />
                     <TextBlock x:Name="FrontText" VerticalAlignment="Center" />
                   </StackPanel>
                 </RadioButton>
                 <RadioButton x:Name="VideosOption" Classes="plain source" GroupName="source" Click="OnVideos">
-                  <StackPanel Orientation="Horizontal" Spacing="12">
-                    <app:StrokeIcon Data="{StaticResource LucideFilm}" Width="20" Height="20" />
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <app:StrokeIcon Data="{StaticResource LucideFilm}" Width="18" Height="18" />
                     <TextBlock x:Name="VideosText" VerticalAlignment="Center" />
                   </StackPanel>
                 </RadioButton>
-              </StackPanel>
-            </StackPanel>
-
-            <StackPanel Spacing="10">
-              <TextBlock x:Name="PictureLabel" Classes="label" />
-              <StackPanel Spacing="4">
-                <ToggleButton x:Name="FreezeToggle" Classes="plain switch" Click="OnFreeze">
-                  <StackPanel Orientation="Horizontal" Spacing="12">
-                    <app:StrokeIcon Data="{StaticResource LucideSnowflake}" Width="20" Height="20" />
-                    <TextBlock x:Name="FreezeText" VerticalAlignment="Center" />
-                  </StackPanel>
-                </ToggleButton>
-                <ToggleButton x:Name="CameraOffToggle" Classes="plain switch" Click="OnCameraOff">
-                  <StackPanel Orientation="Horizontal" Spacing="12">
-                    <app:StrokeIcon Data="{StaticResource LucideVideoOff}" Width="20" Height="20" />
-                    <TextBlock x:Name="CameraOffToggleText" VerticalAlignment="Center" />
-                  </StackPanel>
-                </ToggleButton>
               </StackPanel>
             </StackPanel>
 
@@ -173,7 +190,9 @@
             </StackPanel>
           </StackPanel>
         </Grid>
-      </Grid>
+
+        <app:TimelineEditor x:Name="Editor" IsVisible="False" />
+      </StackPanel>
     </ScrollViewer>
   </Grid>
 </Window>

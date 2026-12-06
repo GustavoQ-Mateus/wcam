@@ -45,6 +45,31 @@
       </FocusAdornerTemplate>
     </Setter>
   </Style>
+  <Style Selector=":is(Button).plain">
+    <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.18" Easing="0.25,0.1,0.25,1" />
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.14" Easing="0.23,1,0.32,1" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector=":is(Button).plain:pressed">
+    <Setter Property="RenderTransform" Value="scale(0.97)" />
+  </Style>
+  <Style Selector="Window.reduced :is(Button).plain">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.18" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Window.reduced :is(Button).plain:pressed">
+    <Setter Property="RenderTransform" Value="none" />
+  </Style>
+  <Style Selector="Button.caption:pressed">
+    <Setter Property="RenderTransform" Value="none" />
+  </Style>
   <Style Selector=":is(Button).plain:disabled">
     <Setter Property="Opacity" Value="0.4" />
     <Setter Property="Cursor" Value="Arrow" />
@@ -76,11 +101,26 @@
     <Setter Property="Foreground" Value="{StaticResource Ink}" />
   </Style>
 
-  <Style Selector="Button.surface">
+  <Style Selector="Button.quiet">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{StaticResource Ink}" />
+  </Style>
+  <Style Selector="Button.quiet:pointerover">
+    <Setter Property="Background" Value="{StaticResource Surface}" />
+  </Style>
+  <Style Selector="Button.quiet.faint">
+    <Setter Property="Foreground" Value="{StaticResource Faint}" />
+  </Style>
+  <Style Selector="Button.quiet.faint:pointerover">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{StaticResource Ink}" />
+  </Style>
+
+  <Style Selector=":is(Button).surface">
     <Setter Property="Background" Value="{StaticResource Surface}" />
     <Setter Property="Foreground" Value="{StaticResource Ink}" />
   </Style>
-  <Style Selector="Button.surface:pointerover">
+  <Style Selector=":is(Button).surface:pointerover">
     <Setter Property="Background" Value="{StaticResource SurfaceHover}" />
   </Style>
   <Style Selector="Button.raised">
@@ -100,8 +140,9 @@
   </Style>
 
   <Style Selector="RadioButton.source">
-    <Setter Property="Height" Value="44" />
-    <Setter Property="Padding" Value="14,0" />
+    <Setter Property="Height" Value="34" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="CornerRadius" Value="6" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="FontSize" Value="13" />
     <Setter Property="Background" Value="Transparent" />
@@ -116,23 +157,48 @@
     <Setter Property="FontWeight" Value="Medium" />
   </Style>
 
-  <Style Selector="ToggleButton.switch">
-    <Setter Property="Height" Value="44" />
-    <Setter Property="Padding" Value="14,0" />
-    <Setter Property="HorizontalAlignment" Value="Stretch" />
-    <Setter Property="FontSize" Value="15" />
+  <Style Selector="ToggleButton.surface:checked">
+    <Setter Property="Background" Value="{StaticResource Raised}" />
+  </Style>
+
+  <Style Selector=":is(Button).pill">
+    <Setter Property="Height" Value="30" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="FontSize" Value="13" />
     <Setter Property="Background" Value="{StaticResource Surface}" />
     <Setter Property="Foreground" Value="{StaticResource Ink}" />
   </Style>
-  <Style Selector="ToggleButton.switch:pointerover">
+  <Style Selector=":is(Button).pill:pointerover">
     <Setter Property="Background" Value="{StaticResource SurfaceHover}" />
   </Style>
-  <Style Selector="ToggleButton.switch:checked">
+  <Style Selector="ToggleButton.pill:checked">
     <Setter Property="Background" Value="{StaticResource Ink}" />
     <Setter Property="Foreground" Value="{StaticResource Ground}" />
-    <Setter Property="FontWeight" Value="Medium" />
   </Style>
-  <Style Selector="ToggleButton.switch:checked:pointerover">
+  <Style Selector="ToggleButton.pill:checked:pointerover">
     <Setter Property="Background" Value="{StaticResource InkHover}" />
+  </Style>
+
+  <Style Selector="FlyoutPresenter.menu">
+    <Setter Property="Background" Value="#1a1a1a" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="4" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+  </Style>
+  <Style Selector="Button.option">
+    <Setter Property="Height" Value="36" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{StaticResource Ink}" />
+  </Style>
+  <Style Selector="Button.option:pointerover">
+    <Setter Property="Background" Value="#222222" />
+  </Style>
+  <Style Selector="Button.option.selected">
+    <Setter Property="Background" Value="{StaticResource Raised}" />
   </Style>
 </Styles>
