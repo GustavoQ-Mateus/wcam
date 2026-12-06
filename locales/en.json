@@ -356,5 +356,8 @@
   "app.duration_minutes": "{minutes} min {seconds} s",
   "app.duration_hours": "{hours} h {minutes} min",
   "app.quality": "Quality",
-  "app.quality_hint": "What this phone and this computer can handle right now."
+  "app.quality_hint": "What this phone and this computer can handle right now.",
+  "app.status_video_empty": "The timeline is empty. The back camera keeps going to your apps until you add a video.",
+  "app.status_video_empty_front": "The timeline is empty. The front camera keeps going to your apps until you add a video.",
+  "app.camera_off_in_videos": "While the videos play, the phone camera is not going to your apps."
 }
