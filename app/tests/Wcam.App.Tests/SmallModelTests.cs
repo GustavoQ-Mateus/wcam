@@ -97,7 +97,7 @@ public class LocalizationTests
         string locales = Path.Combine(RepositoryRoot(), "locales");
         Localization english = Localization.Load(locales, Localization.English);
         Localization portuguese = Localization.Load(locales, Localization.Portuguese);
-        string[] keys = ["app.show_code", "app.open_window", "app.overlay_hint", "app.hotkey", "app.hotkey_press", "app.hotkey_taken", "app.floating_preview", "app.source_back_short", "app.source_front_short", "app.overlay_first_hint", "tray.show_overlay", "tray.start_with_windows", "tray.agent_no_network", "tray.agent_port_busy", "overlay.panel", "overlay.preview_close", "app.name", "app.preview_rate", "app.preview_rate_hint", "app.preview_rate_full", "app.preview_rate_half"];
+        string[] keys = ["app.show_code", "app.open_window", "app.overlay_hint", "app.hotkey", "app.hotkey_press", "app.hotkey_taken", "app.floating_preview", "app.source_back_short", "app.source_front_short", "app.overlay_first_hint", "tray.show_overlay", "tray.start_with_windows", "tray.agent_no_network", "tray.agent_port_busy", "overlay.panel", "overlay.preview_close", "app.name", "app.preview_rate", "app.preview_rate_hint", "app.preview_rate_full", "app.preview_rate_half", "app.preview_rate_half_short"];
 
         Assert.All(keys, key => Assert.NotEmpty(english.Text(key) + portuguese.Text(key)));
     }
@@ -174,6 +174,30 @@ public class AppSettingsTests
     public void NewSettings_ShowEveryFrame()
     {
         Assert.Equal(PreviewRate.Full, new AppSettings().PreviewRate);
+    }
+
+    [Fact]
+    public void PreviewAtFullRate_ChecksTwicePerCameraFrame()
+    {
+        Assert.Equal(TimeSpan.FromTicks(TimeSpan.TicksPerSecond / 60), PreviewRate.Full.Interval(30));
+    }
+
+    [Fact]
+    public void PreviewAtHalfRate_ChecksHalfAsOften()
+    {
+        Assert.Equal(TimeSpan.FromTicks(TimeSpan.TicksPerSecond / 30), PreviewRate.Half.Interval(30));
+    }
+
+    [Fact]
+    public void FasterCameraFormat_MakesThePreviewCheckMoreOften()
+    {
+        Assert.Equal(TimeSpan.FromTicks(TimeSpan.TicksPerSecond / 120), PreviewRate.Full.Interval(60));
+    }
+
+    [Fact]
+    public void PreviewWithoutFrames_ChecksAtTheIdleInterval()
+    {
+        Assert.Equal(PreviewRates.IdleInterval, PreviewRate.Full.Interval(0));
     }
 
     [Fact]

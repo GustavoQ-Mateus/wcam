@@ -4,6 +4,7 @@ using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Rendering.SceneGraph;
 using Avalonia.Skia;
+using Avalonia.Threading;
 using SkiaSharp;
 using Wcam.VirtualCamera;
 
@@ -13,6 +14,7 @@ internal sealed class FramePreview : Control
 {
     private readonly Func<PublishedFrameReader> _openReader;
     private readonly FrameBuffers _buffers = new();
+    private readonly DispatcherTimer _timer;
     private PublishedFrameReader? _reader;
     private FrameFormat _format;
     private Nv12Frame? _frame;
@@ -20,7 +22,8 @@ internal sealed class FramePreview : Control
     private bool _muted;
     private double _dimFrom;
     private DateTimeOffset _dimStart = DateTimeOffset.MinValue;
-    private bool _ticking;
+    private bool _dimTicking;
+    private PreviewRate _rate = PreviewRate.Full;
 
     public FramePreview()
         : this(() => new PublishedFrameReader(AppPaths.FramesSection, TimeProvider.System))
@@ -31,13 +34,22 @@ internal sealed class FramePreview : Control
     {
         _openReader = openReader;
         ClipToBounds = true;
+        _timer = new DispatcherTimer(PreviewRates.IdleInterval, DispatcherPriority.Normal, (_, _) => ReadFrame());
     }
 
     public event Action<bool>? ShowingChanged;
 
     public bool Showing => _frame is not null;
 
-    public PreviewRate Rate { get; set; } = PreviewRate.Full;
+    public PreviewRate Rate
+    {
+        get => _rate;
+        set
+        {
+            _rate = value;
+            Pace(_rate.Interval(_format.FramesPerSecond));
+        }
+    }
 
     public bool Muted
     {
@@ -52,6 +64,7 @@ internal sealed class FramePreview : Control
             _dimStart = DateTimeOffset.UtcNow;
             _muted = value;
             InvalidateVisual();
+            AnimateDim();
         }
     }
 
@@ -67,9 +80,11 @@ internal sealed class FramePreview : Control
             _active = value;
             if (value)
             {
-                Tick();
+                ReadFrame();
+                _timer.Start();
                 return;
             }
+            _timer.Stop();
             Stop();
         }
     }
@@ -90,31 +105,22 @@ internal sealed class FramePreview : Control
         Active = false;
     }
 
-    private void Tick()
+    private void AnimateDim()
     {
-        if (!_active || _ticking)
-        {
-            return;
-        }
         TopLevel? top = TopLevel.GetTopLevel(this);
-        if (top is null)
+        if (_dimTicking || top is null)
         {
             return;
         }
-        _ticking = true;
+        _dimTicking = true;
         top.RequestAnimationFrame(_ =>
         {
-            _ticking = false;
-            if (!_active)
-            {
-                return;
-            }
-            ReadFrame();
+            _dimTicking = false;
+            InvalidateVisual();
             if (Dimming)
             {
-                InvalidateVisual();
+                AnimateDim();
             }
-            Tick();
         });
     }
 
@@ -123,6 +129,7 @@ internal sealed class FramePreview : Control
         _reader ??= _openReader();
         if (!_reader.TryReadFormat(out FrameFormat format))
         {
+            Pace(PreviewRates.IdleInterval);
             Show(null);
             return;
         }
@@ -135,12 +142,22 @@ internal sealed class FramePreview : Control
         }
         if (read == FrameRead.Idle)
         {
+            Pace(PreviewRates.IdleInterval);
             Show(null);
             return;
         }
+        Pace(_rate.Interval(format.FramesPerSecond));
         if (read == FrameRead.New)
         {
             Show(Nv12Frame.Wrap(buffer, format.Width, format.Height));
+        }
+    }
+
+    private void Pace(TimeSpan interval)
+    {
+        if (_timer.Interval != interval)
+        {
+            _timer.Interval = interval;
         }
     }
 
