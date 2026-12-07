@@ -125,3 +125,8 @@ Decisões do usuário sobre a etapa 4 (2026-12-06):
 - O atalho de teclado padrão passa a ser Win + Ctrl + W. Win + Alt + W já era usado por outro programa na máquina de teste. Se a combinação estiver ocupada, o app mantém o aviso `app.hotkey_taken` e a troca em Ajustes.
 - A fluidez da prévia é escolha do usuário, não um limite fixo. Em Ajustes entra "Prévia no computador" (`app.preview_rate`, com a frase `app.preview_rate_hint`), com duas opções: `app.preview_rate_full` (padrão, todos os quadros da câmera) e `app.preview_rate_half` (metade dos quadros). Vale para a prévia da janela, a prévia flutuante e a miniatura dos painéis, e fica guardada como os outros ajustes do app. Só muda o que o PC desenha: o que vai para a câmera virtual não muda. O custo medido de cada opção entra no changelog da spec.
 - O pulso do indicador "ao vivo" fica como está, redesenhado a cada atualização da tela, por decisão do usuário. O custo medido (cerca de 5 pontos de um núcleo por janela aberta) entra no changelog da spec junto com o da prévia.
+
+Ajustes do teste real do usuário (2026-12-07):
+- Painel do atalho aprovado sem mudanças.
+- O botão `app.show_code` passa a dizer "Mostrar QR code" e mostra o QR dentro do próprio painel (bandeja e atalho), no lugar da miniatura, com a contagem de validade e a renovação automática. Não abre a janela. "Abrir o WCam" continua abrindo a janela.
+- Tela de espera da janela: o bloco do QR fica centralizado na janela e sem o fundo cinza `--surface`, direto sobre o preto. Entra com animação: fade e 4 px em 220 ms na entrada, troca do QR renovado com fade cruzado de 180 ms, curva cubic-bezier(.23,1,.32,1), tudo desligado com "reduzir movimento".
