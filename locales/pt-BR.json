@@ -376,5 +376,6 @@
   "app.preview_rate": "Prévia no computador",
   "app.preview_rate_hint": "Só muda o que você vê no WCam. Os apps continuam recebendo a imagem completa.",
   "app.preview_rate_full": "Igual à câmera",
-  "app.preview_rate_half": "Metade dos quadros, gasta menos processador"
+  "app.preview_rate_half": "Metade dos quadros, gasta menos processador",
+  "app.preview_rate_half_short": "Metade dos quadros"
 }
