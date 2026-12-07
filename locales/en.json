@@ -376,5 +376,6 @@
   "app.preview_rate": "Preview on this computer",
   "app.preview_rate_hint": "Only changes what you see in WCam. The apps still get the full picture.",
   "app.preview_rate_full": "Same as the camera",
-  "app.preview_rate_half": "Half the frames, uses less processor"
+  "app.preview_rate_half": "Half the frames, uses less processor",
+  "app.preview_rate_half_short": "Half the frames"
 }
