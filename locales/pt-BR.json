@@ -390,5 +390,7 @@
   "dev.dip_cause_transfer": "cópia da placa de vídeo",
   "dev.dip_cause_color": "cor",
   "dev.dip_cause_deliver": "entrega à câmera",
-  "dev.dip_cause_unknown": "desconhecida"
+  "dev.dip_cause_unknown": "desconhecida",
+  "app.dim_paused_preview": "Escurecer a prévia ao pausar",
+  "app.dim_paused_preview_hint": "Só muda o que você vê no WCam. Os apps continuam vendo o último quadro normal."
 }
