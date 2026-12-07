@@ -120,3 +120,7 @@ Painel da bandeja:
 - O painel entra na exclusão de captura de tela, como o painel do atalho.
 
 Textos: chave nova `app.show_code`. O resto reaproveita `app.status_*`, `app.open_window`, `app.floating_preview`, `tray.show_overlay`, `tray.start_with_windows`, `tray.quit` e `tray.tooltip`.
+
+Decisões do usuário sobre a etapa 4 (2026-12-06):
+- O atalho de teclado padrão passa a ser Win + Ctrl + W. Win + Alt + W já era usado por outro programa na máquina de teste. Se a combinação estiver ocupada, o app mantém o aviso `app.hotkey_taken` e a troca em Ajustes.
+- A fluidez da prévia é escolha do usuário, não um limite fixo. Em Ajustes entra "Prévia no computador" (`app.preview_rate`, com a frase `app.preview_rate_hint`), com duas opções: `app.preview_rate_full` (padrão, todos os quadros da câmera) e `app.preview_rate_half` (metade dos quadros). Vale para a prévia da janela, a prévia flutuante e a miniatura dos painéis, e fica guardada como os outros ajustes do app. Só muda o que o PC desenha: o que vai para a câmera virtual não muda. O custo medido de cada opção entra no changelog da spec.

@@ -372,5 +372,9 @@
   "app.hotkey": "Keyboard shortcut",
   "app.hotkey_press": "Press the new combination",
   "app.hotkey_taken": "Another program already uses that combination.",
-  "app.show_code": "Show the code"
+  "app.show_code": "Show the code",
+  "app.preview_rate": "Preview on this computer",
+  "app.preview_rate_hint": "Only changes what you see in WCam. The apps still get the full picture.",
+  "app.preview_rate_full": "Same as the camera",
+  "app.preview_rate_half": "Half the frames, uses less processor"
 }
