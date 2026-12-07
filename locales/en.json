@@ -380,7 +380,6 @@
   "app.preview_rate_half_short": "Half the frames",
   "app.hide_from_capture": "Hide from screenshots and sharing",
   "app.hide_from_capture_hint": "The shortcut, the tray panel and the floating preview don't show in screenshots or when you share your screen.",
-  "app.dev_console": "Developer console",
   "app.dim_paused_preview": "Dim the preview when paused",
   "app.dim_paused_preview_hint": "Only changes what you see in WCam. The apps still see the last frame as it was."
 }

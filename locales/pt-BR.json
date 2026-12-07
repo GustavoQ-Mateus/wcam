@@ -380,7 +380,6 @@
   "app.preview_rate_half_short": "Metade dos quadros",
   "app.hide_from_capture": "Esconder em prints e compartilhamento",
   "app.hide_from_capture_hint": "O atalho, o painel da bandeja e a prévia flutuante não aparecem em prints nem quando você compartilha a tela.",
-  "app.dev_console": "Console de desenvolvedor",
   "app.dim_paused_preview": "Escurecer a prévia ao pausar",
   "app.dim_paused_preview_hint": "Só muda o que você vê no WCam. Os apps continuam vendo o último quadro normal."
 }
