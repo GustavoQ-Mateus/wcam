@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>WCam, direção C, Lente</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .room { display: grid; grid-template-columns: 360px 1fr; align-items: center; padding: 0 32px 24px 40px; gap: 40px; }
+  .state { display: grid; grid-template-rows: auto auto 1fr; }
+  .big { display: flex; align-items: center; gap: 16px; font-size: 64px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
+  .big i { width: 22px; height: 22px; border-radius: 50%; background: var(--data); flex: none; }
+  .big i.sq { border-radius: 0; background: var(--ink); width: 20px; height: 20px; }
+  .sub { margin-top: 18px; font-size: 18px; color: var(--muted); line-height: 1.45; }
+  .sub b { color: var(--ink); font-weight: 500; }
+  .rings { display: flex; gap: 12px; align-self: start; margin-top: 44px; }
+  .ring { width: 64px; display: grid; justify-items: center; align-content: start; gap: 10px; font-size: 12px; line-height: 1.35; min-height: 112px; color: var(--muted); text-align: center; }
+  .ring span { width: 60px; height: 60px; border-radius: 50%; border: 3px solid var(--ink); display: grid; place-items: center; color: var(--ink); }
+  .ring.on span { background: var(--ink); color: var(--ground); }
+  .ring.on { color: var(--ink); }
+  .ring.quiet { margin-left: 16px; }
+  .ring.quiet span { border-color: var(--muted); color: var(--muted); }
+  .foot { display: flex; gap: 28px; font-size: 13px; color: var(--faint); }
+  .frame { position: relative; }
+  .frame .photo { aspect-ratio: 16 / 9; border-radius: 28px; }
+  .frame .lens { position: absolute; right: 20px; top: 20px; width: 40px; height: 40px; border-radius: 12px; background: var(--ground); display: grid; place-items: center; }
+  .frame .lens::before { content: ""; width: 20px; height: 20px; border-radius: 50%; border: 2.5px solid var(--ink); }
+  .frame .lens::after { content: ""; position: absolute; right: 6px; top: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--data); }
+  .frame figcaption { margin-top: 14px; display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; }
+  .tabs { display: flex; gap: 22px; margin-left: 24px; }
+  .tabs b { font-weight: 500; color: var(--faint); }
+  .tabs b.on { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="window">
+  <header class="titlebar"><span data-icon="mark"></span>
+    <span class="name">WCam</span>
+    <nav class="tabs"><b class="on">Câmera</b><b>Vídeos</b><b>Ajustes</b></nav>
+    <div class="caption" data-icon="caption"></div>
+  </header>
+  <main class="room">
+    <section class="state">
+      <div>
+        <div class="big"><i class="sq"></i>Congelada</div>
+        <p class="sub">A imagem da câmera traseira do <b>iPhone</b> está parada no último quadro. O Meet, o Teams e o Zoom veem essa imagem.</p>
+      </div>
+      <div class="rings">
+        <div class="ring"><span data-icon="swap"></span>Trocar câmera</div>
+        <div class="ring on"><span data-icon="freeze"></span>Congelada</div>
+        <div class="ring"><span data-icon="off"></span>Desligar câmera</div>
+        <div class="ring"><span data-icon="play"></span>Usar vídeo</div>
+        <div class="ring quiet"><span data-icon="unplug"></span>Desconectar</div>
+      </div>
+      
+    </section>
+    <figure class="frame">
+      <div class="photo"></div>
+      <div class="lens"></div>
+      <figcaption><span>O que os apps estão vendo agora</span><span>iPhone, há 12 min · 1920 × 1080 · 30 quadros/s</span></figcaption>
+    </figure>
+  </main>
+</div>
+<script src="icons.js"></script>
+</body>
+</html>
