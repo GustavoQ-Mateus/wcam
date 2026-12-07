@@ -29,17 +29,17 @@
             <TextBlock x:Name="SettingsText" VerticalAlignment="Center" />
             <FlyoutBase.AttachedFlyout>
               <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="menu" Opened="OnPreviewRateOpened">
-                <StackPanel Width="280">
-                  <Button x:Name="RateFull" Classes="plain option" HorizontalAlignment="Stretch"
-                          HorizontalContentAlignment="Stretch" Click="OnRateFull">
+                <StackPanel Width="300">
+                  <Button x:Name="RateFull" Classes="plain option" HorizontalAlignment="Stretch" Height="NaN" MinHeight="36"
+                          Padding="10,8" HorizontalContentAlignment="Stretch" Click="OnRateFull">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                       <TextBlock x:Name="RateFullText" TextWrapping="Wrap" VerticalAlignment="Center" />
                       <app:StrokeIcon Grid.Column="1" x:Name="RateFullCheck" Data="{StaticResource LucideCheck}"
                                       Width="14" Height="14" StrokeThickness="2" />
                     </Grid>
                   </Button>
-                  <Button x:Name="RateHalf" Classes="plain option" HorizontalAlignment="Stretch"
-                          HorizontalContentAlignment="Stretch" Click="OnRateHalf">
+                  <Button x:Name="RateHalf" Classes="plain option" HorizontalAlignment="Stretch" Height="NaN" MinHeight="36"
+                          Padding="10,8" HorizontalContentAlignment="Stretch" Click="OnRateHalf">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                       <TextBlock x:Name="RateHalfText" TextWrapping="Wrap" VerticalAlignment="Center" />
                       <app:StrokeIcon Grid.Column="1" x:Name="RateHalfCheck" Data="{StaticResource LucideCheck}"
