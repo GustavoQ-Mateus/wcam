@@ -24,9 +24,33 @@
         </Border>
         <Button Grid.Column="1" x:Name="SettingsButton" Classes="plain ghost" Height="32" Padding="10,0"
                 Margin="0,0,8,0" VerticalAlignment="Center">
-          <StackPanel Orientation="Horizontal" Spacing="8">
+          <StackPanel x:Name="SettingsContent" Orientation="Horizontal" Spacing="8">
             <app:StrokeIcon Data="{StaticResource LucideSettings}" Width="18" Height="18" />
             <TextBlock x:Name="SettingsText" VerticalAlignment="Center" />
+            <FlyoutBase.AttachedFlyout>
+              <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="menu" Opened="OnPreviewRateOpened">
+                <StackPanel Width="280">
+                  <Button x:Name="RateFull" Classes="plain option" HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Stretch" Click="OnRateFull">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                      <TextBlock x:Name="RateFullText" TextWrapping="Wrap" VerticalAlignment="Center" />
+                      <app:StrokeIcon Grid.Column="1" x:Name="RateFullCheck" Data="{StaticResource LucideCheck}"
+                                      Width="14" Height="14" StrokeThickness="2" />
+                    </Grid>
+                  </Button>
+                  <Button x:Name="RateHalf" Classes="plain option" HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Stretch" Click="OnRateHalf">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                      <TextBlock x:Name="RateHalfText" TextWrapping="Wrap" VerticalAlignment="Center" />
+                      <app:StrokeIcon Grid.Column="1" x:Name="RateHalfCheck" Data="{StaticResource LucideCheck}"
+                                      Width="14" Height="14" StrokeThickness="2" />
+                    </Grid>
+                  </Button>
+                  <TextBlock x:Name="RateHint" Classes="label" FontSize="12" LineHeight="17" TextWrapping="Wrap"
+                             Margin="10,8,10,6" />
+                </StackPanel>
+              </Flyout>
+            </FlyoutBase.AttachedFlyout>
           </StackPanel>
           <Button.Flyout>
             <MenuFlyout Placement="BottomEdgeAlignedRight">
@@ -39,6 +63,7 @@
                   </Grid>
                 </MenuItem.Header>
               </MenuItem>
+              <MenuItem x:Name="PreviewRateItem" Click="OnPreviewRate" />
             </MenuFlyout>
           </Button.Flyout>
           <FlyoutBase.AttachedFlyout>

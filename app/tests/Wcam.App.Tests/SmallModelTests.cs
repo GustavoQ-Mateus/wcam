@@ -97,7 +97,7 @@ public class LocalizationTests
         string locales = Path.Combine(RepositoryRoot(), "locales");
         Localization english = Localization.Load(locales, Localization.English);
         Localization portuguese = Localization.Load(locales, Localization.Portuguese);
-        string[] keys = ["app.show_code", "app.open_window", "app.overlay_hint", "app.hotkey", "app.hotkey_press", "app.hotkey_taken", "app.floating_preview", "app.source_back_short", "app.source_front_short", "app.overlay_first_hint", "tray.show_overlay", "tray.start_with_windows", "tray.agent_no_network", "tray.agent_port_busy", "overlay.panel", "overlay.preview_close", "app.name"];
+        string[] keys = ["app.show_code", "app.open_window", "app.overlay_hint", "app.hotkey", "app.hotkey_press", "app.hotkey_taken", "app.floating_preview", "app.source_back_short", "app.source_front_short", "app.overlay_first_hint", "tray.show_overlay", "tray.start_with_windows", "tray.agent_no_network", "tray.agent_port_busy", "overlay.panel", "overlay.preview_close", "app.name", "app.preview_rate", "app.preview_rate_hint", "app.preview_rate_full", "app.preview_rate_half"];
 
         Assert.All(keys, key => Assert.NotEmpty(english.Text(key) + portuguese.Text(key)));
     }
@@ -151,6 +151,7 @@ public class AppSettingsTests
             OverlayPlacement = new EdgePlacement("primary", ScreenEdge.Bottom, 0.25),
             FloatingPreviewVisible = true,
             Hotkey = "Ctrl+Shift+F9",
+            PreviewRate = PreviewRate.Half,
         };
 
         settings.Save(path);
@@ -167,6 +168,19 @@ public class AppSettingsTests
 
         Assert.Equal(new AppSettings(), loaded);
         Assert.True(loaded.OverlayVisible);
+    }
+
+    [Fact]
+    public void NewSettings_ShowEveryFrame()
+    {
+        Assert.Equal(PreviewRate.Full, new AppSettings().PreviewRate);
+    }
+
+    [Fact]
+    public void PreviewRate_DrawsEveryFrameOrEveryOther()
+    {
+        Assert.Equal(1, PreviewRate.Full.Stride());
+        Assert.Equal(2, PreviewRate.Half.Stride());
     }
 
     [Fact]

@@ -121,6 +121,8 @@ public sealed partial class OverlayPanelWindow : Window
         Preview.Active = Shown && view.ShowControls && !FirstHint.IsVisible;
     }
 
+    internal void ShowRate(PreviewRate rate) => Preview.Rate = rate;
+
     internal void ShowSubtitle(string subtitle) => SubtitleText.Text = subtitle;
 
     internal Size Measure(bool hint)

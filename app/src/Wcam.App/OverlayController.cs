@@ -49,6 +49,7 @@ internal sealed class OverlayController : IDisposable
         _poll = new DispatcherTimer(PollInterval, DispatcherPriority.Input, (_, _) => Poll());
         _hintTimer = new DispatcherTimer { Interval = HintDuration };
         _hintTimer.Tick += (_, _) => EndHint();
+        ShowRate(settings().PreviewRate);
     }
 
     public event Action<OverlayAction>? Selected;
@@ -56,6 +57,8 @@ internal sealed class OverlayController : IDisposable
     public string HotkeyText => Hotkey.Parse(_settings().Hotkey)?.Text() ?? _settings().Hotkey;
 
     public bool HotkeyRegistered => _hotkeyRegistered;
+
+    public PreviewRate PreviewRate => _settings().PreviewRate;
 
     public void Start()
     {
@@ -136,6 +139,12 @@ internal sealed class OverlayController : IDisposable
         _save(_settings() with { Hotkey = hotkey.Text() });
         RenderAgain();
         return true;
+    }
+
+    public void ChangePreviewRate(PreviewRate rate)
+    {
+        _save(_settings() with { PreviewRate = rate });
+        ShowRate(rate);
     }
 
     public void Dispose()
@@ -280,6 +289,13 @@ internal sealed class OverlayController : IDisposable
             _floating.Leave();
         }
         RenderAgain();
+    }
+
+    private void ShowRate(PreviewRate rate)
+    {
+        _panel.ShowRate(rate);
+        _trayPanel.ShowRate(rate);
+        _floating.ShowRate(rate);
     }
 
     private void RenderAgain()

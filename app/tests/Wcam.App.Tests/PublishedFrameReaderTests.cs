@@ -32,7 +32,7 @@ public unsafe class PublishedFrameReaderTests : IDisposable
         var destination = new byte[Format.FrameSize];
 
         Assert.True(reader.TryReadFormat(out FrameFormat format));
-        Assert.Equal(FrameRead.New, reader.ReadLatest(destination, format, out ulong index));
+        Assert.Equal(FrameRead.New, reader.ReadLatest(destination, format, 1, out ulong index));
         Assert.Equal(1UL, index);
         Assert.Equal(42, destination[0]);
     }
@@ -43,9 +43,57 @@ public unsafe class PublishedFrameReaderTests : IDisposable
         using var reader = new PublishedFrameReader(_name, TimeProvider.System);
         _writer.Publish(_frame, DateTime.UtcNow.Ticks);
         var destination = new byte[Format.FrameSize];
-        reader.ReadLatest(destination, Format, out _);
+        reader.ReadLatest(destination, Format, 1, out _);
 
-        Assert.Equal(FrameRead.Same, reader.ReadLatest(destination, Format, out _));
+        Assert.Equal(FrameRead.Same, reader.ReadLatest(destination, Format, 1, out _));
+    }
+
+    [Fact]
+    public void NextFrameAtHalfRate_IsSkipped()
+    {
+        using var reader = new PublishedFrameReader(_name, TimeProvider.System);
+        var destination = new byte[Format.FrameSize];
+        _writer.Publish(_frame, DateTime.UtcNow.Ticks);
+        reader.ReadLatest(destination, Format, PreviewRate.Half.Stride(), out _);
+        _writer.Publish(_frame, DateTime.UtcNow.Ticks);
+
+        FrameRead read = reader.ReadLatest(destination, Format, PreviewRate.Half.Stride(), out _);
+
+        Assert.Equal(FrameRead.Same, read);
+    }
+
+    [Fact]
+    public void SecondFrameAtHalfRate_IsReadAsNew()
+    {
+        using var reader = new PublishedFrameReader(_name, TimeProvider.System);
+        var destination = new byte[Format.FrameSize];
+        _writer.Publish(_frame, DateTime.UtcNow.Ticks);
+        reader.ReadLatest(destination, Format, PreviewRate.Half.Stride(), out _);
+        _writer.Publish(_frame, DateTime.UtcNow.Ticks);
+        reader.ReadLatest(destination, Format, PreviewRate.Half.Stride(), out _);
+        _writer.Publish(_frame, DateTime.UtcNow.Ticks);
+
+        FrameRead read = reader.ReadLatest(destination, Format, PreviewRate.Half.Stride(), out ulong index);
+
+        Assert.Equal(FrameRead.New, read);
+        Assert.Equal(3UL, index);
+    }
+
+    [Fact]
+    public void RestartedPublisherAtHalfRate_IsReadAsNew()
+    {
+        using var reader = new PublishedFrameReader(_name, TimeProvider.System);
+        var destination = new byte[Format.FrameSize];
+        _writer.Publish(_frame, DateTime.UtcNow.Ticks);
+        _writer.Publish(_frame, DateTime.UtcNow.Ticks);
+        reader.ReadLatest(destination, Format, PreviewRate.Half.Stride(), out _);
+        _writer.InitializeHeader(Format);
+        _writer.Publish(_frame, DateTime.UtcNow.Ticks);
+
+        FrameRead read = reader.ReadLatest(destination, Format, PreviewRate.Half.Stride(), out ulong index);
+
+        Assert.Equal(FrameRead.New, read);
+        Assert.Equal(1UL, index);
     }
 
     [Fact]
@@ -54,7 +102,7 @@ public unsafe class PublishedFrameReaderTests : IDisposable
         using var reader = new PublishedFrameReader(_name, TimeProvider.System);
         _writer.Publish(_frame, DateTime.UtcNow.AddSeconds(-5).Ticks);
 
-        Assert.Equal(FrameRead.Idle, reader.ReadLatest(new byte[Format.FrameSize], Format, out _));
+        Assert.Equal(FrameRead.Idle, reader.ReadLatest(new byte[Format.FrameSize], Format, 1, out _));
     }
 
     [Fact]
@@ -63,7 +111,7 @@ public unsafe class PublishedFrameReaderTests : IDisposable
         using var reader = new PublishedFrameReader($@"Local\WCamFrames.Missing.{Guid.NewGuid()}", TimeProvider.System);
 
         Assert.False(reader.TryReadFormat(out _));
-        Assert.Equal(FrameRead.Idle, reader.ReadLatest(new byte[Format.FrameSize], Format, out _));
+        Assert.Equal(FrameRead.Idle, reader.ReadLatest(new byte[Format.FrameSize], Format, 1, out _));
     }
 
     public void Dispose()

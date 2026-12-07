@@ -23,6 +23,8 @@ internal sealed record AppSettings
 
     public string Hotkey { get; init; } = DefaultHotkey;
 
+    public PreviewRate PreviewRate { get; init; } = PreviewRate.Full;
+
     public static AppSettings Load(string path)
     {
         try

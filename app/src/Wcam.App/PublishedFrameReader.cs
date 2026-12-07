@@ -37,7 +37,7 @@ internal sealed unsafe class PublishedFrameReader : IDisposable
         return channel is not null && channel.TryReadFormat(out format);
     }
 
-    public FrameRead ReadLatest(Span<byte> destination, FrameFormat format, out ulong frameIndex)
+    public FrameRead ReadLatest(Span<byte> destination, FrameFormat format, int stride, out ulong frameIndex)
     {
         frameIndex = 0;
         FrameChannel? channel = OpenWhenDue();
@@ -46,7 +46,7 @@ internal sealed unsafe class PublishedFrameReader : IDisposable
             return FrameRead.Idle;
         }
         ulong latest = Volatile.Read(ref *(ulong*)(_pointer + FrameChannel.FrameIndexOffset));
-        if (latest == _lastIndex && latest != 0)
+        if (_lastIndex != 0 && latest >= _lastIndex && latest - _lastIndex < (ulong)stride)
         {
             return IsFresh() ? FrameRead.Same : CloseUntilNextOpen();
         }

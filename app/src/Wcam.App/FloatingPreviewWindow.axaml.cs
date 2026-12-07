@@ -36,6 +36,8 @@ public sealed partial class FloatingPreviewWindow : Window
         AutomationProperties.SetName(CloseButton, texts.Text("overlay.preview_close"));
     }
 
+    internal void ShowRate(PreviewRate rate) => Preview.Rate = rate;
+
     internal void Render(OverlayView view)
     {
         Indicator.Mark = view.Mark;

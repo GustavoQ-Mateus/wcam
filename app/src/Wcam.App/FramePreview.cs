@@ -37,6 +37,8 @@ internal sealed class FramePreview : Control
 
     public bool Showing => _frame is not null;
 
+    public PreviewRate Rate { get; set; } = PreviewRate.Full;
+
     public bool Muted
     {
         get => _muted;
@@ -126,7 +128,7 @@ internal sealed class FramePreview : Control
         }
         _format = format;
         FrameBuffer buffer = _buffers.Rent(format.FrameSize);
-        FrameRead read = _reader.ReadLatest(buffer.Span, format, out _);
+        FrameRead read = _reader.ReadLatest(buffer.Span, format, Rate.Stride(), out _);
         if (read != FrameRead.New)
         {
             _buffers.Return(buffer);

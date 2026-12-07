@@ -59,6 +59,7 @@ public sealed partial class MainWindow : Window
         _overlay = overlay;
         Editor.Connect(texts, client);
         ApplyTexts();
+        ShowPreviewRate();
         Render();
     }
 
@@ -118,6 +119,10 @@ public sealed partial class MainWindow : Window
         HotkeyLabel.Text = _texts.Text("app.hotkey");
         HotkeyPrompt.Text = _texts.Text("app.hotkey_press");
         HotkeyTaken.Text = _texts.Text("app.hotkey_taken");
+        PreviewRateItem.Header = _texts.Text("app.preview_rate");
+        RateFullText.Text = _texts.Text("app.preview_rate_full");
+        RateHalfText.Text = _texts.Text("app.preview_rate_half");
+        RateHint.Text = _texts.Text("app.preview_rate_hint");
         SetName(MinimizeButton, "app.window_minimize");
         SetName(MaximizeButton, "app.window_maximize");
         SetName(CloseButton, "app.window_close");
@@ -408,6 +413,32 @@ public sealed partial class MainWindow : Window
     {
         HotkeyValue.Text = _overlay.HotkeyRegistered ? _overlay.HotkeyText : _texts.Text("app.hotkey_taken");
         HotkeyCurrent.Text = _overlay.HotkeyText;
+    }
+
+    private void ShowPreviewRate()
+    {
+        PreviewRate rate = _overlay.PreviewRate;
+        Preview.Rate = rate;
+        RateFull.Classes.Set("selected", rate == PreviewRate.Full);
+        RateHalf.Classes.Set("selected", rate == PreviewRate.Half);
+        RateFullCheck.IsVisible = rate == PreviewRate.Full;
+        RateHalfCheck.IsVisible = rate == PreviewRate.Half;
+    }
+
+    private void OnPreviewRate(object? sender, RoutedEventArgs e) => FlyoutBase.ShowAttachedFlyout(SettingsContent);
+
+    private void OnPreviewRateOpened(object? sender, EventArgs e) =>
+        (_overlay.PreviewRate == PreviewRate.Half ? RateHalf : RateFull).Focus();
+
+    private void OnRateFull(object? sender, RoutedEventArgs e) => ChoosePreviewRate(PreviewRate.Full);
+
+    private void OnRateHalf(object? sender, RoutedEventArgs e) => ChoosePreviewRate(PreviewRate.Half);
+
+    private void ChoosePreviewRate(PreviewRate rate)
+    {
+        _overlay.ChangePreviewRate(rate);
+        ShowPreviewRate();
+        FlyoutBase.GetAttachedFlyout(SettingsContent)?.Hide();
     }
 
     private void OnHotkey(object? sender, RoutedEventArgs e)
