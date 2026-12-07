@@ -222,7 +222,9 @@ O console reconecta com o `EventSource` padrão. `GET /api/status` continua.
 
 ## Console do desenvolvedor (`GET /api/dev/events`, spec v0.8.0 §4)
 
-`text/event-stream`, só no console, sem variável de ambiente. A coleta detalhada (tempos por etapa e `stats_request` ao celular) roda só enquanto houver pelo menos um assinante.
+`text/event-stream`, só no console, sem variável de ambiente. A coleta detalhada (tempos por etapa e `stats_request` ao celular) roda só enquanto houver pelo menos um assinante. Exceção (spec v1.0.0): com `WCAM_DEV_TOOLS=1`, a coleta roda sempre que há entrega (celular `live` ou vídeo ativo), mesmo sem assinante, para o registro contínuo abaixo.
+
+Registro contínuo (spec v1.0.0, só com `WCAM_DEV_TOOLS=1`): enquanto há entrega, o agente grava em `%LOCALAPPDATA%\wcam\logs\dev` três CSV por abertura do agente, com o início em UTC no nome: `metrics-<início>.csv` (uma linha por segundo), `frames-<início>.csv` (uma linha por quadro montado, juntado pelo `pts`) e `dips-<início>.csv` (uma linha por queda). Todos começam pela coluna `t_ms` (ms desde o início, relógio monotônico); colunas em comum usam os nomes do CSV exportado pelo `/dev`. Cabeçalho na primeira linha, UTF-8, ponto decimal. Limite total `DEV_LOG_MAX_BYTES` (500 MB): a sessão mais antiga sai inteira, nunca a atual. Sem a variável, nada é gravado.
 
 Evento `metrics`, a cada 1 s:
 
@@ -262,7 +264,7 @@ Evento `event`, a cada acontecimento; o agente guarda os últimos 50 em memória
 {"at": "2026-11-12T18:00:01.200Z", "kind": "controls", "data": {"frozen": true}}
 ```
 
-`kind`: `session_state` (`{"state", "reason"}`), `controls` (só os campos que mudaram), `video_format` (`{"format"}`), `camera_capabilities` (`{"facingMode", "width", "height", "frameRate"}`), `virtual_camera` (`{"state", "source", "format"}`), `episode` (o registro de episódio da v0.6.0), `preview` (`{"open": bool}`), `video_source` (`{"active"}`), `timeline` (`{"clips": <n>, "durationSeconds"}`), `decoder` (`{"source": "phone" | "video", "decoder": "hardware" | "software", "reason"}`, quando o caminho muda; `reason` é `null` ao abrir na placa de vídeo, e no fallback `unsupported` (placa sem o codec ou o perfil), `open_failed`, `stream_error` (falha no meio do fluxo) `disabled` (`WCAM_HW_DECODE=off`) ou `live_phone` (celular ao vivo no processador com `auto`, ADR 0019); spec v0.10.0). Com o vídeo ativo, `delivered` e os tempos por etapa valem para os quadros do vídeo.
+`kind`: `session_state` (`{"state", "reason"}`), `controls` (só os campos que mudaram), `video_format` (`{"format"}`), `camera_capabilities` (`{"facingMode", "width", "height", "frameRate"}`), `virtual_camera` (`{"state", "source", "format"}`), `episode` (o registro de episódio da v0.6.0), `dip` (`{"startedAt", "durationMs", "worstGapMs", "minFps", "cause": "phone" | "network" | "agent_loop" | "decode" | "transfer" | "color" | "deliver" | "unknown", "stages": {"decode", "transfer", "color", "deliver"}, "file"}`, queda de fps detectada pelo registro contínuo, só com `WCAM_DEV_TOOLS=1`; spec v1.0.0), `preview` (`{"open": bool}`), `video_source` (`{"active"}`), `timeline` (`{"clips": <n>, "durationSeconds"}`), `decoder` (`{"source": "phone" | "video", "decoder": "hardware" | "software", "reason"}`, quando o caminho muda; `reason` é `null` ao abrir na placa de vídeo, e no fallback `unsupported` (placa sem o codec ou o perfil), `open_failed`, `stream_error` (falha no meio do fluxo) `disabled` (`WCAM_HW_DECODE=off`) ou `live_phone` (celular ao vivo no processador com `auto`, ADR 0019); spec v0.10.0). Com o vídeo ativo, `delivered` e os tempos por etapa valem para os quadros do vídeo.
 
 ## Agente como processo filho do app (spec v1.0.0, ADR 0022)
 
@@ -294,7 +296,7 @@ Do agente para o celular, JSON:
 - `{"type": "session_state", "state": "live"}` depois das duas confirmações;
 - `{"type": "confirmation", "pc": bool, "phone": bool}` ao abrir o canal e a cada mudança em `awaiting_confirmation`;
 - `{"type": "controls", "frozen": bool, "cameraOff": bool, "mirror": bool, "facing": "user" | "environment" | null}` ao chegar a `live` e a cada mudança, venha de onde vier (ver "Controles"). Com `cameraOff` `true`, o celular para a faixa e envia `replaceTrack(null)`; com `false`, abre a câmera de `facing` e volta a enviar. `facing` diferente da câmera em uso faz o celular trocar de câmera;
-- `{"type": "stats_request", "enabled": bool}` quando o primeiro assinante de `GET /api/dev/events` chega (`true`), quando o último sai (`false`) e ao chegar a `live` com assinante;
+- `{"type": "stats_request", "enabled": bool}` quando o primeiro assinante de `GET /api/dev/events` chega (`true`), quando o último sai (`false`) e ao chegar a `live` com assinante; com `WCAM_DEV_TOOLS=1`, fica `true` durante toda a sessão `live` (spec v1.0.0);
 - `{"type": "session_state", "state": "ended", "reason": "<motivo de lastEnded>"}` antes de fechar;
 - `{"type": "video_source", "active": bool}` ao ativar e ao desativar o vídeo, e ao chegar a `live` com o vídeo ativo ("Vídeo como câmera"). Com `true`, o celular para a faixa da câmera (`replaceTrack(null)` e `stop()`) e mostra a mensagem do vídeo; com `false`, pede a câmera de novo e volta a enviar, sem renegociar;
 - `{"type": "video_format", "format": "1080p30", "width": 1920, "height": 1080, "fps": 30, "maxBitrate": 10000000, "available": ["720p30", "720p60", "1080p30"]}` ao chegar a `live`, a cada mudança de formato, venha ela do console ou do próprio celular, e a cada `camera_capabilities` (ver "Formato de vídeo").
