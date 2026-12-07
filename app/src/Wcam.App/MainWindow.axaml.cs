@@ -130,7 +130,6 @@ public sealed partial class MainWindow : Window
         HotkeyPrompt.Text = _texts.Text("app.hotkey_press");
         HotkeyTaken.Text = _texts.Text("app.hotkey_taken");
         PreviewRateLabel.Text = _texts.Text("app.preview_rate");
-        DevConsole.Header = _texts.Text("app.dev_console");
         DimPausedPreviewLabel.Text = _texts.Text("app.dim_paused_preview");
         DimPausedPreviewHint.Text = _texts.Text("app.dim_paused_preview_hint");
         HideFromCaptureLabel.Text = _texts.Text("app.hide_from_capture");
@@ -196,7 +195,6 @@ public sealed partial class MainWindow : Window
 
     private void RenderStatus()
     {
-        DevConsole.IsVisible = MainScreen.ShowDevConsole(_lifecycle, _status);
         Indicator.Mark = _state.Mark;
         StatusTitle.Text = _texts.Text(_state.TitleKey);
         StatusText.Text = _texts.Text(_state.TextKey);
@@ -412,9 +410,6 @@ public sealed partial class MainWindow : Window
         _startup.Set(!_startup.IsEnabled);
         StartWithWindows.IsChecked = _startup.IsEnabled;
     }
-
-    private void OnDevConsole(object? sender, RoutedEventArgs e) =>
-        _ = Launcher.LaunchUriAsync(new Uri(_client.BaseAddress, "dev"));
 
     private void OnDimPausedPreview(object? sender, RoutedEventArgs e)
     {

@@ -81,7 +81,6 @@
                   </StackPanel>
                 </MenuItem.Header>
               </MenuItem>
-              <MenuItem x:Name="DevConsole" Click="OnDevConsole" IsVisible="False" />
               <MenuItem Click="OnPreviewRate">
                 <MenuItem.Header>
                   <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24">

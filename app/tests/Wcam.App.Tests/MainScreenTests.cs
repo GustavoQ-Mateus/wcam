@@ -193,28 +193,4 @@ public class MainScreenTests
         Assert.True(state.ShowControls);
         Assert.True(state.Mirror);
     }
-
-    [Fact]
-    public void AgentWithDevTools_ShowsTheDevConsole()
-    {
-        AgentStatus status = AgentStatus.Parse("{\"devTools\": true}");
-
-        Assert.True(MainScreen.ShowDevConsole(AgentLifecycle.Running, status));
-    }
-
-    [Fact]
-    public void AgentWithoutDevTools_HidesTheDevConsole()
-    {
-        AgentStatus status = AgentStatus.Parse("{\"devTools\": false}");
-
-        Assert.False(MainScreen.ShowDevConsole(AgentLifecycle.Running, status));
-    }
-
-    [Fact]
-    public void StoppedAgent_HidesTheDevConsole()
-    {
-        AgentStatus status = AgentStatus.Parse("{\"devTools\": true}");
-
-        Assert.False(MainScreen.ShowDevConsole(AgentLifecycle.Restarting, status));
-    }
 }

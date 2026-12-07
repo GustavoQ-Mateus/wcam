@@ -45,9 +45,6 @@ internal sealed record ScreenState(
 
 internal static class MainScreen
 {
-    public static bool ShowDevConsole(AgentLifecycle lifecycle, AgentStatus status) =>
-        lifecycle == AgentLifecycle.Running && status.DevTools;
-
     private static readonly Dictionary<string, string> CameraProblemKeys = new()
     {
         ["driver_missing"] = "console.virtual_camera_driver_missing",
