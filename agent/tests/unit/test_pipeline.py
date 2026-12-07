@@ -8,7 +8,6 @@ from av import VideoFrame
 from tests.frames import nv12_from_i420
 from tests.integration.test_webrtc import wait_until
 from wcam.api.schemas import video_body
-from wcam.diagnostics.frame_trace import FrameOutcome
 from wcam.media.color_correction import CameraColorSpace, DisplayConvention, color_correction
 from wcam.media.color_range import LUMA_TABLE
 from wcam.media.metrics import Orientation, VideoStats
@@ -356,17 +355,3 @@ def test_longest_gap_between_phone_frames_is_kept_until_read() -> None:
     assert longest is not None
     assert longest.seconds == pytest.approx(0.6)
     assert pipeline.take_longest_gap() is None
-
-
-def test_frame_replaced_in_the_queue_is_traced_as_dropped() -> None:
-    pipeline, _ = live_pipeline()
-    pipeline.frame_trace.enabled = True
-    first, second = phone_frame(), phone_frame()
-    first.pts, second.pts = 1, 2
-    pipeline.frame_trace.arrived(1)
-    pipeline.frame_trace.arrived(2)
-
-    pipeline.submit(first)
-    pipeline.submit(second)
-
-    assert [(row.pts, row.outcome) for row in pipeline.frame_trace.take()] == [(1, FrameOutcome.DROPPED)]

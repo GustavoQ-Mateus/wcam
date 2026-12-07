@@ -11,7 +11,6 @@ from av import VideoFrame
 from av.video.plane import VideoPlane
 from av.video.reformatter import ColorRange as DeclaredRange
 
-from wcam.diagnostics.frame_trace import FrameTrace
 from wcam.diagnostics.stage_times import Stage, StageTimes
 from wcam.media.color_correction import ColorCorrection, ColorTables, CorrectionState, correction_tables
 from wcam.media.color_range import (
@@ -98,7 +97,6 @@ class FramePipeline:
         self._camera_off_frame: Nv12Frame | None = None
         self._source_listeners: list[Callable[[], None]] = []
         self.stage_times = StageTimes()
-        self.frame_trace = FrameTrace()
         self.frames_delivered = 0
         self.frames_dropped = 0
         self._gap_lock = threading.Lock()
@@ -219,25 +217,18 @@ class FramePipeline:
         elif frame is not None:
             started = time.perf_counter()
             self._accept_phone_frame(frame, now, placeholder)
-            color_ms = elapsed_since(started)
-            self.stage_times.record(Stage.COLOR, color_ms)
-            self.frame_trace.colored(frame.pts, color_ms)
+            self.stage_times.record(Stage.COLOR, elapsed_since(started))
         elif self._last_phone_at is None or now - self._last_phone_at > FREEZE_SECONDS:
             self._last_phone = None
         output = self._current_output(placeholder)
         source, sent = self._chosen_frame(output, now, placeholder)
         self._report_source(source)
         self._last_sent = sent
-        deliver_ms = None
         if self.sink.status.state is CameraState.ACTIVE:
             sending = time.perf_counter()
             self.sink.send(sent)
-            deliver_ms = elapsed_since(sending)
-            self.stage_times.record(Stage.DELIVER, deliver_ms)
-        shown = output is not None and sent is output and frame is not None
-        if isinstance(frame, VideoFrame):
-            self.frame_trace.delivered(frame.pts, deliver_ms, shown=shown)
-        if output is None or not shown:
+            self.stage_times.record(Stage.DELIVER, elapsed_since(sending))
+        if output is None or sent is not output or frame is None:
             return
         self.frames_delivered += 1
         if submitted_at is not None:
@@ -247,10 +238,8 @@ class FramePipeline:
 
     def _enqueue(self, frame: VideoFrame | VideoImageFrame) -> None:
         if self._pending.full():
-            dropped, _ = self._pending.get_nowait()
+            self._pending.get_nowait()
             self.frames_dropped += 1
-            if isinstance(dropped, VideoFrame):
-                self.frame_trace.dropped(dropped.pts)
         self._pending.put_nowait((frame, time.perf_counter()))
 
     def _current_output(self, placeholder: Nv12Frame) -> Nv12Frame | None:

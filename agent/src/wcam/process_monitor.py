@@ -12,16 +12,13 @@ class CpuMonitor:
         self._cpu_count = psutil.cpu_count() or 1
         self._children: dict[int, psutil.Process] = {}
         self.percent = 0.0
-        self.system_percent = 0.0
 
     async def run(self) -> None:
         self._process.cpu_percent(interval=None)
-        psutil.cpu_percent(interval=None)
         while True:
             await asyncio.sleep(SAMPLE_SECONDS)
             total = self._process.cpu_percent(interval=None) + self._children_percent()
             self.percent = round(total / self._cpu_count, 1)
-            self.system_percent = round(psutil.cpu_percent(interval=None), 1)
 
     def _children_percent(self) -> float:
         with contextlib.suppress(psutil.Error):
