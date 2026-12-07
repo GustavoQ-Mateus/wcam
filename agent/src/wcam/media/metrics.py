@@ -33,8 +33,6 @@ class VideoStats:
 class ReceiveStats:
     packets_lost: int
     jitter_ms: float
-    stalls: int = 0
-    keyframe_requests: int = 0
 
 
 class VideoMeter:

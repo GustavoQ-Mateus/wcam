@@ -10,8 +10,6 @@ from wcam.decoding.source import SourceDecoding, software_decoding
 from wcam.decoding.status import DecoderChange, DecoderStatus, DecodingSource
 from wcam.diagnostics.dev_console import DevConsole
 from wcam.diagnostics.dev_events import DevEventLog
-from wcam.diagnostics.dev_log_files import DevLogFiles
-from wcam.diagnostics.dev_recorder import DevRecorder
 from wcam.media.camera_format import CameraFormatControl
 from wcam.media.pipeline import FramePipeline
 from wcam.media.preview import Preview
@@ -51,8 +49,6 @@ class AgentServices:
     video: VideoSource = field(init=False)
     phone_decoder: DecoderStatus = field(default_factory=lambda: DecoderStatus(DecodingSource.PHONE))
     video_decoding: SourceDecoding = field(default_factory=lambda: software_decoding(DecodingSource.VIDEO))
-    dev_log_folder: Path | None = None
-    dev_recorder: DevRecorder | None = field(init=False)
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "preview", Preview(self.pipeline))
@@ -66,15 +62,8 @@ class AgentServices:
         object.__setattr__(
             self,
             "dev_console",
-            DevConsole(
-                self.manager,
-                self.pipeline,
-                lambda: self.cpu.percent,
-                utc_now,
-                always_collect=self.dev_log_folder is not None,
-            ),
+            DevConsole(self.manager, self.pipeline, lambda: self.cpu.percent, utc_now),
         )
-        object.__setattr__(self, "dev_recorder", self._dev_recorder())
         self.manager.on_change(self.status_changes.publish)
         self.camera.on_change(self.status_changes.publish)
         self.video.on_change(self.status_changes.publish)
@@ -88,12 +77,6 @@ class AgentServices:
         for status in (self.phone_decoder, self.video_decoding.status):
             status.on_change(self._record_decoder)
             status.on_clear(self.status_changes.publish)
-
-    def _dev_recorder(self) -> DevRecorder | None:
-        if self.dev_log_folder is None:
-            return None
-        files = DevLogFiles(self.dev_log_folder, utc_now())
-        return DevRecorder(files, self.pipeline, self.dev_console, self.dev_events, lambda: self.cpu.system_percent)
 
     def _record_virtual_camera(self) -> None:
         state = self.pipeline.sink.status.state

@@ -41,6 +41,14 @@ Provar com ferramentas de mercado o que hoje é medido à mão: desempenho medid
 - Testes que derrubam no meio do fluxo o processo de decodificação (ADR 0018), o backend da câmera virtual e a conexão do celular, e verificam que a sessão sobrevive ou termina com o motivo certo.
 - Teste de vazamento: 2 h de fluxo simulado com memória, handles e threads do agente e do Frame Server medidos no começo e no fim.
 
+## 6. Console do desenvolvedor no app e quedas de fps
+
+Decisão do usuário em 2026-12-07: no PC não se usa mais navegador. O navegador fica só para o celular.
+
+- O console do desenvolvedor (`/dev`) vira uma tela do app em Avalonia, aberta por um item em Ajustes que só aparece com `WCAM_DEV_TOOLS` ligado. A página web `/dev` sai.
+- Com `WCAM_DEV_TOOLS` ligado, o WCam grava a sessão inteira em CSV (métricas, quadros e quedas) em `%LOCALAPPDATA%\wcam\logs\dev`, com limite de tamanho em disco. Cada queda de fps é marcada com a causa provável e a etapa mais lenta.
+- Ponto de partida: o trabalho feito e retirado da v1.0.0, nos commits `fde4631` e `a2f7805` (agent) e `87f5b49` e `6dffbac` (web). Ele precisa ser revisto contra esta spec antes de voltar.
+
 ## Fora do escopo
 
 - Servidor na nuvem, repasse de mídia (TURN), fila ou banco externos: o WCam é local (decisão do usuário em 2026-11-16).

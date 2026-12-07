@@ -111,8 +111,6 @@ async def run(
     background = [asyncio.create_task(services.pipeline.run()), asyncio.create_task(services.cpu.run())]
     if parent_watch is not None:
         background.append(asyncio.create_task(parent_watch()))
-    if services.dev_recorder is not None:
-        background.append(asyncio.create_task(services.dev_recorder.run()))
     services.camera.start()
     try:
         await serve(servers)

@@ -2,7 +2,7 @@ import asyncio
 import json
 import logging
 import socket
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from dataclasses import replace
 from ipaddress import IPv4Network
 from typing import Protocol, cast
@@ -152,7 +152,7 @@ class AiortcPeer:
         await asyncio.get_running_loop().run_in_executor(None, self._decoding.start_session, self._request_keyframe)
         await self._connection.setRemoteDescription(offer)
         count_video_packets(self._connection, self._rtp_counter)
-        self._jitter_buffers = install_recovering_jitter_buffers(self._connection, self._pipeline.frame_trace.arrived)
+        self._jitter_buffers = install_recovering_jitter_buffers(self._connection)
         cap_video_estimate(self._connection, DEFAULT_VIDEO_FORMAT.size.max_bitrate_bps)
         await self._connection.setLocalDescription(await self._connection.createAnswer())
         enlarge_ice_receive_buffers(self._connection)
@@ -170,12 +170,7 @@ class AiortcPeer:
         report = cast(dict[str, object], await self._receiver.getStats())
         for stats in report.values():
             if isinstance(stats, RTCInboundRtpStreamStats):
-                return ReceiveStats(
-                    stats.packetsLost,
-                    stats.jitter * MILLISECONDS_PER_SECOND / VIDEO_CLOCK_RATE,
-                    sum(buffer.stalls for buffer in self._jitter_buffers),
-                    sum(buffer.keyframe_requests for buffer in self._jitter_buffers),
-                )
+                return ReceiveStats(stats.packetsLost, stats.jitter * MILLISECONDS_PER_SECOND / VIDEO_CLOCK_RATE)
         return None
 
     def limit_bitrate(self, max_bitrate_bps: int) -> None:
@@ -266,24 +261,21 @@ class AiortcPeer:
                 frame = await track.recv()
             except MediaStreamError:
                 return
-            if not isinstance(frame, VideoFrame):
+            if not isinstance(frame, VideoFrame) or not self._admits_after_recovery(frame):
                 continue
-            if not self._admits_after_recovery(frame) or not self.gate.admit():
-                self._pipeline.frame_trace.skipped(frame.pts)
+            if not self.gate.admit():
                 continue
             self._pipeline.submit(frame)
             self._meter.record_frame(loop.time(), frame.width, frame.height, await bytes_received(receiver))
 
 
-def install_recovering_jitter_buffers(
-    connection: RTCPeerConnection, on_frame: Callable[[int], None] | None = None
-) -> list[RecoveringJitterBuffer]:
+def install_recovering_jitter_buffers(connection: RTCPeerConnection) -> list[RecoveringJitterBuffer]:
     # aiortc 1.15 fixes the video jitter buffer at 128 packets and has no option for it; a detailed 1080p
     # keyframe needs more, so it would never be assembled.
     buffers: list[RecoveringJitterBuffer] = []
     for transceiver in connection.getTransceivers():
         if transceiver.kind == "video":
-            buffer = RecoveringJitterBuffer(VIDEO_JITTER_BUFFER_PACKETS, STALLED_BUFFER_SECONDS, on_frame=on_frame)
+            buffer = RecoveringJitterBuffer(VIDEO_JITTER_BUFFER_PACKETS, STALLED_BUFFER_SECONDS)
             setattr(transceiver.receiver, AIORTC_JITTER_BUFFER_ATTRIBUTE, buffer)
             buffers.append(buffer)
     return buffers
