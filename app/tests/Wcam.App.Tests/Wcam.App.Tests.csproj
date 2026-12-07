@@ -11,6 +11,7 @@
     <Compile Include="..\..\src\Wcam.App\AgentStatus.cs" Link="App\AgentStatus.cs" />
     <Compile Include="..\..\src\Wcam.App\AgentSupervisor.cs" Link="App\AgentSupervisor.cs" />
     <Compile Include="..\..\src\Wcam.App\AppSettings.cs" Link="App\AppSettings.cs" />
+    <Compile Include="..\..\src\Wcam.App\CaptureShield.cs" Link="App\CaptureShield.cs" />
     <Compile Include="..\..\src\Wcam.App\DetailsText.cs" Link="App\DetailsText.cs" />
     <Compile Include="..\..\src\Wcam.App\EdgePlacement.cs" Link="App\EdgePlacement.cs" />
     <Compile Include="..\..\src\Wcam.App\Hotkey.cs" Link="App\Hotkey.cs" />

@@ -25,6 +25,8 @@ internal sealed record AppSettings
 
     public PreviewRate PreviewRate { get; init; } = PreviewRate.Full;
 
+    public bool HideFromCapture { get; set; } = true;
+
     public static AppSettings Load(string path)
     {
         try

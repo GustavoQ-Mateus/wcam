@@ -23,8 +23,14 @@ internal static class OverlayNative
             : WINDOW_EX_STYLE.WS_EX_NOACTIVATE | WINDOW_EX_STYLE.WS_EX_TOOLWINDOW;
         nint overlay = (nint)extra;
         PInvoke.SetWindowLongPtr(handle, WINDOW_LONG_PTR_INDEX.GWL_EXSTYLE, style | overlay);
-        PInvoke.SetWindowDisplayAffinity(handle, WINDOW_DISPLAY_AFFINITY.WDA_EXCLUDEFROMCAPTURE);
     }
+
+    public static void HideFromCapture(nint handle, bool hidden) =>
+        PInvoke.SetWindowDisplayAffinity(
+            new HWND(handle),
+            hidden ? WINDOW_DISPLAY_AFFINITY.WDA_EXCLUDEFROMCAPTURE : WINDOW_DISPLAY_AFFINITY.WDA_NONE);
+
+    public static nint Handle(Window window) => window.TryGetPlatformHandle()?.Handle ?? 0;
 
     public static (int X, int Y) Cursor()
     {

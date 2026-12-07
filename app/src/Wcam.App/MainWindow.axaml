@@ -63,6 +63,15 @@
                   </Grid>
                 </MenuItem.Header>
               </MenuItem>
+              <MenuItem x:Name="HideFromCapture" ToggleType="CheckBox" Click="OnHideFromCapture">
+                <MenuItem.Header>
+                  <StackPanel Spacing="2" MaxWidth="280">
+                    <TextBlock x:Name="HideFromCaptureLabel" />
+                    <TextBlock x:Name="HideFromCaptureHint" Classes="label" FontSize="12" LineHeight="17"
+                               TextWrapping="Wrap" />
+                  </StackPanel>
+                </MenuItem.Header>
+              </MenuItem>
               <MenuItem Click="OnPreviewRate">
                 <MenuItem.Header>
                   <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24">

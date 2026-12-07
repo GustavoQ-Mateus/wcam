@@ -97,6 +97,7 @@ public sealed partial class MainWindow : Window
     {
         base.OnOpened(e);
         StartWithWindows.IsChecked = _startup.IsEnabled;
+        HideFromCapture.IsChecked = _overlay.HideFromCapture;
         ShowHotkey();
         FitBlock();
     }
@@ -128,6 +129,8 @@ public sealed partial class MainWindow : Window
         HotkeyPrompt.Text = _texts.Text("app.hotkey_press");
         HotkeyTaken.Text = _texts.Text("app.hotkey_taken");
         PreviewRateLabel.Text = _texts.Text("app.preview_rate");
+        HideFromCaptureLabel.Text = _texts.Text("app.hide_from_capture");
+        HideFromCaptureHint.Text = _texts.Text("app.hide_from_capture_hint");
         RateFullText.Text = _texts.Text("app.preview_rate_full");
         RateHalfText.Text = _texts.Text("app.preview_rate_half");
         RateHint.Text = _texts.Text("app.preview_rate_hint");
@@ -401,6 +404,12 @@ public sealed partial class MainWindow : Window
     {
         _startup.Set(!_startup.IsEnabled);
         StartWithWindows.IsChecked = _startup.IsEnabled;
+    }
+
+    private void OnHideFromCapture(object? sender, RoutedEventArgs e)
+    {
+        _overlay.ChangeHideFromCapture(!_overlay.HideFromCapture);
+        HideFromCapture.IsChecked = _overlay.HideFromCapture;
     }
 
     private void ShowHotkey()

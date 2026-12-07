@@ -1,5 +1,6 @@
 using System.Globalization;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Platform;
 using Avalonia.Threading;
 
@@ -24,6 +25,7 @@ internal sealed class OverlayController : IDisposable
     private readonly OverlayPanelWindow _trayPanel = new();
     private readonly FloatingPreviewWindow _floating = new();
     private readonly HotkeyWindow _hotkeys = new();
+    private readonly CaptureShield _shield = new(OverlayNative.HideFromCapture);
     private readonly DispatcherTimer _poll;
     private readonly DispatcherTimer _hintTimer;
     private OverlayView? _view;
@@ -59,6 +61,11 @@ internal sealed class OverlayController : IDisposable
         _hintTimer = new DispatcherTimer { Interval = HintDuration };
         _hintTimer.Tick += (_, _) => EndHint();
         ShowRate(settings().PreviewRate);
+        Shield(_icon);
+        Shield(_panel);
+        Shield(_trayPanel);
+        Shield(_floating);
+        _shield.Set(settings().HideFromCapture);
     }
 
     public event Action<OverlayAction>? Selected;
@@ -68,6 +75,8 @@ internal sealed class OverlayController : IDisposable
     public bool HotkeyRegistered => _hotkeyRegistered;
 
     public PreviewRate PreviewRate => _settings().PreviewRate;
+
+    public bool HideFromCapture => _settings().HideFromCapture;
 
     public void Start()
     {
@@ -160,6 +169,12 @@ internal sealed class OverlayController : IDisposable
     {
         _save(_settings() with { PreviewRate = rate });
         ShowRate(rate);
+    }
+
+    public void ChangeHideFromCapture(bool hidden)
+    {
+        _save(_settings() with { HideFromCapture = hidden });
+        _shield.Set(hidden);
     }
 
     public void Dispose()
@@ -435,4 +450,10 @@ internal sealed class OverlayController : IDisposable
     private static string Id(Screen screen) => screen.DisplayName ?? screen.Bounds.ToString();
 
     private static int Pixels(double dips, double scaling) => (int)Math.Round(dips * scaling);
+
+    private void Shield(Window window)
+    {
+        _shield.Add(() => OverlayNative.Handle(window));
+        window.Opened += (_, _) => _shield.Apply(OverlayNative.Handle(window));
+    }
 }
