@@ -51,6 +51,13 @@ public class HotkeyTests
         Assert.Equal(new Hotkey(HotkeyModifiers.Windows | HotkeyModifiers.Shift, 0x7B), Hotkey.Parse("win + shift + f12"));
     }
 
+    [Fact]
+    public void ParsedHotkey_IsWrittenForPeople()
+    {
+        Assert.Equal("Win + Alt + W", Hotkey.Parse("Win+Alt+W")!.Text());
+        Assert.Equal("Ctrl + Shift + F9", Hotkey.Parse("shift+ctrl+f9")!.Text());
+    }
+
     [Theory]
     [InlineData("W")]
     [InlineData("Ctrl+Meta+W")]
@@ -90,7 +97,7 @@ public class LocalizationTests
         string locales = Path.Combine(RepositoryRoot(), "locales");
         Localization english = Localization.Load(locales, Localization.English);
         Localization portuguese = Localization.Load(locales, Localization.Portuguese);
-        string[] keys = ["tray.show_overlay", "tray.start_with_windows", "tray.agent_no_network", "tray.agent_port_busy", "overlay.panel", "overlay.preview_close", "app.name"];
+        string[] keys = ["app.show_code", "app.open_window", "app.overlay_hint", "app.hotkey", "app.hotkey_press", "app.hotkey_taken", "app.floating_preview", "app.source_back_short", "app.source_front_short", "app.overlay_first_hint", "tray.show_overlay", "tray.start_with_windows", "tray.agent_no_network", "tray.agent_port_busy", "overlay.panel", "overlay.preview_close", "app.name"];
 
         Assert.All(keys, key => Assert.NotEmpty(english.Text(key) + portuguese.Text(key)));
     }

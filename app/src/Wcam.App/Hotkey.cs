@@ -14,6 +14,7 @@ internal sealed record Hotkey(HotkeyModifiers Modifiers, uint VirtualKey)
 {
     private const uint FirstFunctionKey = 0x70;
     private const int LastFunctionNumber = 24;
+    private const string Separator = " + ";
 
     public static Hotkey? Parse(string text)
     {
@@ -35,6 +36,33 @@ internal sealed record Hotkey(HotkeyModifiers Modifiers, uint VirtualKey)
         uint? key = ParseKey(parts[^1]);
         return key is null ? null : new Hotkey(modifiers, key.Value);
     }
+
+    public string Text()
+    {
+        List<string> parts = [];
+        if (Modifiers.HasFlag(HotkeyModifiers.Windows))
+        {
+            parts.Add("Win");
+        }
+        if (Modifiers.HasFlag(HotkeyModifiers.Control))
+        {
+            parts.Add("Ctrl");
+        }
+        if (Modifiers.HasFlag(HotkeyModifiers.Alt))
+        {
+            parts.Add("Alt");
+        }
+        if (Modifiers.HasFlag(HotkeyModifiers.Shift))
+        {
+            parts.Add("Shift");
+        }
+        parts.Add(KeyText());
+        return string.Join(Separator, parts);
+    }
+
+    private string KeyText() => VirtualKey >= FirstFunctionKey
+        ? $"F{VirtualKey - FirstFunctionKey + 1}"
+        : ((char)VirtualKey).ToString();
 
     private static HotkeyModifiers? ParseModifier(string part) => part.ToUpperInvariant() switch
     {

@@ -23,7 +23,7 @@ internal sealed record EdgePlacement(string MonitorId, ScreenEdge Edge, double O
 {
     public const double CornerSnap = 0.05;
 
-    public static EdgePlacement Default(Monitor primary) => new(primary.Id, ScreenEdge.Right, 0.5);
+    public static EdgePlacement Default(Monitor primary) => new(primary.Id, ScreenEdge.Top, 0.5);
 
     public static EdgePlacement Snap(IReadOnlyList<Monitor> monitors, int centerX, int centerY)
     {

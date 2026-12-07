@@ -17,6 +17,7 @@
     <Compile Include="..\..\src\Wcam.App\Localization.cs" Link="App\Localization.cs" />
     <Compile Include="..\..\src\Wcam.App\MainScreen.cs" Link="App\MainScreen.cs" />
     <Compile Include="..\..\src\Wcam.App\Pairing.cs" Link="App\Pairing.cs" />
+    <Compile Include="..\..\src\Wcam.App\OverlayRules.cs" Link="App\OverlayRules.cs" />
     <Compile Include="..\..\src\Wcam.App\PanelPlacement.cs" Link="App\PanelPlacement.cs" />
     <Compile Include="..\..\src\Wcam.App\PublishedFrameReader.cs" Link="App\PublishedFrameReader.cs" />
     <Compile Include="..\..\src\Wcam.App\RestartPolicy.cs" Link="App\RestartPolicy.cs" />
@@ -25,6 +26,8 @@
     <Compile Include="..\..\src\Wcam.App\Timeline.cs" Link="App\Timeline.cs" />
     <Compile Include="..\..\src\Wcam.App\TimeText.cs" Link="App\TimeText.cs" />
     <Compile Include="..\..\src\Wcam.App\TrayMenu.cs" Link="App\TrayMenu.cs" />
+    <Compile Include="..\..\src\Wcam.App\IconPainter.cs" Link="App\IconPainter.cs" />
+    <Compile Include="..\..\src\Wcam.App\OverlayView.cs" Link="App\OverlayView.cs" />
     <Compile Include="..\..\..\vcam\src\Wcam.VirtualCamera\FrameChannel.cs" Link="VirtualCamera\FrameChannel.cs" />
     <Compile Include="..\..\..\vcam\src\Wcam.VirtualCamera\FrameFormat.cs" Link="VirtualCamera\FrameFormat.cs" />
     <Compile Include="..\..\..\vcam\src\Wcam.VirtualCamera\FrameTransport.cs" Link="VirtualCamera\FrameTransport.cs" />

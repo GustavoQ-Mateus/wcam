@@ -15,6 +15,8 @@ internal sealed record AppSettings
 
     public EdgePlacement? OverlayPlacement { get; init; }
 
+    public bool OverlayHintShown { get; init; }
+
     public bool FloatingPreviewVisible { get; init; }
 
     public WindowBounds? FloatingPreview { get; init; }
