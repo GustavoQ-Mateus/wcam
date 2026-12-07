@@ -6,7 +6,7 @@ export interface DipView {
   file: string | null;
 }
 
-const ONE_DECIMAL = 10;
+const MAX_FRACTION_DIGITS = 1;
 const STAGES = ["decode", "transfer", "color", "deliver"] as const;
 const CAUSE_KEYS: Readonly<Record<string, MessageKey>> = {
   phone: "dev.dip_cause_phone",
@@ -21,8 +21,8 @@ const CAUSE_KEYS: Readonly<Record<string, MessageKey>> = {
 export function dipView(language: Language, data: Readonly<Record<string, unknown>>): DipView {
   const cause = typeof data.cause === "string" ? data.cause : "";
   const summary = translate(language, "dev.dip_summary", {
-    duration: formatNumber(data.durationMs),
-    fps: formatNumber(data.minFps),
+    duration: formatNumber(language, data.durationMs),
+    fps: formatNumber(language, data.minFps),
     cause: causeLabel(language, cause),
   });
   return { summary, stage: worstStage(language, data.stages), file: fileName(data.file) };
@@ -42,7 +42,7 @@ function worstStage(language: Language, stages: unknown): string | null {
     if (worst === null || milliseconds > worst.milliseconds) worst = { stage, milliseconds };
   }
   if (worst === null) return null;
-  return `${causeLabel(language, worst.stage)} ${formatNumber(worst.milliseconds)} ms`;
+  return `${causeLabel(language, worst.stage)} ${formatNumber(language, worst.milliseconds)} ms`;
 }
 
 function fileName(file: unknown): string | null {
@@ -50,7 +50,7 @@ function fileName(file: unknown): string | null {
   return file.split(/[\\/]/).pop() ?? file;
 }
 
-function formatNumber(value: unknown): string {
+function formatNumber(language: Language, value: unknown): string {
   if (typeof value !== "number" || !Number.isFinite(value)) return "?";
-  return String(Math.round(value * ONE_DECIMAL) / ONE_DECIMAL);
+  return new Intl.NumberFormat(language, { maximumFractionDigits: MAX_FRACTION_DIGITS }).format(value);
 }

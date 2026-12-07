@@ -18,7 +18,7 @@ describe("dip event", () => {
   it("summary shows duration, lowest fps and translated cause", () => {
     const view = dipView("pt-BR", dip());
 
-    expect(view.summary).toBe("412 ms, mínimo 21.6 fps, causa: decodificação");
+    expect(view.summary).toBe("412 ms, mínimo 21,6 fps, causa: decodificação");
   });
 
   it("unknown cause falls back to the unknown text", () => {
@@ -37,6 +37,12 @@ describe("dip event", () => {
     const view = dipView("en", dip());
 
     expect(view.stage).toBe("decoding 41.3 ms");
+  });
+
+  it("stage time uses the portuguese decimal separator", () => {
+    const view = dipView("pt-BR", dip());
+
+    expect(view.stage).toBe("decodificação 41,3 ms");
   });
 
   it("missing stages give no stage", () => {
