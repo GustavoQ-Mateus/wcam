@@ -177,27 +177,21 @@ public class AppSettingsTests
     }
 
     [Fact]
-    public void PreviewAtFullRate_ChecksTwicePerCameraFrame()
+    public void Preview_ChecksTwicePerCameraFrame()
     {
-        Assert.Equal(TimeSpan.FromTicks(TimeSpan.TicksPerSecond / 60), PreviewRate.Full.Interval(30));
-    }
-
-    [Fact]
-    public void PreviewAtHalfRate_ChecksHalfAsOften()
-    {
-        Assert.Equal(TimeSpan.FromTicks(TimeSpan.TicksPerSecond / 30), PreviewRate.Half.Interval(30));
+        Assert.Equal(TimeSpan.FromTicks(TimeSpan.TicksPerSecond / 60), PreviewRates.CheckInterval(30));
     }
 
     [Fact]
     public void FasterCameraFormat_MakesThePreviewCheckMoreOften()
     {
-        Assert.Equal(TimeSpan.FromTicks(TimeSpan.TicksPerSecond / 120), PreviewRate.Full.Interval(60));
+        Assert.Equal(TimeSpan.FromTicks(TimeSpan.TicksPerSecond / 120), PreviewRates.CheckInterval(60));
     }
 
     [Fact]
     public void PreviewWithoutFrames_ChecksAtTheIdleInterval()
     {
-        Assert.Equal(PreviewRates.IdleInterval, PreviewRate.Full.Interval(0));
+        Assert.Equal(PreviewRates.IdleInterval, PreviewRates.CheckInterval(0));
     }
 
     [Fact]

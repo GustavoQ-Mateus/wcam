@@ -32,6 +32,8 @@ internal sealed unsafe class FrameBuffer
         }
     }
 
+    public void Return() => _owner.Return(this);
+
     public void Free() => NativeMemory.AlignedFree(Pointer);
 }
 

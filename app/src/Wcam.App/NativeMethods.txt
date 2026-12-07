@@ -1,5 +1,4 @@
 AssignProcessToJobObject
-CloseHandle
 CreateJobObject
 JOBOBJECT_EXTENDED_LIMIT_INFORMATION
 SetInformationJobObject
@@ -26,3 +25,9 @@ VIRTUAL_KEY
 GetWindowLongPtr
 SetWindowLongPtr
 WINDOW_EX_STYLE
+CreateWaitableTimerEx
+CREATE_WAITABLE_TIMER_HIGH_RESOLUTION
+SetWaitableTimer
+WaitForMultipleObjects
+INFINITE
+SYNCHRONIZATION_ACCESS_RIGHTS

@@ -13,10 +13,7 @@ namespace Wcam.App;
 internal sealed class FramePreview : Control
 {
     private readonly Func<PublishedFrameReader> _openReader;
-    private readonly FrameBuffers _buffers = new();
-    private readonly DispatcherTimer _timer;
-    private PublishedFrameReader? _reader;
-    private FrameFormat _format;
+    private FramePump? _pump;
     private Nv12Frame? _frame;
     private bool _active;
     private bool _muted;
@@ -34,7 +31,6 @@ internal sealed class FramePreview : Control
     {
         _openReader = openReader;
         ClipToBounds = true;
-        _timer = new DispatcherTimer(PreviewRates.IdleInterval, DispatcherPriority.Normal, (_, _) => ReadFrame());
     }
 
     public event Action<bool>? ShowingChanged;
@@ -47,7 +43,10 @@ internal sealed class FramePreview : Control
         set
         {
             _rate = value;
-            Pace(_rate.Interval(_format.FramesPerSecond));
+            if (_pump is not null)
+            {
+                _pump.Rate = value;
+            }
         }
     }
 
@@ -80,12 +79,12 @@ internal sealed class FramePreview : Control
             _active = value;
             if (value)
             {
-                ReadFrame();
-                _timer.Start();
+                StartPump();
                 return;
             }
-            _timer.Stop();
-            Stop();
+            _pump?.Stop();
+            _pump = null;
+            Show(null);
         }
     }
 
@@ -124,41 +123,22 @@ internal sealed class FramePreview : Control
         });
     }
 
-    private void ReadFrame()
+    private void StartPump()
     {
-        _reader ??= _openReader();
-        if (!_reader.TryReadFormat(out FrameFormat format))
-        {
-            Pace(PreviewRates.IdleInterval);
-            Show(null);
-            return;
-        }
-        _format = format;
-        FrameBuffer buffer = _buffers.Rent(format.FrameSize);
-        FrameRead read = _reader.ReadLatest(buffer.Span, format, Rate.Stride(), out _);
-        if (read != FrameRead.New)
-        {
-            _buffers.Return(buffer);
-        }
-        if (read == FrameRead.Idle)
-        {
-            Pace(PreviewRates.IdleInterval);
-            Show(null);
-            return;
-        }
-        Pace(_rate.Interval(format.FramesPerSecond));
-        if (read == FrameRead.New)
-        {
-            Show(Nv12Frame.Wrap(buffer, format.Width, format.Height));
-        }
+        FramePump? pump = null;
+        pump = new FramePump(new FrameSource(_openReader), _rate, step => Dispatcher.UIThread.Post(() => Receive(pump!, step)));
+        _pump = pump;
+        pump.Start();
     }
 
-    private void Pace(TimeSpan interval)
+    private void Receive(FramePump pump, FrameStep step)
     {
-        if (_timer.Interval != interval)
+        if (pump != _pump)
         {
-            _timer.Interval = interval;
+            step.Buffer?.Return();
+            return;
         }
+        Show(step.Buffer is { } buffer ? Nv12Frame.Wrap(buffer, step.Format.Width, step.Format.Height) : null);
     }
 
     private void Show(Nv12Frame? frame)
@@ -175,15 +155,6 @@ internal sealed class FramePreview : Control
         {
             ShowingChanged?.Invoke(Showing);
         }
-    }
-
-    private void Stop()
-    {
-        Show(null);
-        _reader?.Dispose();
-        _reader = null;
-        _format = default;
-        _buffers.Dispose();
     }
 
     private bool Dimming => DateTimeOffset.UtcNow - _dimStart < Motion.Dim;

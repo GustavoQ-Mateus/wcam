@@ -13,12 +13,12 @@ internal static class PreviewRates
 
     public static int Stride(this PreviewRate rate) => rate == PreviewRate.Half ? 2 : 1;
 
-    public static TimeSpan Interval(this PreviewRate rate, int framesPerSecond)
+    public static TimeSpan CheckInterval(int framesPerSecond)
     {
         if (framesPerSecond <= 0)
         {
             return IdleInterval;
         }
-        return TimeSpan.FromTicks(TimeSpan.TicksPerSecond * rate.Stride() / (framesPerSecond * ChecksPerFrame));
+        return TimeSpan.FromTicks(TimeSpan.TicksPerSecond / (framesPerSecond * ChecksPerFrame));
     }
 }
