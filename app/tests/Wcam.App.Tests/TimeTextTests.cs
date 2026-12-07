@@ -9,7 +9,7 @@ public class TimeTextTests
     {
         ["app.connected_for"] = "Conectado há {duration}",
         ["app.duration_seconds"] = "{seconds} s",
-        ["app.duration_minutes"] = "{minutes} min {seconds} s",
+        ["app.duration_minutes"] = "{minutes} min",
         ["app.duration_hours"] = "{hours} h {minutes} min",
         ["format.name"] = "{resolution}, {frameRate}",
         ["format.resolution_1080p"] = "1080p",
@@ -18,9 +18,25 @@ public class TimeTextTests
     });
 
     [Fact]
-    public void MinutesAndSeconds_ShowTwoDigitSeconds()
+    public void OverAMinute_ShowsOnlyMinutes()
     {
-        Assert.Equal("Conectado há 12 min 04 s", TimeText.ConnectedFor(TimeSpan.FromSeconds(724), Texts, Portuguese));
+        Assert.Equal("Conectado há 12 min", TimeText.ConnectedFor(TimeSpan.FromSeconds(724), Texts, Portuguese));
+    }
+
+    [Fact]
+    public void SecondsWithinTheSameMinute_KeepTheSameText()
+    {
+        string early = TimeText.ConnectedFor(TimeSpan.FromSeconds(720), Texts, Portuguese);
+
+        string late = TimeText.ConnectedFor(TimeSpan.FromSeconds(779), Texts, Portuguese);
+
+        Assert.Equal(early, late);
+    }
+
+    [Fact]
+    public void ExactlyOneMinute_ShowsMinutes()
+    {
+        Assert.Equal("1 min", TimeText.Duration(TimeSpan.FromSeconds(60), Texts, Portuguese));
     }
 
     [Fact]
@@ -30,9 +46,9 @@ public class TimeTextTests
     }
 
     [Fact]
-    public void OverAnHour_ShowsHoursAndTwoDigitMinutes()
+    public void OverAnHour_ShowsHoursAndMinutesWithoutLeadingZero()
     {
-        Assert.Equal("2 h 05 min", TimeText.Duration(TimeSpan.FromMinutes(125.5), Texts, Portuguese));
+        Assert.Equal("2 h 5 min", TimeText.Duration(TimeSpan.FromMinutes(125.5), Texts, Portuguese));
     }
 
     [Fact]

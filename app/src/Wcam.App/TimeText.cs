@@ -19,14 +19,11 @@ internal static partial class TimeText
             return texts.Text(
                 "app.duration_hours",
                 ("hours", (seconds / SecondsPerHour).ToString(culture)),
-                ("minutes", (seconds % SecondsPerHour / SecondsPerMinute).ToString("00", culture)));
+                ("minutes", (seconds % SecondsPerHour / SecondsPerMinute).ToString(culture)));
         }
         if (seconds >= SecondsPerMinute)
         {
-            return texts.Text(
-                "app.duration_minutes",
-                ("minutes", (seconds / SecondsPerMinute).ToString(culture)),
-                ("seconds", (seconds % SecondsPerMinute).ToString("00", culture)));
+            return texts.Text("app.duration_minutes", "minutes", (seconds / SecondsPerMinute).ToString(culture));
         }
         return texts.Text("app.duration_seconds", "seconds", seconds.ToString(culture));
     }
