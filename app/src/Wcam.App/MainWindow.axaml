@@ -63,7 +63,14 @@
                   </Grid>
                 </MenuItem.Header>
               </MenuItem>
-              <MenuItem x:Name="PreviewRateItem" Click="OnPreviewRate" />
+              <MenuItem Click="OnPreviewRate">
+                <MenuItem.Header>
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24">
+                    <TextBlock x:Name="PreviewRateLabel" />
+                    <TextBlock Grid.Column="1" x:Name="PreviewRateValue" Foreground="{StaticResource Faint}" />
+                  </Grid>
+                </MenuItem.Header>
+              </MenuItem>
             </MenuFlyout>
           </Button.Flyout>
           <FlyoutBase.AttachedFlyout>

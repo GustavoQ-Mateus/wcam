@@ -119,7 +119,7 @@ public sealed partial class MainWindow : Window
         HotkeyLabel.Text = _texts.Text("app.hotkey");
         HotkeyPrompt.Text = _texts.Text("app.hotkey_press");
         HotkeyTaken.Text = _texts.Text("app.hotkey_taken");
-        PreviewRateItem.Header = _texts.Text("app.preview_rate");
+        PreviewRateLabel.Text = _texts.Text("app.preview_rate");
         RateFullText.Text = _texts.Text("app.preview_rate_full");
         RateHalfText.Text = _texts.Text("app.preview_rate_half");
         RateHint.Text = _texts.Text("app.preview_rate_hint");
@@ -423,6 +423,7 @@ public sealed partial class MainWindow : Window
         RateHalf.Classes.Set("selected", rate == PreviewRate.Half);
         RateFullCheck.IsVisible = rate == PreviewRate.Full;
         RateHalfCheck.IsVisible = rate == PreviewRate.Half;
+        PreviewRateValue.Text = _texts.Text(rate == PreviewRate.Half ? "app.preview_rate_half_short" : "app.preview_rate_full");
     }
 
     private void OnPreviewRate(object? sender, RoutedEventArgs e) => FlyoutBase.ShowAttachedFlyout(SettingsContent);
