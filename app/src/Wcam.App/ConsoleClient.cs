@@ -58,7 +58,10 @@ internal sealed class ConsoleClient : IHealthProbe, IDisposable
     }
 
     public Task ChangeControlsAsync(string field, string jsonValue) =>
-        SendAsync(HttpMethod.Patch, "api/controls", $"{{\"{field}\":{jsonValue}}}");
+        SendAsync(HttpMethod.Patch, "api/controls", ControlsPatch.Body(field, jsonValue));
+
+    public Task ToggleMirrorAsync(bool mirrored) =>
+        SendAsync(HttpMethod.Patch, "api/controls", ControlsPatch.ToggleMirror(mirrored));
 
     public async Task ChooseCameraAsync(Facing facing, bool videoActive)
     {

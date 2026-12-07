@@ -12,6 +12,7 @@
   <StreamGeometry x:Key="LucideSquare">M4 4h16v16H4Z</StreamGeometry>
   <StreamGeometry x:Key="LucideX">M18 6L6 18 M6 6l12 12</StreamGeometry>
   <StreamGeometry x:Key="LucidePlay">M6 3l14 9-14 9z</StreamGeometry>
+  <StreamGeometry x:Key="LucideFlipHorizontal2">M3 7l5 5-5 5V7 M21 7l-5 5 5 5V7 M12 20v2 M12 14v2 M12 8v2 M12 2v2</StreamGeometry>
   <StreamGeometry x:Key="LucidePause">M15 4h2a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z M7 4h2a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z</StreamGeometry>
   <StreamGeometry x:Key="LucideScissors">M3 6a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M8.12 8.12L12 12 M20 4L8.12 15.88 M3 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M14.8 14.8L20 20</StreamGeometry>
   <StreamGeometry x:Key="LucideTrash">M3 6h18 M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6 M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2</StreamGeometry>

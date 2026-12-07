@@ -159,4 +159,38 @@ public class MainScreenTests
         Assert.Equal("console.virtual_camera_device_in_use", state.TextKey);
         Assert.Equal(StateMark.Waiting, state.Mark);
     }
+
+    [Fact]
+    public void MirroredImage_ShowsTheMirrorPressed()
+    {
+        AgentStatus status = Live with { Controls = Live.Controls with { Mirror = true } };
+
+        ScreenState state = MainScreen.From(AgentLifecycle.Running, status, false);
+
+        Assert.True(state.Mirror);
+    }
+
+    [Fact]
+    public void ImageNotMirrored_ShowsTheMirrorReleased()
+    {
+        ScreenState state = MainScreen.From(AgentLifecycle.Running, Live, false);
+
+        Assert.False(state.Mirror);
+    }
+
+    [Fact]
+    public void MirroredVideosWithoutPhone_ShowTheMirrorPressed()
+    {
+        AgentStatus status = Live with
+        {
+            SessionState = null,
+            VideoActive = true,
+            Controls = Live.Controls with { Mirror = true },
+        };
+
+        ScreenState state = MainScreen.From(AgentLifecycle.Running, status, false);
+
+        Assert.True(state.ShowControls);
+        Assert.True(state.Mirror);
+    }
 }

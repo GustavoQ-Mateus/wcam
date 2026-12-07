@@ -139,6 +139,7 @@ public sealed partial class MainWindow : Window
         SetName(CloseButton, "app.window_close");
         DisconnectText.Text = _texts.Text("controls.disconnect");
         CameraOffText.Text = _texts.Text("app.preview_camera_off");
+        MirrorText.Text = _texts.Text("controls.mirror");
         PreviewWaiting.Text = _texts.Text("console.preview_waiting");
         QrTitle.Text = _texts.Text("app.qr_title");
         QrText.Text = _texts.Text("app.qr_text");
@@ -216,6 +217,7 @@ public sealed partial class MainWindow : Window
         CameraOffToggle.IsEnabled = _state.CanTurnCameraOff;
         CameraOffToggleText.Text = _texts.Text(_state.CameraOff ? "controls.camera_on" : "controls.camera_off");
         CameraOffIcon.Data = IconGeometry(_state.CameraOff ? "LucideVideo" : "LucideVideoOff");
+        MirrorToggle.IsChecked = _state.Mirror;
         string? reason = _status.VideoActive ? _texts.Text("app.camera_off_in_videos") : null;
         ToolTip.SetTip(CameraOffToggle, reason);
         AutomationProperties.SetHelpText(CameraOffToggle, reason);
@@ -543,6 +545,8 @@ public sealed partial class MainWindow : Window
 
     private void OnCameraOff(object? sender, RoutedEventArgs e) =>
         _ = _client.ChangeControlsAsync("cameraOff", ConsoleClient.Json(!_state.CameraOff));
+
+    private void OnMirror(object? sender, RoutedEventArgs e) => _ = _client.ToggleMirrorAsync(_state.Mirror);
 
     private void OnDetails(object? sender, RoutedEventArgs e) => RenderDetails();
 

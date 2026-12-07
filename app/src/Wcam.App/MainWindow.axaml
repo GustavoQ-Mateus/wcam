@@ -179,7 +179,7 @@
               </Panel>
             </Border>
 
-            <Grid x:Name="ImageControls" ColumnDefinitions="Auto,Auto,Auto,*,Auto" ColumnSpacing="6">
+            <Grid x:Name="ImageControls" ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto" ColumnSpacing="6">
               <ToggleButton x:Name="PauseToggle" Classes="plain pill" Click="OnFreeze">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <app:StrokeIcon x:Name="PauseIcon" Data="{StaticResource LucidePause}" Width="14" Height="14" />
@@ -193,7 +193,13 @@
                   <TextBlock x:Name="CameraOffToggleText" MinWidth="112" VerticalAlignment="Center" />
                 </StackPanel>
               </ToggleButton>
-              <Button Grid.Column="2" x:Name="QualityButton" Classes="plain surface pill">
+              <ToggleButton Grid.Column="2" x:Name="MirrorToggle" Classes="plain pill" Click="OnMirror">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <app:StrokeIcon Data="{StaticResource LucideFlipHorizontal2}" Width="14" Height="14" />
+                  <TextBlock x:Name="MirrorText" VerticalAlignment="Center" />
+                </StackPanel>
+              </ToggleButton>
+              <Button Grid.Column="3" x:Name="QualityButton" Classes="plain surface pill">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <TextBlock x:Name="QualityLabel" Foreground="{StaticResource Faint}" VerticalAlignment="Center" />
                   <TextBlock x:Name="QualityValue" Classes="figure" VerticalAlignment="Center" />
@@ -209,7 +215,7 @@
                   </Flyout>
                 </Button.Flyout>
               </Button>
-              <TextBlock Grid.Column="4" x:Name="ConnectedText" Classes="label figure" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="5" x:Name="ConnectedText" Classes="label figure" VerticalAlignment="Center" />
             </Grid>
           </StackPanel>
 

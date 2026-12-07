@@ -35,6 +35,7 @@ internal sealed record ScreenState(
     Source Source,
     bool Frozen,
     bool CameraOff,
+    bool Mirror,
     bool CanFreeze,
     bool CanTurnCameraOff,
     bool CanChooseCamera)
@@ -147,6 +148,7 @@ internal static class MainScreen
             source,
             controls.Frozen,
             controls.CameraOff,
+            controls.Mirror,
             CanFreeze: !controls.CameraOff,
             CanTurnCameraOff: phoneCamera,
             CanChooseCamera: status.Live);
@@ -162,6 +164,7 @@ internal static class MainScreen
         Source.Back,
         Frozen: false,
         CameraOff: false,
+        Mirror: false,
         CanFreeze: false,
         CanTurnCameraOff: false,
         CanChooseCamera: false);

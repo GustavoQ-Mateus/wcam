@@ -17,6 +17,7 @@
     <Compile Include="..\..\src\Wcam.App\Hotkey.cs" Link="App\Hotkey.cs" />
     <Compile Include="..\..\src\Wcam.App\Localization.cs" Link="App\Localization.cs" />
     <Compile Include="..\..\src\Wcam.App\MainScreen.cs" Link="App\MainScreen.cs" />
+    <Compile Include="..\..\src\Wcam.App\ControlsPatch.cs" Link="App\ControlsPatch.cs" />
     <Compile Include="..\..\src\Wcam.App\Pairing.cs" Link="App\Pairing.cs" />
     <Compile Include="..\..\src\Wcam.App\OverlayRules.cs" Link="App\OverlayRules.cs" />
     <Compile Include="..\..\src\Wcam.App\PanelPlacement.cs" Link="App\PanelPlacement.cs" />
