@@ -18,6 +18,7 @@ internal sealed class OverlayController : IDisposable
     private readonly Localization _texts;
     private readonly Func<AppSettings> _settings;
     private readonly Action<AppSettings> _save;
+    private readonly PairingKeeper _pairing;
     private readonly OverlayIconWindow _icon = new();
     private readonly OverlayPanelWindow _panel = new();
     private readonly OverlayPanelWindow _trayPanel = new();
@@ -26,13 +27,21 @@ internal sealed class OverlayController : IDisposable
     private readonly DispatcherTimer _poll;
     private readonly DispatcherTimer _hintTimer;
     private OverlayView? _view;
+    private DateTimeOffset? _pairingExpiresAt;
+    private long _qrSecond;
     private DateTimeOffset? _startedAt;
     private bool _hotkeyRegistered;
     private bool _hint;
 
-    public OverlayController(Localization texts, Func<AppSettings> settings, Action<AppSettings> save)
+    public OverlayController(
+        Localization texts,
+        Func<AppSettings> settings,
+        Action<AppSettings> save,
+        PairingKeeper pairing)
     {
         _texts = texts;
+        _pairing = pairing;
+        _pairing.Changed += ShowPairing;
         _settings = settings;
         _save = save;
         _panel.ApplyTexts(texts, fromTray: false);
@@ -79,6 +88,7 @@ internal sealed class OverlayController : IDisposable
     public void Render(ScreenState state, AgentStatus status)
     {
         _view = OverlayView.From(state, status);
+        _pairingExpiresAt = status.PairingExpiresAt;
         _startedAt = status.SessionStartedAt;
         string name = $"{_texts.Text("app.overlay_open")}, {_texts.Text(_view.TitleKey)}";
         _icon.Describe(_view.Mark, name);
@@ -99,6 +109,11 @@ internal sealed class OverlayController : IDisposable
         {
             return;
         }
+        PlaceTrayPanel();
+    }
+
+    private void PlaceTrayPanel()
+    {
         (int x, int y) = OverlayNative.Cursor();
         Screen? screen = _icon.Screens.ScreenFromPoint(new PixelPoint(x, y)) ?? _icon.Screens.Primary;
         if (screen is null)
@@ -160,6 +175,7 @@ internal sealed class OverlayController : IDisposable
 
     private void Poll()
     {
+        KeepQr();
         if (_panel.Shown && _view?.ShowElapsed == true)
         {
             _panel.ShowSubtitle(Subtitle());
@@ -270,11 +286,54 @@ internal sealed class OverlayController : IDisposable
             case OverlayAction.FloatingPreview:
                 SetFloating(!_settings().FloatingPreviewVisible);
                 return;
-            case OverlayAction.OpenWindow or OverlayAction.ShowCode:
+            case OverlayAction.ShowCode:
+                source.ShowQr(true);
+                _qrSecond = 0;
+                KeepQr();
+                Replace(source);
+                return;
+            case OverlayAction.OpenWindow:
                 source.Leave();
                 break;
         }
         Selected?.Invoke(action);
+    }
+
+    private void KeepQr()
+    {
+        if (!_panel.ShowingQr && !_trayPanel.ShowingQr)
+        {
+            return;
+        }
+        DateTimeOffset now = DateTimeOffset.UtcNow;
+        long second = now.ToUnixTimeSeconds();
+        if (second == _qrSecond)
+        {
+            return;
+        }
+        _qrSecond = second;
+        _pairing.Keep(_pairingExpiresAt, now);
+        ShowPairing();
+    }
+
+    private void ShowPairing()
+    {
+        Pairing? pairing = _pairing.Current;
+        string expires = pairing is null
+            ? string.Empty
+            : _texts.Text("console.pairing_expires", "seconds", pairing.SecondsLeft(DateTimeOffset.UtcNow).ToString(CultureInfo.CurrentCulture));
+        _panel.ShowPairing(pairing, expires);
+        _trayPanel.ShowPairing(pairing, expires);
+    }
+
+    private void Replace(OverlayPanelWindow source)
+    {
+        if (source == _trayPanel)
+        {
+            PlaceTrayPanel();
+            return;
+        }
+        OpenPanel(hint: false);
     }
 
     private void SetFloating(bool visible)

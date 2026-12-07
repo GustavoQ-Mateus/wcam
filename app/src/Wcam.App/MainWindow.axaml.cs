@@ -18,11 +18,12 @@ public sealed partial class MainWindow : Window
     private const double StageAspect = 9.0 / 16.0;
     private const double MinimumPreviewWidth = 520;
     private const double SideWidth = 312;
+    private const double SideColumnWidth = 240;
+    private const double SideSpacing = 24;
     private const double ReservedHeight = 330;
     private const double BlockChrome = 48;
     private const double EnterOffset = 4;
     private static readonly TimeSpan TickInterval = TimeSpan.FromSeconds(1);
-    private static readonly TimeSpan PairingDrift = TimeSpan.FromSeconds(2);
     private readonly DispatcherTimer _clock;
     private Localization _texts = null!;
     private ConsoleClient _client = null!;
@@ -31,8 +32,7 @@ public sealed partial class MainWindow : Window
     private AgentLifecycle _lifecycle = AgentLifecycle.Starting;
     private AgentStatus _status = AgentStatus.Unknown;
     private ScreenState _state = MainScreen.From(AgentLifecycle.Starting, AgentStatus.Unknown, false);
-    private Pairing? _pairing;
-    private bool _openingPairing;
+    private PairingKeeper _pairing = null!;
     private bool _videosChosen;
     private string? _shownTitle;
     private Stage? _shownStage;
@@ -51,8 +51,16 @@ public sealed partial class MainWindow : Window
 
     internal bool AllowClose { get; set; }
 
-    internal void Connect(Localization texts, ConsoleClient client, StartupRegistration startup, OverlayController overlay)
+    internal void Connect(
+        Localization texts,
+        ConsoleClient client,
+        StartupRegistration startup,
+        OverlayController overlay,
+        PairingKeeper pairing)
     {
+        _pairing = pairing;
+        _pairing.Changed += OnPairingChanged;
+        Qr.Pairing = pairing.Current;
         _texts = texts;
         _client = client;
         _startup = startup;
@@ -162,6 +170,7 @@ public sealed partial class MainWindow : Window
         RenderStatus();
         DisconnectButton.IsVisible = _state.CanDisconnect;
         ControlsColumn.IsVisible = _state.ShowControls;
+        ShowSide(_state.ShowControls);
         ImageControls.IsVisible = _state.ShowControls;
         RenderControls();
         RenderQuality();
@@ -283,13 +292,17 @@ public sealed partial class MainWindow : Window
         Preview.Active = IsVisible && image;
         Preview.IsVisible = image;
         PreviewWaiting.IsVisible = image && !Preview.Showing;
-        CodeView.IsVisible = _state.Stage == Stage.Code && _pairing is not null;
+        CodeView.IsVisible = _state.Stage == Stage.Code && _pairing.Current is not null;
         ConfirmationView.IsVisible = _state.Stage == Stage.Confirmation;
         bool cameraOff = _state.Stage == Stage.CameraOff;
         CameraOffView.IsVisible = cameraOff;
         if (cameraOff && _shownStage is not null && _shownStage != Stage.CameraOff)
         {
             Enter(CameraOffView);
+        }
+        if (!_state.ShowControls && _shownStage != _state.Stage)
+        {
+            Enter(StageBox);
         }
         _shownStage = _state.Stage;
     }
@@ -308,7 +321,15 @@ public sealed partial class MainWindow : Window
         PreviewColumn.Width = preview;
         StageBox.Width = preview;
         StageBox.Height = preview * StageAspect;
-        Block.Width = preview + SideWidth - BlockChrome;
+        Block.Width = _state.ShowControls ? preview + SideWidth - BlockChrome : preview;
+    }
+
+    private void ShowSide(bool side)
+    {
+        ContentRow.ColumnDefinitions[1].Width = new GridLength(side ? SideColumnWidth : 0);
+        ContentRow.ColumnSpacing = side ? SideSpacing : 0;
+        StageBox.Background = side ? this.FindResource("Surface") as IBrush : Brushes.Transparent;
+        FitBlock();
     }
 
     private static void Enter(Visual visual)
@@ -353,45 +374,18 @@ public sealed partial class MainWindow : Window
             return;
         }
         DateTimeOffset now = DateTimeOffset.UtcNow;
-        if (_pairing is not null)
+        if (_pairing.Current is { } pairing)
         {
             QrExpires.Text = _texts.Text(
-                "console.pairing_expires", "seconds", _pairing.SecondsLeft(now).ToString(CultureInfo.CurrentCulture));
+                "console.pairing_expires", "seconds", pairing.SecondsLeft(now).ToString(CultureInfo.CurrentCulture));
         }
-        if (!PairingNeedsRenewal(now) || _openingPairing)
-        {
-            return;
-        }
-        _ = OpenPairingAsync();
+        _pairing.Keep(_status.PairingExpiresAt, now);
     }
 
-    private bool PairingNeedsRenewal(DateTimeOffset now)
+    private void OnPairingChanged()
     {
-        if (_pairing is null || _pairing.SecondsLeft(now) == 0)
-        {
-            return true;
-        }
-        DateTimeOffset? open = _status.PairingExpiresAt;
-        return open is null || (open.Value - _pairing.ExpiresAt).Duration() > PairingDrift;
-    }
-
-    private async Task OpenPairingAsync()
-    {
-        _openingPairing = true;
-        try
-        {
-            Pairing? pairing = await _client.OpenPairingAsync(CancellationToken.None);
-            if (pairing is not null)
-            {
-                _pairing = pairing;
-                Qr.Pairing = pairing;
-            }
-        }
-        finally
-        {
-            _openingPairing = false;
-            ShowStage();
-        }
+        Qr.Pairing = _pairing.Current;
+        ShowStage();
     }
 
     private Geometry IconGeometry(string key) => (Geometry)this.FindResource(key)!;

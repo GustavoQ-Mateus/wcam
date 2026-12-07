@@ -16,6 +16,7 @@ public sealed partial class App : Application
     private AppSettings _settings = new();
     private StartupRegistration _startupRegistration = null!;
     private ConsoleClient _client = null!;
+    private PairingKeeper _pairing = null!;
     private JobAgentLauncher _launcher = null!;
     private AgentSupervisor _supervisor = null!;
     private TrayController _tray = null!;
@@ -47,7 +48,8 @@ public sealed partial class App : Application
         _client = new ConsoleClient();
         _tray = new TrayController(this, _texts);
         _tray.Selected += OnTrayAction;
-        _overlay = new OverlayController(_texts, () => _settings, SaveSettings);
+        _pairing = new PairingKeeper(_client);
+        _overlay = new OverlayController(_texts, () => _settings, SaveSettings, _pairing);
         _overlay.Selected += OnOverlayAction;
         _tray.PanelRequested += _overlay.ToggleTrayPanel;
         _launcher = new JobAgentLauncher(AppPaths.Agent());
@@ -99,7 +101,7 @@ public sealed partial class App : Application
     private MainWindow CreateWindow()
     {
         var window = new MainWindow();
-        window.Connect(_texts, _client, _startupRegistration, _overlay);
+        window.Connect(_texts, _client, _startupRegistration, _overlay, _pairing);
         window.Show(_supervisor.Lifecycle, _status);
         WindowPlacement.Restore(window, _settings.ConsoleWindow);
         window.Closing += (_, _) => SaveSettings(_settings with { ConsoleWindow = WindowPlacement.Capture(window) });
@@ -151,7 +153,7 @@ public sealed partial class App : Application
                 ShowWindow();
                 _window?.ChooseVideos();
                 break;
-            case OverlayAction.OpenWindow or OverlayAction.ShowCode:
+            case OverlayAction.OpenWindow:
                 ShowWindow();
                 break;
         }

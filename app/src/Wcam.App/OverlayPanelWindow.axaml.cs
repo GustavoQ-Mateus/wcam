@@ -29,6 +29,7 @@ public sealed partial class OverlayPanelWindow : Window
     private static readonly TimeSpan EnterDuration = TimeSpan.FromMilliseconds(220);
     private static readonly TimeSpan LeaveDuration = TimeSpan.FromMilliseconds(150);
     private Localization _texts = null!;
+    private bool _codeStage;
     private (int X, int Y) _direction;
     private int _motion;
     private double _presence;
@@ -99,7 +100,9 @@ public sealed partial class OverlayPanelWindow : Window
         PreviewBox.IsVisible = view.ShowControls;
         ImageControls.IsVisible = view.ShowControls;
         SourceBar.IsVisible = view.ShowControls;
-        ShowCodeButton.IsVisible = view.ShowCode;
+        _codeStage = view.ShowCode;
+        ShowCodeButton.IsVisible = view.ShowCode && !ShowingQr;
+        QrBox.IsVisible = view.ShowCode && ShowingQr;
         FloatingToggle.IsVisible = view.ShowControls;
         Preview.Muted = view.Frozen;
         CameraOffCover.IsVisible = view.ShowCameraOffCover;
@@ -121,7 +124,22 @@ public sealed partial class OverlayPanelWindow : Window
         Preview.Active = Shown && view.ShowControls && !FirstHint.IsVisible;
     }
 
+    internal bool ShowingQr { get; private set; }
+
     internal void ShowRate(PreviewRate rate) => Preview.Rate = rate;
+
+    internal void ShowQr(bool showing)
+    {
+        ShowingQr = showing;
+        ShowCodeButton.IsVisible = _codeStage && !showing;
+        QrBox.IsVisible = _codeStage && showing;
+    }
+
+    internal void ShowPairing(Pairing? pairing, string expires)
+    {
+        Qr.Pairing = pairing;
+        QrExpires.Text = expires;
+    }
 
     internal void ShowSubtitle(string subtitle) => SubtitleText.Text = subtitle;
 
@@ -161,6 +179,7 @@ public sealed partial class OverlayPanelWindow : Window
         }
         ClosedAt = DateTimeOffset.UtcNow;
         Shown = false;
+        ShowQr(false);
         Preview.Active = false;
         Animate(0, LeaveDuration, Hide);
     }

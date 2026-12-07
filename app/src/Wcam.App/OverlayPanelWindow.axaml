@@ -34,6 +34,13 @@
           </Panel>
         </Border>
 
+        <StackPanel x:Name="QrBox" Spacing="8" IsVisible="False" HorizontalAlignment="Center">
+          <Border Background="White" Padding="8" CornerRadius="8" HorizontalAlignment="Center">
+            <app:QrCode x:Name="Qr" Width="168" Height="168" />
+          </Border>
+          <TextBlock x:Name="QrExpires" Classes="label figure" FontSize="12" HorizontalAlignment="Center" />
+        </StackPanel>
+
         <Grid x:Name="ImageControls" ColumnDefinitions="*,*" ColumnSpacing="6">
           <ToggleButton x:Name="PauseToggle" Classes="plain pill" HorizontalAlignment="Stretch"
                         HorizontalContentAlignment="Center">
