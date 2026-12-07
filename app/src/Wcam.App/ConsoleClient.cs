@@ -60,6 +60,15 @@ internal sealed class ConsoleClient : IHealthProbe, IDisposable
     public Task ChangeControlsAsync(string field, string jsonValue) =>
         SendAsync(HttpMethod.Patch, "api/controls", $"{{\"{field}\":{jsonValue}}}");
 
+    public async Task ChooseCameraAsync(Facing facing, bool videoActive)
+    {
+        if (videoActive)
+        {
+            await SetVideoSourceAsync(false);
+        }
+        await ChangeControlsAsync("facing", facing == Facing.User ? "\"user\"" : "\"environment\"");
+    }
+
     public Task<string?> SetVideoSourceAsync(bool active) =>
         RequestAsync(HttpMethod.Put, "api/video-source", $"{{\"active\":{Json(active)}}}");
 

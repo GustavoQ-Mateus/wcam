@@ -12,30 +12,30 @@ internal sealed class TrayController : IDisposable
     private readonly Localization _texts;
     private readonly TrayIcon _icon;
     private IReadOnlyList<MenuEntry> _entries = [];
-    private TrayState? _state;
+    private TrayBadge? _badge;
 
     public TrayController(Application application, Localization texts)
     {
         _texts = texts;
         _icon = new TrayIcon { Menu = new NativeMenu() };
-        _icon.Clicked += (_, _) => Selected?.Invoke(TrayAction.OpenConsole);
+        _icon.Clicked += (_, _) => PanelRequested?.Invoke();
         TrayIcon.SetIcons(application, [_icon]);
     }
 
+    public event Action? PanelRequested;
+
     public event Action<TrayAction>? Selected;
 
-    public void Show(AgentLifecycle lifecycle, AgentStatus status, TrayPreferences preferences)
+    public void Show(ScreenState state, TrayPreferences preferences)
     {
-        (TrayState state, string textKey) = TrayMenu.State(lifecycle, status);
-        _icon.ToolTipText = _texts.Text("tray.tooltip", "state", _texts.Text(textKey));
-        if (state != _state)
+        _icon.ToolTipText = _texts.Text("tray.tooltip", "state", _texts.Text(state.TitleKey));
+        TrayBadge badge = TrayMenu.Badge(state.Mark);
+        if (badge != _badge)
         {
-            _state = state;
-            _icon.Icon = new WindowIcon(Paint(state));
+            _badge = badge;
+            _icon.Icon = new WindowIcon(Paint(badge));
         }
-        IReadOnlyList<MenuEntry> entries = TrayMenu.Entries(lifecycle, status, preferences)
-            .Where(entry => entry.Action != TrayAction.ToggleOverlay)
-            .ToList();
+        IReadOnlyList<MenuEntry> entries = TrayMenu.Entries(preferences);
         if (entries.SequenceEqual(_entries))
         {
             return;
@@ -58,9 +58,8 @@ internal sealed class TrayController : IDisposable
             }
             var item = new NativeMenuItem(_texts.Text(entry.TextKey))
             {
-                IsEnabled = entry.Enabled && entry.Action != TrayAction.None,
-                ToggleType = entry.Checked ? MenuItemToggleType.CheckBox : MenuItemToggleType.None,
-                IsChecked = entry.Checked,
+                ToggleType = entry.Checked is null ? MenuItemToggleType.None : MenuItemToggleType.CheckBox,
+                IsChecked = entry.Checked == true,
             };
             TrayAction action = entry.Action;
             item.Click += (_, _) => Selected?.Invoke(action);
@@ -69,9 +68,9 @@ internal sealed class TrayController : IDisposable
         return menu;
     }
 
-    private static unsafe WriteableBitmap Paint(TrayState state)
+    private static unsafe WriteableBitmap Paint(TrayBadge badge)
     {
-        uint[] pixels = IconPainter.Paint(state, IconSize);
+        uint[] pixels = IconPainter.Paint(badge, IconSize);
         var bitmap = new WriteableBitmap(
             new PixelSize(IconSize, IconSize), new Vector(Dpi, Dpi), PixelFormat.Bgra8888, AlphaFormat.Unpremul);
         using ILockedFramebuffer buffer = bitmap.Lock();

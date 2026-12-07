@@ -31,8 +31,28 @@
           <Button.Flyout>
             <MenuFlyout Placement="BottomEdgeAlignedRight">
               <MenuItem x:Name="StartWithWindows" ToggleType="CheckBox" Click="OnStartWithWindows" />
+              <MenuItem Click="OnHotkey">
+                <MenuItem.Header>
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24">
+                    <TextBlock x:Name="HotkeyLabel" />
+                    <TextBlock Grid.Column="1" x:Name="HotkeyValue" Classes="figure" Foreground="{StaticResource Faint}" />
+                  </Grid>
+                </MenuItem.Header>
+              </MenuItem>
             </MenuFlyout>
           </Button.Flyout>
+          <FlyoutBase.AttachedFlyout>
+            <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="menu" Opened="OnHotkeyCaptureOpened">
+              <Border x:Name="HotkeyCapture" Focusable="True" Padding="10,8" MinWidth="240" KeyDown="OnHotkeyKey">
+                <StackPanel Spacing="6">
+                  <TextBlock x:Name="HotkeyPrompt" FontSize="13" />
+                  <TextBlock x:Name="HotkeyCurrent" Classes="figure" FontSize="15" FontWeight="SemiBold" />
+                  <TextBlock x:Name="HotkeyTaken" Classes="label" FontSize="12" TextWrapping="Wrap" MaxWidth="240"
+                             IsVisible="False" />
+                </StackPanel>
+              </Border>
+            </Flyout>
+          </FlyoutBase.AttachedFlyout>
         </Button>
         <StackPanel Grid.Column="2" Orientation="Horizontal">
           <Button x:Name="MinimizeButton" Classes="plain caption" Click="OnMinimize">

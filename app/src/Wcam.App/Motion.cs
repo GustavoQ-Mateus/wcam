@@ -1,4 +1,6 @@
+using Avalonia;
 using Avalonia.Animation.Easings;
+using Avalonia.Controls;
 using Windows.Win32;
 using Windows.Win32.UI.WindowsAndMessaging;
 
@@ -33,4 +35,29 @@ internal static unsafe class Motion
     }
 
     public static double Ease(double progress) => EaseOut.Ease(Math.Clamp(progress, 0, 1));
+
+    public static void Run(Visual visual, TimeSpan duration, Action<double> apply, Action? done = null)
+    {
+        TopLevel? top = TopLevel.GetTopLevel(visual);
+        if (top is null || Reduced || duration <= TimeSpan.Zero)
+        {
+            apply(1);
+            done?.Invoke();
+            return;
+        }
+        DateTimeOffset start = DateTimeOffset.UtcNow;
+        void Step(TimeSpan _)
+        {
+            double progress = (DateTimeOffset.UtcNow - start) / duration;
+            apply(Ease(progress));
+            if (progress < 1)
+            {
+                top.RequestAnimationFrame(Step);
+                return;
+            }
+            done?.Invoke();
+        }
+        apply(0);
+        top.RequestAnimationFrame(Step);
+    }
 }

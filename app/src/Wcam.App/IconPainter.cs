@@ -3,99 +3,40 @@ namespace Wcam.App;
 internal static class IconPainter
 {
     public const uint Data = 0xFF3ECF8E;
-    public const uint Data2 = 0xFFE6E6E6;
-    public const uint Warning = 0xFFE5A93B;
-    public const uint Muted = 0xFFB4B4B4;
-    public const uint Negative = 0xFFE5484D;
-    public const uint Surface = 0xFF111111;
     public const uint Ink = 0xFFFFFFFF;
+    public const uint Faint = 0xFF949494;
+    public const uint Raised = 0xFF2A2A2A;
+    private const uint Clear = 0x00000000;
     private const int Supersample = 4;
-    private const double MarkCenter = 0.78;
-    private const double MarkRadius = 0.19;
-    private const double MarkGap = 0.05;
-    private const double CameraCenter = 0.42;
-    private const double BodyLeft = 0.16;
-    private const double BodyRight = 0.52;
-    private const double BodyHalfHeight = 0.14;
-    private const double LensRight = 0.68;
-    private const double LensHalfHeightStart = 0.05;
-    private const double LensHalfHeightEnd = 0.13;
-    private const double MarginFraction = 0.125;
-    private const double RingFraction = 0.125;
-    private const double BarFraction = 0.22;
-    private const double BarGapFraction = 0.16;
+    private const double Extent = 23;
+    private const double MarkSize = 18 / Extent;
+    private const double MarkRadius = 4.5 / Extent;
+    private const double RingCenter = 9 / Extent;
+    private const double RingRadius = 4.125 / Extent;
+    private const double RingHalfWidth = 0.75 / Extent;
+    private const double BadgeCenter = 19 / Extent;
+    private const double BadgeRadius = 4 / Extent;
+    private const double BadgeGap = 1 / Extent;
+    private const double PausedCorner = 0.5;
+    private const double DashedInner = 0.5;
+    private const int Dashes = 8;
 
-    public static uint[] Paint(TrayState state, int size)
+    public static uint[] Paint(TrayBadge badge, int size)
     {
         var pixels = new uint[size * size];
         for (int y = 0; y < size; y++)
         {
             for (int x = 0; x < size; x++)
             {
-                pixels[y * size + x] = Pixel(state, x, y, size);
+                pixels[y * size + x] = Pixel(badge, x, y, size);
             }
         }
         return pixels;
     }
 
-    public static uint[] PaintOverlay(TrayState state, int size)
+    private static uint Pixel(TrayBadge badge, int x, int y, int size)
     {
-        var pixels = new uint[size * size];
-        for (int y = 0; y < size; y++)
-        {
-            for (int x = 0; x < size; x++)
-            {
-                pixels[y * size + x] = OverlayPixel(state, x, y, size);
-            }
-        }
-        return pixels;
-    }
-
-    public static uint Color(TrayState state) => state switch
-    {
-        TrayState.Live => Data,
-        TrayState.Video or TrayState.Frozen => Data2,
-        TrayState.CameraOff => Warning,
-        TrayState.Waiting => Muted,
-        _ => Negative,
-    };
-
-    private static uint Pixel(TrayState state, int x, int y, int size)
-    {
-        int covered = 0;
-        for (int sampleY = 0; sampleY < Supersample; sampleY++)
-        {
-            for (int sampleX = 0; sampleX < Supersample; sampleX++)
-            {
-                double u = (x + (sampleX + 0.5) / Supersample) / size;
-                double v = (y + (sampleY + 0.5) / Supersample) / size;
-                covered += Inside(state, u, v) ? 1 : 0;
-            }
-        }
-        return Premultiply(Color(state), (double)covered / (Supersample * Supersample));
-    }
-
-    private static bool Inside(TrayState state, double u, double v)
-    {
-        const double low = MarginFraction;
-        const double high = 1 - MarginFraction;
-        double radius = (high - low) / 2;
-        double distance = Math.Sqrt((u - 0.5) * (u - 0.5) + (v - 0.5) * (v - 0.5));
-        bool inBox = u >= low && u <= high && v >= low && v <= high;
-        return state switch
-        {
-            TrayState.Live => distance <= radius,
-            TrayState.Video => inBox && Math.Abs(v - 0.5) <= (high - u) / 2,
-            TrayState.Frozen => inBox,
-            TrayState.CameraOff => inBox && InBars(u),
-            TrayState.Waiting => distance <= radius && distance >= radius - RingFraction,
-            _ => inBox && Math.Abs(u - 0.5) <= (v - low) / 2,
-        };
-    }
-
-    private static uint OverlayPixel(TrayState state, int x, int y, int size)
-    {
-        double red = 0, green = 0, blue = 0, alpha = 0;
+        double alpha = 0, red = 0, green = 0, blue = 0;
         const int samples = Supersample * Supersample;
         for (int sampleY = 0; sampleY < Supersample; sampleY++)
         {
@@ -103,66 +44,73 @@ internal static class IconPainter
             {
                 double u = (x + (sampleX + 0.5) / Supersample) / size;
                 double v = (y + (sampleY + 0.5) / Supersample) / size;
-                uint? color = OverlayColor(state, u, v);
-                if (color is null)
-                {
-                    continue;
-                }
-                red += (color.Value >> 16) & 0xFF;
-                green += (color.Value >> 8) & 0xFF;
-                blue += color.Value & 0xFF;
-                alpha += 1;
+                uint color = Sample(badge, u, v);
+                double weight = (color >> 24) / 255.0;
+                alpha += weight;
+                red += ((color >> 16) & 0xFF) * weight;
+                green += ((color >> 8) & 0xFF) * weight;
+                blue += (color & 0xFF) * weight;
             }
         }
+        if (alpha == 0)
+        {
+            return Clear;
+        }
         return (uint)Math.Round(alpha / samples * 255) << 24
-            | (uint)Math.Round(red / samples) << 16
-            | (uint)Math.Round(green / samples) << 8
-            | (uint)Math.Round(blue / samples);
+            | (uint)Math.Round(red / alpha) << 16
+            | (uint)Math.Round(green / alpha) << 8
+            | (uint)Math.Round(blue / alpha);
     }
 
-    private static uint? OverlayColor(TrayState state, double u, double v)
+    private static uint Sample(TrayBadge badge, double u, double v)
     {
-        double markU = (u - MarkCenter) / MarkRadius;
-        double markV = (v - MarkCenter) / MarkRadius;
-        double markDistance = Math.Sqrt(markU * markU + markV * markV);
-        if (markDistance <= 1)
+        double badgeU = (u - BadgeCenter) / BadgeRadius;
+        double badgeV = (v - BadgeCenter) / BadgeRadius;
+        double badgeDistance = Math.Sqrt(badgeU * badgeU + badgeV * badgeV);
+        if (InBadge(badge, badgeU, badgeV, badgeDistance))
         {
-            return Inside(state, (markU + 1) / 2, (markV + 1) / 2) ? Color(state) : Surface;
+            return BadgeColor(badge);
         }
-        if (markDistance <= 1 + MarkGap / MarkRadius)
+        if (badgeDistance <= 1 + BadgeGap / BadgeRadius || Math.Max(Math.Abs(badgeU), Math.Abs(badgeV)) <= 1)
         {
-            return null;
+            return Clear;
         }
-        double distance = Math.Sqrt((u - 0.5) * (u - 0.5) + (v - 0.5) * (v - 0.5));
-        if (distance > 0.5)
+        if (!InRoundedSquare(u, v, MarkSize, MarkRadius))
         {
-            return null;
+            return Clear;
         }
-        return InCamera(u, v) ? Ink : Surface;
+        double ring = Math.Sqrt((u - RingCenter) * (u - RingCenter) + (v - RingCenter) * (v - RingCenter));
+        return Math.Abs(ring - RingRadius) <= RingHalfWidth ? Ink : Raised;
     }
 
-    private static bool InCamera(double u, double v)
+    private static bool InBadge(TrayBadge badge, double u, double v, double distance) => badge switch
     {
-        bool body = u >= BodyLeft && u <= BodyRight && Math.Abs(v - CameraCenter) <= BodyHalfHeight;
-        double lensProgress = (u - BodyRight) / (LensRight - BodyRight);
-        bool lens = lensProgress is >= 0 and <= 1
-            && Math.Abs(v - CameraCenter) <= LensHalfHeightStart + lensProgress * (LensHalfHeightEnd - LensHalfHeightStart);
-        return body || lens;
+        TrayBadge.Paused => InRoundedSquare((u + 1) / 2, (v + 1) / 2, 1, PausedCorner / 2),
+        TrayBadge.Waiting => distance <= 1 && distance >= DashedInner && InDash(u, v),
+        _ => distance <= 1,
+    };
+
+    private static bool InDash(double u, double v)
+    {
+        double turn = (Math.Atan2(v, u) / (2 * Math.PI) + 1) % 1;
+        return (int)(turn * Dashes * 2) % 2 == 0;
     }
 
-    private static bool InBars(double u)
+    private static uint BadgeColor(TrayBadge badge) => badge switch
     {
-        double left = (1 - 2 * BarFraction - BarGapFraction) / 2;
-        double right = left + BarFraction + BarGapFraction;
-        return (u >= left && u <= left + BarFraction) || (u >= right && u <= right + BarFraction);
-    }
+        TrayBadge.Live => Data,
+        TrayBadge.Paused => Ink,
+        _ => Faint,
+    };
 
-    private static uint Premultiply(uint color, double coverage)
+    private static bool InRoundedSquare(double u, double v, double side, double radius)
     {
-        uint alpha = (uint)Math.Round(255 * coverage);
-        uint red = ((color >> 16) & 0xFF) * alpha / 255;
-        uint green = ((color >> 8) & 0xFF) * alpha / 255;
-        uint blue = (color & 0xFF) * alpha / 255;
-        return alpha << 24 | red << 16 | green << 8 | blue;
+        if (u < 0 || v < 0 || u > side || v > side)
+        {
+            return false;
+        }
+        double cornerU = Math.Max(Math.Abs(u - side / 2) - (side / 2 - radius), 0);
+        double cornerV = Math.Max(Math.Abs(v - side / 2) - (side / 2 - radius), 0);
+        return cornerU * cornerU + cornerV * cornerV <= radius * radius;
     }
 }

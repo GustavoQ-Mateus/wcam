@@ -19,6 +19,7 @@ public sealed partial class App : Application
     private JobAgentLauncher _launcher = null!;
     private AgentSupervisor _supervisor = null!;
     private TrayController _tray = null!;
+    private OverlayController _overlay = null!;
     private MainWindow? _window;
     private AgentStatus _status = AgentStatus.Unknown;
     private Task _agent = Task.CompletedTask;
@@ -46,6 +47,9 @@ public sealed partial class App : Application
         _client = new ConsoleClient();
         _tray = new TrayController(this, _texts);
         _tray.Selected += OnTrayAction;
+        _overlay = new OverlayController(_texts, () => _settings, SaveSettings);
+        _overlay.Selected += OnOverlayAction;
+        _tray.PanelRequested += _overlay.ToggleTrayPanel;
         _launcher = new JobAgentLauncher(AppPaths.Agent());
         _supervisor = new AgentSupervisor(_launcher, _client, SupervisorTiming.Product, TimeProvider.System);
         _supervisor.LifecycleChanged += _ => Dispatcher.UIThread.Post(Refresh);
@@ -54,6 +58,7 @@ public sealed partial class App : Application
         _showWait = ThreadPool.RegisterWaitForSingleObject(
             _instance.ShowRequested, (_, _) => Dispatcher.UIThread.Post(ShowWindow), null, Timeout.Infinite, false);
         Refresh();
+        _overlay.Start();
         if (!_startup)
         {
             ShowWindow();
@@ -70,7 +75,9 @@ public sealed partial class App : Application
     private void Refresh()
     {
         AgentLifecycle lifecycle = _supervisor.Lifecycle;
-        _tray.Show(lifecycle, _status, new TrayPreferences(_settings.OverlayVisible, _startupRegistration.IsEnabled));
+        ScreenState state = MainScreen.From(lifecycle, _status, videosChosen: false);
+        _tray.Show(state, new TrayPreferences(_settings.OverlayVisible, _startupRegistration.IsEnabled));
+        _overlay.Render(state, _status);
         _window?.Show(lifecycle, _status);
     }
 
@@ -92,7 +99,7 @@ public sealed partial class App : Application
     private MainWindow CreateWindow()
     {
         var window = new MainWindow();
-        window.Connect(_texts, _client, _startupRegistration);
+        window.Connect(_texts, _client, _startupRegistration, _overlay);
         window.Show(_supervisor.Lifecycle, _status);
         WindowPlacement.Restore(window, _settings.ConsoleWindow);
         window.Closing += (_, _) => SaveSettings(_settings with { ConsoleWindow = WindowPlacement.Capture(window) });
@@ -101,29 +108,14 @@ public sealed partial class App : Application
 
     private void OnTrayAction(TrayAction action)
     {
-        Controls controls = _status.Controls;
         switch (action)
         {
-            case TrayAction.OpenConsole or TrayAction.ShowQr:
+            case TrayAction.OpenWindow:
                 ShowWindow();
                 break;
-            case TrayAction.ToggleFreeze:
-                _ = _client.ChangeControlsAsync("frozen", ConsoleClient.Json(!controls.Frozen));
-                break;
-            case TrayAction.ToggleCamera:
-                _ = _client.ChangeControlsAsync("cameraOff", ConsoleClient.Json(!controls.CameraOff));
-                break;
-            case TrayAction.ToggleMirror:
-                _ = _client.ChangeControlsAsync("mirror", ConsoleClient.Json(!controls.Mirror));
-                break;
-            case TrayAction.SwitchCamera when controls.Facing != Facing.None:
-                _ = _client.ChangeControlsAsync("facing", controls.Facing == Facing.User ? "\"environment\"" : "\"user\"");
-                break;
-            case TrayAction.ToggleVideo:
-                _ = _client.SetVideoSourceAsync(!_status.VideoActive);
-                break;
-            case TrayAction.Disconnect:
-                _ = _client.DisconnectAsync();
+            case TrayAction.ToggleOverlay:
+                SaveSettings(_settings with { OverlayVisible = !_settings.OverlayVisible });
+                _overlay.SetVisible(_settings.OverlayVisible);
                 break;
             case TrayAction.ToggleStartWithWindows:
                 _startupRegistration.Set(!_startupRegistration.IsEnabled);
@@ -133,6 +125,36 @@ public sealed partial class App : Application
                 return;
         }
         Refresh();
+    }
+
+    private void OnOverlayAction(OverlayAction action)
+    {
+        Controls controls = _status.Controls;
+        switch (action)
+        {
+            case OverlayAction.Freeze:
+                _ = _client.ChangeControlsAsync("frozen", ConsoleClient.Json(!controls.Frozen));
+                break;
+            case OverlayAction.CameraOff:
+                _ = _client.ChangeControlsAsync("cameraOff", ConsoleClient.Json(!controls.CameraOff));
+                break;
+            case OverlayAction.Back:
+                _ = _client.ChooseCameraAsync(Facing.Environment, _status.VideoActive);
+                break;
+            case OverlayAction.Front:
+                _ = _client.ChooseCameraAsync(Facing.User, _status.VideoActive);
+                break;
+            case OverlayAction.Videos when _status.TimelineHasClips:
+                _ = _client.SetVideoSourceAsync(true);
+                break;
+            case OverlayAction.Videos:
+                ShowWindow();
+                _window?.ChooseVideos();
+                break;
+            case OverlayAction.OpenWindow or OverlayAction.ShowCode:
+                ShowWindow();
+                break;
+        }
     }
 
     private void SaveSettings(AppSettings settings)
@@ -157,6 +179,7 @@ public sealed partial class App : Application
             _window.AllowClose = true;
             _window.Close();
         }
+        _overlay.Dispose();
         _tray.Dispose();
         _launcher.Dispose();
         _client.Dispose();

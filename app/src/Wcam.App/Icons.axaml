@@ -29,4 +29,7 @@
   <StreamGeometry x:Key="LucideChevronDown">M6 9l6 6 6-6</StreamGeometry>
   <StreamGeometry x:Key="LucideCheck">M20 6L9 17l-5-5</StreamGeometry>
   <StreamGeometry x:Key="LucideShieldCheck">M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-0.67-0.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z M9 12l2 2 4-4</StreamGeometry>
+  <StreamGeometry x:Key="LucideExternalLink">M15 3h6v6 M10 14L21 3 M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6</StreamGeometry>
+  <StreamGeometry x:Key="LucidePictureInPicture">M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M13 10h6a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z</StreamGeometry>
+  <StreamGeometry x:Key="LucideQrCode">M4 3h3a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M17 3h3a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M4 16h3a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z M21 16h-3a2 2 0 0 0-2 2v3 M21 21v0.01 M12 7v3a2 2 0 0 1-2 2H7 M3 12h0.01 M12 3h0.01 M12 16v0.01 M16 12h1 M21 12v0.01 M12 21v-1</StreamGeometry>
 </ResourceDictionary>

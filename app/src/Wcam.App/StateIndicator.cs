@@ -10,7 +10,7 @@ internal sealed class StateIndicator : Control
         AvaloniaProperty.Register<StateIndicator, StateMark>(nameof(Mark), StateMark.Waiting);
 
     private const double Size = 24;
-    private const double IconSize = 22;
+    private const double IconInset = 1;
     private const double IconThickness = 2;
     private const double IconViewBox = 24;
     private const double WaveSeconds = 1.8;
@@ -100,8 +100,10 @@ internal sealed class StateIndicator : Control
         {
             return;
         }
-        double scale = IconSize / IconViewBox;
-        double offset = (Size - IconSize) / 2;
+        double side = Math.Min(Bounds.Width, Bounds.Height);
+        double iconSize = side - 2 * IconInset;
+        double scale = iconSize / IconViewBox;
+        double offset = IconInset;
         const double center = IconViewBox / 2;
         Matrix transform = Matrix.CreateTranslation(-center, -center)
             * Matrix.CreateRotation(degrees * Math.PI / 180)

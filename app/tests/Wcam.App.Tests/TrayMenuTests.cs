@@ -2,191 +2,94 @@ namespace Wcam.App.Tests;
 
 public class TrayMenuTests
 {
-    private static readonly Controls Normal = new(false, false, false, Facing.Environment);
-    private static readonly AgentStatus Live = new(true, "phone", "live", Normal, false, false);
-    private static readonly TrayPreferences Preferences = new(true, false);
-
     [Fact]
-    public void RestartingAgent_ShowsProblemWithRestartingText()
+    public void Menu_HasOpenOverlayStartupSeparatorAndQuit()
     {
-        Assert.Equal((TrayState.Problem, "tray.agent_restarting"), TrayMenu.State(AgentLifecycle.Restarting, Live));
-    }
-
-    [Fact]
-    public void StoppedAgent_ShowsProblemWithStoppedText()
-    {
-        Assert.Equal((TrayState.Problem, "tray.agent_stopped"), TrayMenu.State(AgentLifecycle.Stopped, Live));
-    }
-
-    [Fact]
-    public void AgentWithoutNetwork_ShowsTheNetworkText()
-    {
-        Assert.Equal((TrayState.Problem, "tray.agent_no_network"), TrayMenu.State(AgentLifecycle.NoNetwork, Live));
-    }
-
-    [Fact]
-    public void AgentWithBusyPort_ShowsThePortText()
-    {
-        Assert.Equal((TrayState.Problem, "tray.agent_port_busy"), TrayMenu.State(AgentLifecycle.PortBusy, Live));
-    }
-
-    [Fact]
-    public void LivePhone_ShowsLive()
-    {
-        Assert.Equal((TrayState.Live, "state.live"), TrayMenu.State(AgentLifecycle.Running, Live));
-    }
-
-    [Fact]
-    public void NoSession_ShowsWaiting()
-    {
-        AgentStatus status = Live with { SessionState = null };
-
-        Assert.Equal((TrayState.Waiting, "state.waiting"), TrayMenu.State(AgentLifecycle.Running, status));
-    }
-
-    [Fact]
-    public void SessionAwaitingConfirmation_ShowsConfirming()
-    {
-        AgentStatus status = Live with { SessionState = "awaiting_confirmation" };
-
-        Assert.Equal((TrayState.Waiting, "state.confirming"), TrayMenu.State(AgentLifecycle.Running, status));
-    }
-
-    [Fact]
-    public void FrozenImage_ShowsFrozen()
-    {
-        AgentStatus status = Live with { Controls = Normal with { Frozen = true } };
-
-        Assert.Equal((TrayState.Frozen, "app.status_paused"), TrayMenu.State(AgentLifecycle.Running, status));
-    }
-
-    [Fact]
-    public void CameraOff_ShowsCameraOff()
-    {
-        AgentStatus status = Live with { Controls = Normal with { CameraOff = true } };
-
-        Assert.Equal((TrayState.CameraOff, "state.camera_off"), TrayMenu.State(AgentLifecycle.Running, status));
-    }
-
-    [Fact]
-    public void VideoActive_ShowsVideo()
-    {
-        AgentStatus status = Live with { VideoActive = true };
-
-        Assert.Equal((TrayState.Video, "state.video"), TrayMenu.State(AgentLifecycle.Running, status));
-    }
-
-    [Fact]
-    public void LiveWithoutPhoneFrames_ShowsLost()
-    {
-        AgentStatus status = Live with { CameraSource = "frozen" };
-
-        Assert.Equal((TrayState.Problem, "state.lost"), TrayMenu.State(AgentLifecycle.Running, status));
-    }
-
-    [Fact]
-    public void CameraUnavailable_ShowsProblem()
-    {
-        AgentStatus status = Live with { CameraActive = false };
-
-        Assert.Equal((TrayState.Problem, "state.problem"), TrayMenu.State(AgentLifecycle.Running, status));
-    }
-
-    [Fact]
-    public void NoPhone_DisablesPhoneControls()
-    {
-        AgentStatus status = Live with { SessionState = null };
-
-        IReadOnlyList<MenuEntry> controls = TrayMenu.ControlEntries(status);
-
-        Assert.All(
-            controls.Where(entry => entry.Action != TrayAction.ToggleMirror),
-            entry => Assert.False(entry.Enabled));
-    }
-
-    [Fact]
-    public void FrozenImage_OffersUnfreeze()
-    {
-        AgentStatus status = Live with { Controls = Normal with { Frozen = true } };
-
-        MenuEntry freeze = TrayMenu.ControlEntries(status).Single(entry => entry.Action == TrayAction.ToggleFreeze);
-
-        Assert.Equal("app.resume_picture", freeze.TextKey);
-    }
-
-    [Fact]
-    public void ActiveVideo_OffersBackToPhone()
-    {
-        AgentStatus status = Live with { VideoActive = true, TimelineHasClips = true };
-
-        MenuEntry video = TrayMenu.ControlEntries(status).Single(entry => entry.Action == TrayAction.ToggleVideo);
-
-        Assert.Equal("controls.back_to_phone", video.TextKey);
-        Assert.True(video.Checked);
-    }
-
-    [Fact]
-    public void LiveWithoutClips_DisablesUseVideo()
-    {
-        MenuEntry video = TrayMenu.ControlEntries(Live).Single(entry => entry.Action == TrayAction.ToggleVideo);
-
-        Assert.False(video.Enabled);
-    }
-
-    [Fact]
-    public void StoppedAgent_KeepsOnlyAppEntries()
-    {
-        IReadOnlyList<MenuEntry> entries = TrayMenu.Entries(AgentLifecycle.Stopped, Live, Preferences);
-
-        Assert.DoesNotContain(entries, entry => entry.Action == TrayAction.ToggleFreeze);
-        Assert.Contains(entries, entry => entry.Action == TrayAction.Quit);
-    }
-
-    [Fact]
-    public void Preferences_AreCheckedInTheMenu()
-    {
-        IReadOnlyList<MenuEntry> entries = TrayMenu.Entries(AgentLifecycle.Running, Live, new TrayPreferences(false, true));
-
-        Assert.False(entries.Single(entry => entry.Action == TrayAction.ToggleOverlay).Checked);
-        Assert.True(entries.Single(entry => entry.Action == TrayAction.ToggleStartWithWindows).Checked);
-    }
-
-    [Fact]
-    public void Panel_FollowsTheStatusOfTheControls()
-    {
-        AgentStatus status = Live with { Controls = Normal with { CameraOff = true } };
-
-        IReadOnlyList<MenuEntry> entries = TrayMenu.PanelEntries(AgentLifecycle.Running, status, false);
-
-        Assert.Equal("controls.camera_on", entries.Single(entry => entry.Action == TrayAction.ToggleCamera).TextKey);
-        Assert.False(entries.Single(entry => entry.Action == TrayAction.ToggleFreeze).Enabled);
-        Assert.DoesNotContain(entries, entry => entry.Action == TrayAction.ToggleMirror);
-    }
-
-    [Fact]
-    public void Panel_OffersToHideAShownFloatingPreview()
-    {
-        IReadOnlyList<MenuEntry> entries = TrayMenu.PanelEntries(AgentLifecycle.Running, Live, true);
-
-        MenuEntry preview = entries.Single(entry => entry.Action == TrayAction.ToggleFloatingPreview);
-        Assert.Equal("overlay.preview_off", preview.TextKey);
-    }
-
-    [Fact]
-    public void PanelWithAgentStopped_KeepsOnlyTheAppActions()
-    {
-        IReadOnlyList<MenuEntry> entries = TrayMenu.PanelEntries(AgentLifecycle.Stopped, Live, false);
+        IReadOnlyList<MenuEntry> entries = TrayMenu.Entries(new TrayPreferences(true, false));
 
         Assert.Equal(
-            [TrayAction.ToggleFloatingPreview, TrayAction.OpenConsole, TrayAction.HideOverlay],
+            [TrayAction.OpenWindow, TrayAction.ToggleOverlay, TrayAction.ToggleStartWithWindows, TrayAction.Separator, TrayAction.Quit],
             entries.Select(entry => entry.Action));
     }
 
     [Fact]
-    public void LiveFrontCamera_ShowsFrontCamera()
+    public void CheckableEntries_FollowThePreferences()
     {
-        AgentStatus status = Live with { Controls = Normal with { Facing = Facing.User } };
+        IReadOnlyList<MenuEntry> entries = TrayMenu.Entries(new TrayPreferences(false, true));
 
-        Assert.Equal("camera.front", TrayMenu.CameraTextKey(status));
+        Assert.False(entries.Single(entry => entry.Action == TrayAction.ToggleOverlay).Checked);
+        Assert.True(entries.Single(entry => entry.Action == TrayAction.ToggleStartWithWindows).Checked);
+        Assert.Null(entries.Single(entry => entry.Action == TrayAction.Quit).Checked);
     }
+
+    [Fact]
+    public void ScreenMarks_GiveTheFourTrayBadges()
+    {
+        StateMark[] marks = [StateMark.Live, StateMark.Frozen, StateMark.Off, StateMark.Waiting, StateMark.Confirming];
+
+        TrayBadge[] badges = marks.Select(TrayMenu.Badge).ToArray();
+
+        Assert.Equal([TrayBadge.Live, TrayBadge.Paused, TrayBadge.Off, TrayBadge.Waiting, TrayBadge.Waiting], badges);
+    }
+}
+
+public class IconPainterTests
+{
+    private const int Size = 46;
+    private const int BadgeCenter = 38;
+    private const int BadgeRim = 45;
+
+    [Fact]
+    public void LiveBadge_IsAFilledGreenCircle()
+    {
+        uint[] pixels = IconPainter.Paint(TrayBadge.Live, Size);
+
+        Assert.Equal(IconPainter.Data, At(pixels, BadgeCenter, BadgeCenter));
+        Assert.Equal(0u, At(pixels, BadgeRim, BadgeRim) >> 24);
+    }
+
+    [Fact]
+    public void PausedBadge_IsAWhiteSquareThatFillsTheCorner()
+    {
+        uint[] pixels = IconPainter.Paint(TrayBadge.Paused, Size);
+
+        Assert.Equal(IconPainter.Ink, At(pixels, BadgeCenter, BadgeCenter));
+        Assert.Equal(IconPainter.Ink, At(pixels, BadgeCenter + 5, BadgeCenter + 5));
+    }
+
+    [Fact]
+    public void OffBadge_IsAFilledGrayCircle()
+    {
+        uint[] pixels = IconPainter.Paint(TrayBadge.Off, Size);
+
+        Assert.Equal(IconPainter.Faint, At(pixels, BadgeCenter, BadgeCenter));
+    }
+
+    [Fact]
+    public void WaitingBadge_IsARingWithAnEmptyCenter()
+    {
+        uint[] pixels = IconPainter.Paint(TrayBadge.Waiting, Size);
+
+        Assert.Equal(0u, At(pixels, BadgeCenter, BadgeCenter) >> 24);
+        Assert.Contains(IconPainter.Faint, Enumerable.Range(0, 16).Select(step => RingPixel(pixels, step)));
+    }
+
+    [Fact]
+    public void Mark_HasTheWhiteRingOnTheRaisedSquare()
+    {
+        uint[] pixels = IconPainter.Paint(TrayBadge.Live, Size);
+
+        Assert.Equal(IconPainter.Raised, At(pixels, 18, 18));
+        Assert.Equal(IconPainter.Ink, At(pixels, 18 + 8, 18));
+    }
+
+    private static uint RingPixel(uint[] pixels, int step)
+    {
+        double angle = (step + 0.5) * Math.PI / 8;
+        int x = BadgeCenter + (int)Math.Round(Math.Cos(angle) * 6);
+        int y = BadgeCenter + (int)Math.Round(Math.Sin(angle) * 6);
+        return At(pixels, x, y);
+    }
+
+    private static uint At(uint[] pixels, int x, int y) => pixels[y * Size + x];
 }

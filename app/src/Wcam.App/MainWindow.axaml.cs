@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
@@ -26,6 +27,7 @@ public sealed partial class MainWindow : Window
     private Localization _texts = null!;
     private ConsoleClient _client = null!;
     private StartupRegistration _startup = null!;
+    private OverlayController _overlay = null!;
     private AgentLifecycle _lifecycle = AgentLifecycle.Starting;
     private AgentStatus _status = AgentStatus.Unknown;
     private ScreenState _state = MainScreen.From(AgentLifecycle.Starting, AgentStatus.Unknown, false);
@@ -49,11 +51,12 @@ public sealed partial class MainWindow : Window
 
     internal bool AllowClose { get; set; }
 
-    internal void Connect(Localization texts, ConsoleClient client, StartupRegistration startup)
+    internal void Connect(Localization texts, ConsoleClient client, StartupRegistration startup, OverlayController overlay)
     {
         _texts = texts;
         _client = client;
         _startup = startup;
+        _overlay = overlay;
         Editor.Connect(texts, client);
         ApplyTexts();
         Render();
@@ -85,6 +88,7 @@ public sealed partial class MainWindow : Window
     {
         base.OnOpened(e);
         StartWithWindows.IsChecked = _startup.IsEnabled;
+        ShowHotkey();
         FitBlock();
     }
 
@@ -111,6 +115,9 @@ public sealed partial class MainWindow : Window
         AppName.Text = _texts.Text("app.name");
         SettingsText.Text = _texts.Text("app.settings");
         StartWithWindows.Header = _texts.Text("tray.start_with_windows");
+        HotkeyLabel.Text = _texts.Text("app.hotkey");
+        HotkeyPrompt.Text = _texts.Text("app.hotkey_press");
+        HotkeyTaken.Text = _texts.Text("app.hotkey_taken");
         SetName(MinimizeButton, "app.window_minimize");
         SetName(MaximizeButton, "app.window_maximize");
         SetName(CloseButton, "app.window_close");
@@ -397,6 +404,76 @@ public sealed partial class MainWindow : Window
         StartWithWindows.IsChecked = _startup.IsEnabled;
     }
 
+    private void ShowHotkey()
+    {
+        HotkeyValue.Text = _overlay.HotkeyRegistered ? _overlay.HotkeyText : _texts.Text("app.hotkey_taken");
+        HotkeyCurrent.Text = _overlay.HotkeyText;
+    }
+
+    private void OnHotkey(object? sender, RoutedEventArgs e)
+    {
+        HotkeyTaken.IsVisible = false;
+        FlyoutBase.ShowAttachedFlyout(SettingsButton);
+    }
+
+    private void OnHotkeyCaptureOpened(object? sender, EventArgs e) => HotkeyCapture.Focus();
+
+    private void OnHotkeyKey(object? sender, KeyEventArgs e)
+    {
+        e.Handled = true;
+        if (e.Key == Key.Escape)
+        {
+            FlyoutBase.GetAttachedFlyout(SettingsButton)?.Hide();
+            return;
+        }
+        if (HotkeyText(e.KeyModifiers, e.Key) is not { } text || Hotkey.Parse(text) is not { } hotkey)
+        {
+            return;
+        }
+        if (!_overlay.ChangeHotkey(hotkey))
+        {
+            HotkeyTaken.IsVisible = true;
+            return;
+        }
+        ShowHotkey();
+        FlyoutBase.GetAttachedFlyout(SettingsButton)?.Hide();
+    }
+
+    private static string? HotkeyText(KeyModifiers modifiers, Key key)
+    {
+        string name = key.ToString();
+        string? keyText = key switch
+        {
+            >= Key.A and <= Key.Z => name,
+            >= Key.D0 and <= Key.D9 => name[1..],
+            >= Key.F1 and <= Key.F24 => name,
+            _ => null,
+        };
+        if (keyText is null || modifiers == KeyModifiers.None)
+        {
+            return null;
+        }
+        List<string> parts = [];
+        if (modifiers.HasFlag(KeyModifiers.Meta))
+        {
+            parts.Add("Win");
+        }
+        if (modifiers.HasFlag(KeyModifiers.Control))
+        {
+            parts.Add("Ctrl");
+        }
+        if (modifiers.HasFlag(KeyModifiers.Alt))
+        {
+            parts.Add("Alt");
+        }
+        if (modifiers.HasFlag(KeyModifiers.Shift))
+        {
+            parts.Add("Shift");
+        }
+        parts.Add(keyText);
+        return string.Join('+', parts);
+    }
+
     private void OnDisconnect(object? sender, RoutedEventArgs e) => _ = _client.DisconnectAsync();
 
     private void OnConfirm(object? sender, RoutedEventArgs e) => _ = _client.ConfirmAsync();
@@ -407,18 +484,16 @@ public sealed partial class MainWindow : Window
 
     private void OnFront(object? sender, RoutedEventArgs e) => _ = ChooseCameraAsync(Facing.User);
 
-    private async Task ChooseCameraAsync(Facing facing)
+    private Task ChooseCameraAsync(Facing facing)
     {
         _videosChosen = false;
         Render();
-        if (_status.VideoActive)
-        {
-            await _client.SetVideoSourceAsync(false);
-        }
-        await _client.ChangeControlsAsync("facing", facing == Facing.User ? "\"user\"" : "\"environment\"");
+        return _client.ChooseCameraAsync(facing, _status.VideoActive);
     }
 
-    private void OnVideos(object? sender, RoutedEventArgs e)
+    private void OnVideos(object? sender, RoutedEventArgs e) => ChooseVideos();
+
+    internal void ChooseVideos()
     {
         _videosChosen = true;
         Render();

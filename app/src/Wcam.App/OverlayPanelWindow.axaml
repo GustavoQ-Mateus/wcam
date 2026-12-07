@@ -1,0 +1,107 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="clr-namespace:Wcam.App"
+        x:Class="Wcam.App.OverlayPanelWindow"
+        Width="300" SizeToContent="Height" CanResize="False" WindowDecorations="None" ShowInTaskbar="False"
+        Topmost="True" ShowActivated="False" WindowStartupLocation="Manual"
+        Background="Transparent" TransparencyLevelHint="Transparent">
+  <Border x:Name="Card" Classes="overlay" Background="{StaticResource Surface}" CornerRadius="12" Padding="12"
+          Opacity="0">
+    <Panel>
+      <TextBlock x:Name="FirstHint" FontSize="13" LineHeight="19" TextWrapping="Wrap" IsVisible="False" />
+
+      <StackPanel x:Name="ControlsView" Spacing="12">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+          <app:StateIndicator x:Name="Indicator" Width="22" Height="22" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center">
+            <TextBlock x:Name="TitleText" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <TextBlock x:Name="SubtitleText" Classes="figure" FontSize="12" Foreground="{StaticResource Faint}"
+                       TextWrapping="Wrap" />
+          </StackPanel>
+          <Button Grid.Column="2" x:Name="CloseButton" Classes="plain ghost" Width="28" Height="28"
+                  HorizontalContentAlignment="Center" VerticalAlignment="Top">
+            <app:StrokeIcon Data="{StaticResource LucideX}" Width="14" Height="14" StrokeThickness="2" />
+          </Button>
+        </Grid>
+
+        <Border x:Name="PreviewBox" Background="{StaticResource Ground}" Height="155" ClipToBounds="True">
+          <Panel>
+            <app:FramePreview x:Name="Preview" />
+            <Border x:Name="CameraOffCover" Background="{StaticResource Surface}" IsVisible="False">
+              <TextBlock x:Name="CameraOffText" FontSize="12" Foreground="{StaticResource Faint}"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+          </Panel>
+        </Border>
+
+        <Grid x:Name="ImageControls" ColumnDefinitions="*,*" ColumnSpacing="6">
+          <ToggleButton x:Name="PauseToggle" Classes="plain pill" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <app:StrokeIcon x:Name="PauseIcon" Data="{StaticResource LucidePause}" Width="14" Height="14" />
+              <TextBlock x:Name="PauseText" VerticalAlignment="Center" />
+            </StackPanel>
+          </ToggleButton>
+          <ToggleButton Grid.Column="1" x:Name="CameraToggle" Classes="plain pill" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <app:StrokeIcon x:Name="CameraIcon" Data="{StaticResource LucideVideoOff}" Width="14" Height="14" />
+              <TextBlock x:Name="CameraText" VerticalAlignment="Center" />
+            </StackPanel>
+          </ToggleButton>
+        </Grid>
+
+        <Border x:Name="SourceBar" Background="{StaticResource Ground}" CornerRadius="8" Padding="3">
+          <Grid ColumnDefinitions="*,*,*" ColumnSpacing="2">
+            <RadioButton x:Name="BackOption" Classes="plain segment" GroupName="overlay-source">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <app:StrokeIcon Data="{StaticResource LucideCamera}" Width="14" Height="14" />
+                <TextBlock x:Name="BackText" VerticalAlignment="Center" />
+              </StackPanel>
+            </RadioButton>
+            <RadioButton Grid.Column="1" x:Name="FrontOption" Classes="plain segment" GroupName="overlay-source">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <app:StrokeIcon Data="{StaticResource LucideUser}" Width="14" Height="14" />
+                <TextBlock x:Name="FrontText" VerticalAlignment="Center" />
+              </StackPanel>
+            </RadioButton>
+            <RadioButton Grid.Column="2" x:Name="VideosOption" Classes="plain segment" GroupName="overlay-source">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <app:StrokeIcon Data="{StaticResource LucideFilm}" Width="14" Height="14" />
+                <TextBlock x:Name="VideosText" VerticalAlignment="Center" />
+              </StackPanel>
+            </RadioButton>
+          </Grid>
+        </Border>
+
+        <Button x:Name="ShowCodeButton" Classes="plain primary" Height="36" HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Center" CornerRadius="6">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <app:StrokeIcon Data="{StaticResource LucideQrCode}" Width="16" Height="16" />
+            <TextBlock x:Name="ShowCodeText" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+
+        <Border BorderBrush="{StaticResource Rule}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <ToggleButton x:Name="FloatingToggle" Classes="plain pill">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <app:StrokeIcon Data="{StaticResource LucidePictureInPicture}" Width="14" Height="14" />
+                <TextBlock x:Name="FloatingText" VerticalAlignment="Center" />
+              </StackPanel>
+            </ToggleButton>
+            <Button Grid.Column="2" x:Name="OpenButton" Classes="plain ghost" Height="28" Padding="8,0" FontSize="12">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock x:Name="OpenText" VerticalAlignment="Center" />
+                <app:StrokeIcon Data="{StaticResource LucideExternalLink}" Width="14" Height="14" />
+              </StackPanel>
+            </Button>
+          </Grid>
+        </Border>
+
+        <TextBlock x:Name="HotkeyHint" FontSize="11" LineHeight="16" Foreground="{StaticResource Faint}"
+                   TextWrapping="Wrap" />
+      </StackPanel>
+    </Panel>
+  </Border>
+</Window>
