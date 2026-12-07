@@ -380,5 +380,15 @@
   "app.preview_rate_half_short": "Metade dos quadros",
   "app.hide_from_capture": "Esconder em prints e compartilhamento",
   "app.hide_from_capture_hint": "O atalho, o painel da bandeja e a prévia flutuante não aparecem em prints nem quando você compartilha a tela.",
-  "app.dev_console": "Console de desenvolvedor"
+  "app.dev_console": "Console de desenvolvedor",
+  "dev.event_dip": "Queda de fps",
+  "dev.dip_summary": "{duration} ms, mínimo {fps} fps, causa: {cause}",
+  "dev.dip_cause_phone": "celular",
+  "dev.dip_cause_network": "rede",
+  "dev.dip_cause_agent_loop": "agente ocupado",
+  "dev.dip_cause_decode": "decodificação",
+  "dev.dip_cause_transfer": "cópia da placa de vídeo",
+  "dev.dip_cause_color": "cor",
+  "dev.dip_cause_deliver": "entrega à câmera",
+  "dev.dip_cause_unknown": "desconhecida"
 }
