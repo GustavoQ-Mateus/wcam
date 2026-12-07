@@ -13,6 +13,7 @@ from wcam.decoding.hardware import HardwareDecodeError, HardwareStream
 from wcam.decoding.messages import EncodedPacket
 from wcam.decoding.source import SourceDecoding
 from wcam.decoding.status import DecoderKind, DecoderStatus, FallbackReason
+from wcam.diagnostics.frame_trace import FrameTrace
 from wcam.diagnostics.stage_times import Stage
 from wcam.media.latency_limit import Clock, LatencyLimit
 from wcam.process_priority import join_capture_task
@@ -58,6 +59,7 @@ class PhoneH264Decoder(Decoder):
         record_stage: StageRecorder,
         request_keyframe: Callable[[], None],
         latency: LatencyLimit,
+        trace: FrameTrace,
     ) -> None:
         self._hardware = hardware
         self._fallback_reason = fallback_reason
@@ -65,15 +67,19 @@ class PhoneH264Decoder(Decoder):
         self._record_stage = record_stage
         self._request_keyframe = request_keyframe
         self._latency = latency
+        self._trace = trace
         self._software = H264Decoder()
 
     def decode(self, encoded_frame: JitterFrame) -> list[Frame]:
         keyframe = contains_idr(encoded_frame.data)
         if not self._latency.admits(encoded_frame.timestamp, keyframe):
+            self._trace.late(encoded_frame.timestamp)
             return []
         if self._hardware is not None:
             return self._decoded_in_hardware(encoded_frame, self._hardware, keyframe)
+        started = time.perf_counter()
         frames = self._software.decode(encoded_frame)
+        trace_decoded(self._trace, frames, elapsed_since(started), 0.0)
         for _ in frames:
             self._record_stage(Stage.TRANSFER, 0.0)
         if frames:
@@ -90,10 +96,12 @@ class PhoneH264Decoder(Decoder):
             return []
         if not decoded.frames:
             return []
-        self._record_stage(Stage.DECODE, elapsed_since(started) - decoded.transfer_milliseconds)
+        decode_ms = elapsed_since(started) - decoded.transfer_milliseconds
+        self._record_stage(Stage.DECODE, decode_ms)
         self._record_stage(Stage.TRANSFER, decoded.transfer_milliseconds)
         self._status.report(DecoderKind.HARDWARE, None)
         frames: list[Frame] = [*decoded.frames]
+        trace_decoded(self._trace, frames, decode_ms, decoded.transfer_milliseconds)
         return frames
 
     def _fall_back(self, hardware: HardwareStream, reason: FallbackReason) -> None:
@@ -104,13 +112,18 @@ class PhoneH264Decoder(Decoder):
 
 
 class SoftwareOnlyDecoder(Decoder):
-    def __init__(self, software: Decoder, status: DecoderStatus, record_stage: StageRecorder) -> None:
+    def __init__(
+        self, software: Decoder, status: DecoderStatus, record_stage: StageRecorder, trace: FrameTrace
+    ) -> None:
         self._software = software
         self._status = status
         self._record_stage = record_stage
+        self._trace = trace
 
     def decode(self, encoded_frame: JitterFrame) -> list[Frame]:
+        started = time.perf_counter()
         frames = self._software.decode(encoded_frame)
+        trace_decoded(self._trace, frames, elapsed_since(started), 0.0)
         for _ in frames:
             self._record_stage(Stage.TRANSFER, 0.0)
         if frames:
@@ -119,11 +132,18 @@ class SoftwareOnlyDecoder(Decoder):
 
 
 class PhoneDecoding:
-    def __init__(self, source: SourceDecoding, record_stage: StageRecorder, clock: Clock = time.monotonic) -> None:
+    def __init__(
+        self,
+        source: SourceDecoding,
+        record_stage: StageRecorder,
+        clock: Clock = time.monotonic,
+        trace: FrameTrace | None = None,
+    ) -> None:
         self.status = source.status
         self._source = source
         self._record_stage = record_stage
         self._clock = clock
+        self._trace = trace or FrameTrace()
         self._request_keyframe: Callable[[], None] = lambda: None
 
     def start_session(self, request_keyframe: Callable[[], None]) -> None:
@@ -139,11 +159,18 @@ class PhoneDecoding:
         latency = LatencyLimit(request_keyframe, self._clock)
         opened = self._source.open(H264_CODEC, None)
         if isinstance(opened, FallbackReason):
-            return PhoneH264Decoder(None, opened, self.status, self._record_stage, request_keyframe, latency)
-        return PhoneH264Decoder(opened, None, self.status, self._record_stage, request_keyframe, latency)
+            return PhoneH264Decoder(
+                None, opened, self.status, self._record_stage, request_keyframe, latency, self._trace
+            )
+        return PhoneH264Decoder(opened, None, self.status, self._record_stage, request_keyframe, latency, self._trace)
 
     def software_only(self, software: Decoder) -> Decoder:
-        return SoftwareOnlyDecoder(software, self.status, self._record_stage)
+        return SoftwareOnlyDecoder(software, self.status, self._record_stage, self._trace)
+
+
+def trace_decoded(trace: FrameTrace, frames: list[Frame], decode_ms: float, transfer_ms: float) -> None:
+    for frame in frames:
+        trace.decoded(frame.pts, decode_ms, transfer_ms)
 
 
 def install_phone_decoder(decoding: PhoneDecoding) -> None:

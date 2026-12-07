@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\..\src\Wcam.App\AgentStatus.cs" Link="App\AgentStatus.cs" />
+    <Compile Include="..\..\src\Wcam.App\AgentSupervisor.cs" Link="App\AgentSupervisor.cs" />
+    <Compile Include="..\..\src\Wcam.App\AppSettings.cs" Link="App\AppSettings.cs" />
+    <Compile Include="..\..\src\Wcam.App\CaptureShield.cs" Link="App\CaptureShield.cs" />
+    <Compile Include="..\..\src\Wcam.App\DetailsText.cs" Link="App\DetailsText.cs" />
+    <Compile Include="..\..\src\Wcam.App\EdgePlacement.cs" Link="App\EdgePlacement.cs" />
+    <Compile Include="..\..\src\Wcam.App\Hotkey.cs" Link="App\Hotkey.cs" />
+    <Compile Include="..\..\src\Wcam.App\Localization.cs" Link="App\Localization.cs" />
+    <Compile Include="..\..\src\Wcam.App\MainScreen.cs" Link="App\MainScreen.cs" />
+    <Compile Include="..\..\src\Wcam.App\ControlsPatch.cs" Link="App\ControlsPatch.cs" />
+    <Compile Include="..\..\src\Wcam.App\Pairing.cs" Link="App\Pairing.cs" />
+    <Compile Include="..\..\src\Wcam.App\OverlayRules.cs" Link="App\OverlayRules.cs" />
+    <Compile Include="..\..\src\Wcam.App\PanelPlacement.cs" Link="App\PanelPlacement.cs" />
+    <Compile Include="..\..\src\Wcam.App\PreviewRate.cs" Link="App\PreviewRate.cs" />
+    <Compile Include="..\..\src\Wcam.App\PreviewVeil.cs" Link="App\PreviewVeil.cs" />
+    <Compile Include="..\..\src\Wcam.App\FrameBuffers.cs" Link="App\FrameBuffers.cs" />
+    <Compile Include="..\..\src\Wcam.App\FrameSource.cs" Link="App\FrameSource.cs" />
+    <Compile Include="..\..\src\Wcam.App\PublishedFrameReader.cs" Link="App\PublishedFrameReader.cs" />
+    <Compile Include="..\..\src\Wcam.App\RestartPolicy.cs" Link="App\RestartPolicy.cs" />
+    <Compile Include="..\..\src\Wcam.App\SingleInstance.cs" Link="App\SingleInstance.cs" />
+    <Compile Include="..\..\src\Wcam.App\StartupRegistration.cs" Link="App\StartupRegistration.cs" />
+    <Compile Include="..\..\src\Wcam.App\Timeline.cs" Link="App\Timeline.cs" />
+    <Compile Include="..\..\src\Wcam.App\TimeText.cs" Link="App\TimeText.cs" />
+    <Compile Include="..\..\src\Wcam.App\TrayMenu.cs" Link="App\TrayMenu.cs" />
+    <Compile Include="..\..\src\Wcam.App\IconPainter.cs" Link="App\IconPainter.cs" />
+    <Compile Include="..\..\src\Wcam.App\OverlayView.cs" Link="App\OverlayView.cs" />
+    <Compile Include="..\..\..\vcam\src\Wcam.VirtualCamera\FrameChannel.cs" Link="VirtualCamera\FrameChannel.cs" />
+    <Compile Include="..\..\..\vcam\src\Wcam.VirtualCamera\FrameFormat.cs" Link="VirtualCamera\FrameFormat.cs" />
+    <Compile Include="..\..\..\vcam\src\Wcam.VirtualCamera\FrameTransport.cs" Link="VirtualCamera\FrameTransport.cs" />
+    <Compile Include="..\..\..\vcam\src\Wcam.VirtualCamera\VideoFormat.cs" Link="VirtualCamera\VideoFormat.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

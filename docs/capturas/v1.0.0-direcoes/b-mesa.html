@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>WCam, direção B, Mesa de corte</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .desk { display: grid; grid-template-columns: 1fr 248px; gap: 32px; padding: 12px 24px 24px 32px; }
+  .program { display: grid; grid-template-rows: auto auto 1fr; gap: 14px; }
+  .monitor { position: relative; aspect-ratio: 16 / 9; outline: 3px solid var(--data); outline-offset: 5px; }
+  .monitor .photo { position: absolute; inset: 0; }
+  .monitor .flag { position: absolute; left: -8px; top: -38px; height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--data); color: var(--ground); font-weight: 600; }
+  .monitor .flag i { width: 9px; height: 9px; border-radius: 50%; background: var(--ground); }
+  .monitor .flag-right { position: absolute; right: -8px; top: -38px; height: 30px; display: flex; align-items: center; color: var(--muted); }
+  .sources { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
+  .src { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: center; padding: 8px; background: var(--surface); }
+  .src .thumb { aspect-ratio: 16 / 9; background: #1c1c1c; display: grid; place-items: center; color: var(--faint); }
+  .src .thumb.photo { background-size: cover; }
+  .src b { display: block; font-weight: 500; }
+  .src small { color: var(--muted); font-size: 12px; }
+  .src.on { background: var(--raised); box-shadow: inset 3px 0 0 var(--data); }
+  .panel { display: grid; grid-template-rows: auto auto auto 1fr auto; gap: 16px; padding-top: 34px; }
+  .note { font-size: 13px; color: var(--muted); line-height: 1.45; }
+  .panel h2 { font-size: 13px; font-weight: 500; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .k { height: 112px; background: var(--surface); display: flex; flex-direction: column; justify-content: space-between; padding: 14px; font-weight: 500; }
+  .k.on { background: var(--ink); color: var(--ground); }
+  .k small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+  .k.on small { color: #444; }
+  .readout { align-self: start; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 13px; padding-top: 14px; border-top: 1px solid var(--divider); }
+  .readout dt { color: var(--muted); }
+  .readout dd { text-align: right; }
+  .leave { height: 44px; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--muted); background: var(--surface); }
+</style>
+</head>
+<body>
+<div class="window">
+  <header class="titlebar"><span data-icon="mark"></span>
+    <span class="name">WCam</span>
+    <div class="caption" data-icon="caption"></div>
+  </header>
+  <main class="desk">
+    <section class="program">
+      <div style="height: 30px"></div>
+      <div class="monitor">
+        <div class="photo"></div>
+        <div class="flag"><i></i>Ao vivo nos apps · congelada</div>
+        <div class="flag-right">o que Meet, Teams e Zoom estão recebendo</div>
+      </div>
+      <div class="sources">
+        <div class="src on"><div class="thumb photo" style="background-image:url(previa.jpg)"></div><div><b>Câmera traseira</b><small>iPhone</small></div></div>
+        <div class="src"><div class="thumb" data-icon="cam"></div><div><b>Câmera frontal</b><small>iPhone</small></div></div>
+        <div class="src"><div class="thumb" data-icon="play"></div><div><b>Vídeo</b><small>apresentacao.mp4 · 0:42</small></div></div>
+      </div>
+    </section>
+    <aside class="panel">
+      <h2>Controles</h2>
+      <p class="note">A imagem está parada no último quadro. Quem está na reunião vê essa imagem.</p>
+      <div class="grid">
+        <div class="k on" data-icon="freeze"><span>Congelada<small>toque para soltar</small></span></div>
+        <div class="k" data-icon="off"><span>Desligar câmera<small>ligada agora</small></span></div>
+      </div>
+      <dl class="readout">
+        <dt>Celular</dt><dd>iPhone, há 12 min</dd>
+        <dt>Formato</dt><dd>1920 × 1080</dd>
+        <dt>Quadros</dt><dd>30 por segundo</dd>
+      </dl>
+      <div class="leave" data-icon="unplug">Desconectar</div>
+    </aside>
+  </main>
+</div>
+<script src="icons.js"></script>
+</body>
+</html>

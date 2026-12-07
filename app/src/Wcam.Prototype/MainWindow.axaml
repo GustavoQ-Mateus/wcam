@@ -1,0 +1,184 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Wcam.Prototype.MainWindow"
+        Title="WCam"
+        Width="1280" Height="800" MinWidth="960" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        ExtendClientAreaToDecorationsHint="True"
+        WindowDecorations="BorderOnly">
+  <Grid RowDefinitions="48,*" ColumnDefinitions="210,*">
+
+    <Grid Grid.ColumnSpan="2" ColumnDefinitions="*,Auto">
+      <Border Background="{StaticResource Ground}" WindowDecorationProperties.ElementRole="TitleBar">
+        <StackPanel Orientation="Horizontal" Spacing="10" Margin="16,0" VerticalAlignment="Center">
+          <Border Width="20" Height="20" CornerRadius="5" Background="{StaticResource Raised}">
+            <Panel>
+              <Ellipse Width="11" Height="11" Stroke="{StaticResource Ink}" StrokeThickness="1.6" />
+              <Ellipse Width="4" Height="4" Fill="{StaticResource Data}"
+                       HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,2,0" />
+            </Panel>
+          </Border>
+          <TextBlock Text="WCam" FontWeight="SemiBold" LetterSpacing="-0.3" VerticalAlignment="Center" />
+          <TextBlock x:Name="TitleState" Text="iPhone conectado" Foreground="{StaticResource Muted}"
+                     VerticalAlignment="Center" />
+        </StackPanel>
+      </Border>
+      <StackPanel Grid.Column="1" Orientation="Horizontal">
+        <Button Classes="caption" Click="OnMinimize" ToolTip.Tip="Minimizar">
+          <PathIcon Data="{StaticResource IconMinimize}" />
+        </Button>
+        <Button Classes="caption" Click="OnMaximize" ToolTip.Tip="Maximizar">
+          <PathIcon Data="{StaticResource IconMaximize}" />
+        </Button>
+        <Button Classes="caption close" Click="OnClose" ToolTip.Tip="Fechar">
+          <PathIcon Data="{StaticResource IconClose}" />
+        </Button>
+      </StackPanel>
+    </Grid>
+
+    <Border Grid.Row="1" BorderBrush="{StaticResource Rule}" BorderThickness="0,1,1,0" Padding="8,16">
+      <StackPanel Spacing="2">
+        <RadioButton Classes="nav" GroupName="nav" IsChecked="True" Tag="Câmera" IsCheckedChanged="OnNavigate">
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <PathIcon Data="{StaticResource IconCamera}" Width="16" Height="16" />
+            <TextBlock Text="Câmera" />
+          </StackPanel>
+        </RadioButton>
+        <RadioButton Classes="nav" GroupName="nav" Tag="Vídeo" IsCheckedChanged="OnNavigate">
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <PathIcon Data="{StaticResource IconVideo}" Width="16" Height="16" />
+            <TextBlock Text="Vídeo" />
+          </StackPanel>
+        </RadioButton>
+        <RadioButton Classes="nav" GroupName="nav" Tag="Detalhes" IsCheckedChanged="OnNavigate">
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <PathIcon Data="{StaticResource IconDetails}" Width="16" Height="16" />
+            <TextBlock Text="Detalhes" />
+          </StackPanel>
+        </RadioButton>
+        <RadioButton Classes="nav" GroupName="nav" Tag="Ajustes" IsCheckedChanged="OnNavigate">
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <PathIcon Data="{StaticResource IconSettings}" Width="16" Height="16" />
+            <TextBlock Text="Ajustes" />
+          </StackPanel>
+        </RadioButton>
+      </StackPanel>
+    </Border>
+
+    <Border Grid.Row="1" Grid.Column="1" BorderBrush="{StaticResource Rule}" BorderThickness="0,1,0,0">
+      <Panel>
+        <Grid x:Name="CameraPage" ColumnDefinitions="*,320" RowDefinitions="Auto,*" Margin="28"
+              ColumnSpacing="14" RowSpacing="14">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="title" Text="Câmera" VerticalAlignment="Center" />
+            <Border Grid.Column="1" x:Name="StatePill" Height="24" CornerRadius="12" Padding="10,0"
+                    Background="{StaticResource PositiveTint}">
+              <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <PathIcon x:Name="StateMark" Width="8" Height="8" Foreground="{StaticResource Data}"
+                          Data="{StaticResource MarkLive}" />
+                <TextBlock x:Name="StateText" Text="Ao vivo" FontSize="12" FontWeight="Medium"
+                           Foreground="{StaticResource Data}" />
+              </StackPanel>
+            </Border>
+          </Grid>
+
+          <Border Grid.Row="1" x:Name="Stage" CornerRadius="20" ClipToBounds="True" Background="#161616"
+                  VerticalAlignment="Top">
+            <Panel>
+              <Panel x:Name="FakeFrame">
+                <Viewbox Stretch="UniformToFill">
+                  <Canvas Width="1600" Height="900">
+                    <Rectangle Width="1600" Height="900" Fill="#141414" />
+                    <Rectangle Canvas.Left="1080" Canvas.Top="120" Width="360" Height="520" Fill="#1b1b1b" />
+                    <Ellipse Canvas.Left="660" Canvas.Top="250" Width="280" Height="320" Fill="#2a2a2a" />
+                    <Path Fill="#232323" Data="M420 900C440 690 590 600 800 600S1160 690 1180 900Z" />
+                  </Canvas>
+                </Viewbox>
+                <Border Background="{StaticResource Scrim}" CornerRadius="999" Padding="12,6" Margin="16"
+                        HorizontalAlignment="Left" VerticalAlignment="Bottom">
+                  <TextBlock x:Name="FrameCaption" Text="Câmera traseira" FontSize="12" />
+                </Border>
+                <Border x:Name="PausedVeil" Background="#0d0d0d" IsVisible="False">
+                  <TextBlock Text="A câmera do celular está desligada" Foreground="{StaticResource Muted}"
+                             HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+              </Panel>
+              <Grid x:Name="QrView" IsVisible="False" ColumnDefinitions="Auto,*" ColumnSpacing="32" Margin="40"
+                    VerticalAlignment="Center">
+                <Border Background="{StaticResource Ink}" CornerRadius="12" Padding="14" VerticalAlignment="Center">
+                  <Canvas x:Name="QrCanvas" Width="200" Height="200" />
+                </Border>
+                <StackPanel Grid.Column="1" Spacing="10" VerticalAlignment="Center">
+                  <TextBlock Classes="title" Text="Aponte a câmera do celular para o QR code" TextWrapping="Wrap" />
+                  <TextBlock Text="O celular e o computador precisam estar na mesma rede Wi-Fi."
+                             Foreground="{StaticResource Muted}" TextWrapping="Wrap" />
+                  <TextBlock Classes="value" Text="Este QR code vale por mais 4:32"
+                             Foreground="{StaticResource Faint}" />
+                  <Button Content="Simular celular conectado (protótipo)" Click="OnSimulateConnect"
+                          Margin="0,8,0,0" />
+                </StackPanel>
+              </Grid>
+            </Panel>
+          </Border>
+
+          <Border Grid.Row="1" Grid.Column="1" Background="{StaticResource Surface}" CornerRadius="20"
+                  Padding="22" VerticalAlignment="Top">
+            <StackPanel Spacing="18">
+              <StackPanel Spacing="2">
+                <TextBlock Classes="section" x:Name="PhoneName" Text="iPhone" />
+                <TextBlock x:Name="PhoneLine" Classes="label" Text="Conectado há 12 min" />
+              </StackPanel>
+
+              <WrapPanel x:Name="Controls" ItemSpacing="8" LineSpacing="8">
+                <ToggleButton Classes="control" x:Name="FreezeToggle" IsCheckedChanged="OnControlChanged">
+                  <StackPanel Spacing="6" HorizontalAlignment="Center">
+                    <PathIcon Data="{StaticResource IconFreeze}" HorizontalAlignment="Center" />
+                    <TextBlock Text="Congelar" FontSize="12" HorizontalAlignment="Center" />
+                  </StackPanel>
+                </ToggleButton>
+                <ToggleButton Classes="control" x:Name="CameraOffToggle" IsCheckedChanged="OnControlChanged">
+                  <StackPanel Spacing="6" HorizontalAlignment="Center">
+                    <PathIcon Data="{StaticResource IconCameraOff}" HorizontalAlignment="Center" />
+                    <TextBlock Text="Desligar" FontSize="12" HorizontalAlignment="Center" />
+                  </StackPanel>
+                </ToggleButton>
+                <ToggleButton Classes="control" x:Name="SwitchToggle" IsCheckedChanged="OnSwitchCamera">
+                  <StackPanel Spacing="6" HorizontalAlignment="Center">
+                    <PathIcon Data="{StaticResource IconSwitch}" HorizontalAlignment="Center" />
+                    <TextBlock Text="Trocar" FontSize="12" HorizontalAlignment="Center" />
+                  </StackPanel>
+                </ToggleButton>
+                <ToggleButton Classes="control" x:Name="VideoToggle" IsCheckedChanged="OnControlChanged">
+                  <StackPanel Spacing="6" HorizontalAlignment="Center">
+                    <PathIcon Data="{StaticResource IconPlay}" HorizontalAlignment="Center" />
+                    <TextBlock Text="Usar vídeo" FontSize="12" HorizontalAlignment="Center" />
+                  </StackPanel>
+                </ToggleButton>
+              </WrapPanel>
+
+              <Border Background="{StaticResource Raised}" CornerRadius="12" Padding="14">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
+                  <TextBlock Classes="label" Text="Formato" />
+                  <TextBlock Grid.Column="1" Classes="value" Text="1920 × 1080 · 30 fps" />
+                  <TextBlock Grid.Row="1" Classes="label" Text="Saindo nos apps" />
+                  <TextBlock Grid.Row="1" Grid.Column="1" Classes="value" Text="30 fps" />
+                  <TextBlock Grid.Row="2" Classes="label" Text="Nome da câmera" />
+                  <TextBlock Grid.Row="2" Grid.Column="1" Text="WCam" />
+                </Grid>
+              </Border>
+
+              <Button x:Name="DisconnectButton" Content="Desconectar" HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Center" Click="OnDisconnect" />
+            </StackPanel>
+          </Border>
+        </Grid>
+
+        <StackPanel x:Name="OtherPage" IsVisible="False" Margin="28" Spacing="8">
+          <TextBlock x:Name="OtherTitle" Classes="title" />
+          <TextBlock Text="Esta tela entra na etapa 3, com os dados do WCam no computador."
+                     Foreground="{StaticResource Muted}" />
+        </StackPanel>
+      </Panel>
+    </Border>
+  </Grid>
+</Window>
