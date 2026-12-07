@@ -13,10 +13,12 @@ class RecoveringJitterBuffer(JitterBuffer):
         capacity: int,
         stalled_seconds: float = STALLED_SECONDS,
         clock: Callable[[], float] = time.monotonic,
+        on_frame: Callable[[int], None] | None = None,
     ) -> None:
         super().__init__(capacity=capacity, is_video=True)
         self._stalled_seconds = stalled_seconds
         self._clock = clock
+        self._on_frame = on_frame
         self._progress_at: float | None = None
         self.awaiting_keyframe = False
         self._keyframe_requested = False
@@ -41,6 +43,8 @@ class RecoveringJitterBuffer(JitterBuffer):
             request_keyframe = True
         if request_keyframe:
             self.keyframe_requests += 1
+        if frame is not None and self._on_frame is not None:
+            self._on_frame(frame.timestamp)
         return request_keyframe, frame
 
     def request_keyframe(self) -> None:

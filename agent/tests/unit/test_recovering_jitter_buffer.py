@@ -126,3 +126,12 @@ def test_requested_keyframe_is_asked_only_once() -> None:
     request, _ = buffer.add(rtp(1, 0))
 
     assert not request
+
+
+def test_assembled_frame_reports_its_timestamp_on_arrival() -> None:
+    arrived: list[int] = []
+    buffer = RecoveringJitterBuffer(CAPACITY, clock=SteppingClock(), on_frame=arrived.append)
+
+    frames_from(buffer, [rtp(0, 0), rtp(1, 0), rtp(2, 1)])
+
+    assert arrived == [0]
