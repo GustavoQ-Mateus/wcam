@@ -50,6 +50,7 @@ public sealed partial class TimelineEditor : UserControl
         Lane.SelectionChanged += id =>
         {
             _selectedId = id;
+            SelectionAnnouncement.Text = id is null ? string.Empty : Lane.ClipName(id);
             RenderToolbar();
         };
         Lane.ZoomRequested += OnWheelZoom;
@@ -120,11 +121,22 @@ public sealed partial class TimelineEditor : UserControl
             case Key.Delete:
                 DeleteSelected();
                 return true;
+            case Key.Up or Key.Down:
+                SelectNeighbor(key == Key.Down ? 1 : -1);
+                return true;
             case Key.Left or Key.Right:
                 Seek(CurrentPosition() + (key == Key.Right ? SeekStepSeconds : -SeekStepSeconds));
                 return true;
             default:
                 return false;
+        }
+    }
+
+    private void SelectNeighbor(int step)
+    {
+        if (Timeline.Neighbor(Clips, _selectedId, step) is { } id)
+        {
+            Lane.SelectClip(id);
         }
     }
 

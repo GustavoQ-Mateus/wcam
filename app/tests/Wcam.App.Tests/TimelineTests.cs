@@ -11,6 +11,38 @@ public class TimelineTests
     ];
 
     [Fact]
+    public void DownArrow_SelectsTheNextClip()
+    {
+        Assert.Equal("c2", Timeline.Neighbor(Clips, "c1", 1));
+    }
+
+    [Fact]
+    public void UpArrow_SelectsThePreviousClip()
+    {
+        Assert.Equal("c1", Timeline.Neighbor(Clips, "c2", -1));
+    }
+
+    [Fact]
+    public void ArrowPastTheEnds_KeepsTheEdgeClip()
+    {
+        Assert.Equal("c3", Timeline.Neighbor(Clips, "c3", 1));
+        Assert.Equal("c1", Timeline.Neighbor(Clips, "c1", -1));
+    }
+
+    [Fact]
+    public void ArrowWithoutSelection_StartsAtTheMatchingEnd()
+    {
+        Assert.Equal("c1", Timeline.Neighbor(Clips, null, 1));
+        Assert.Equal("c3", Timeline.Neighbor(Clips, null, -1));
+    }
+
+    [Fact]
+    public void ArrowOnEmptyTimeline_SelectsNothing()
+    {
+        Assert.Null(Timeline.Neighbor([], null, 1));
+    }
+
+    [Fact]
     public void TimelineLength_IsTheSumOfTheClipLengths()
     {
         Assert.Equal(25, Timeline.Length(Clips));

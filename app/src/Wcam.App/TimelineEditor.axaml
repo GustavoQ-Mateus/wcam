@@ -71,6 +71,8 @@
                       VerticalScrollBarVisibility="Disabled">
           <app:TimelineLane x:Name="Lane" />
         </ScrollViewer>
+        <TextBlock x:Name="SelectionAnnouncement" AutomationProperties.LiveSetting="Polite" Opacity="0"
+                   IsHitTestVisible="False" Height="1" VerticalAlignment="Top" />
         <StackPanel x:Name="EmptyView" Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center"
                     VerticalAlignment="Center" IsVisible="False">
           <app:StrokeIcon Data="{StaticResource LucideFilm}" Width="20" Height="20"

@@ -1,5 +1,6 @@
 using System.Globalization;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
@@ -54,6 +55,7 @@ internal sealed class TimelineLane : Control
     private IReadOnlyList<TimelineClip> _dragClips = [];
     private int _dragIndex;
     private double _dragGrabSeconds;
+    private TimelineLanePeer? _peer;
 
     public TimelineLane()
     {
@@ -82,6 +84,10 @@ internal sealed class TimelineLane : Control
 
     public double PixelsPerSecond => _pixelsPerSecond;
 
+    internal IReadOnlyList<TimelineClip> Clips => _clips;
+
+    internal string? SelectedId => _selectedId;
+
     public void Show(
         IReadOnlyList<TimelineClip> clips,
         IReadOnlyDictionary<string, LibraryVideo> videos,
@@ -98,6 +104,7 @@ internal sealed class TimelineLane : Control
         _pending = pending;
         UpdateWidth();
         InvalidateVisual();
+        _peer?.ClipsChanged();
     }
 
     public void SetPosition(double seconds)
@@ -119,9 +126,39 @@ internal sealed class TimelineLane : Control
 
     public void Select(string? clipId)
     {
+        string? previous = _selectedId;
         _selectedId = clipId;
         InvalidateVisual();
+        if (previous != clipId)
+        {
+            _peer?.SelectionMoved(previous, clipId);
+        }
     }
+
+    internal void SelectClip(string clipId)
+    {
+        Select(clipId);
+        SelectionChanged?.Invoke(clipId);
+    }
+
+    internal string ClipName(string clipId)
+    {
+        TimelineClip? clip = _clips.FirstOrDefault(candidate => candidate.Id == clipId);
+        if (clip is null)
+        {
+            return string.Empty;
+        }
+        string name = _videos.TryGetValue(clip.VideoId, out LibraryVideo? video) ? video.Name : string.Empty;
+        return $"{name}, {Timeline.Clock(clip.Length)}";
+    }
+
+    internal Rect? ClipBounds(string clipId)
+    {
+        int index = _clips.ToList().FindIndex(clip => clip.Id == clipId);
+        return index < 0 ? null : ClipRect(Timeline.Starts(_clips)[index], _clips[index].Length);
+    }
+
+    protected override AutomationPeer OnCreateAutomationPeer() => _peer = new TimelineLanePeer(this);
 
     public double XOf(double seconds) => seconds * _pixelsPerSecond;
 
@@ -232,9 +269,7 @@ internal sealed class TimelineLane : Control
         }
         BeginEdit(index.Value);
         _dragGrabSeconds = point.X / _pixelsPerSecond - Timeline.Starts(_clips)[index.Value];
-        _selectedId = _clips[index.Value].Id;
-        SelectionChanged?.Invoke(_selectedId);
-        InvalidateVisual();
+        SelectClip(_clips[index.Value].Id);
         return Drag.Pressed;
     }
 

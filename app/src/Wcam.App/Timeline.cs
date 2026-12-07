@@ -159,6 +159,20 @@ internal static class Timeline
         return Math.Clamp(frame, 0, video.FilmstripFrames - 1);
     }
 
+    public static string? Neighbor(IReadOnlyList<TimelineClip> clips, string? selectedId, int step)
+    {
+        if (clips.Count == 0)
+        {
+            return null;
+        }
+        int index = clips.ToList().FindIndex(clip => clip.Id == selectedId);
+        if (index < 0)
+        {
+            return clips[step < 0 ? clips.Count - 1 : 0].Id;
+        }
+        return clips[Math.Clamp(index + step, 0, clips.Count - 1)].Id;
+    }
+
     public static string Clock(double seconds)
     {
         int whole = (int)Math.Floor(Math.Max(0, seconds));
