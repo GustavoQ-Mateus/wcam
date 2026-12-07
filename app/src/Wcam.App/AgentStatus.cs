@@ -57,6 +57,8 @@ internal sealed record AgentStatus(
 
     public bool FormatPending { get; init; }
 
+    public bool DevTools { get; init; }
+
     public bool HasSession => SessionState is not null;
 
     public bool Live => SessionState == LiveState;
@@ -96,6 +98,7 @@ internal sealed record AgentStatus(
             Clips = Items(clips, ParseClip),
             PositionSeconds = Number(video, "positionSeconds"),
             SessionStartedAt = Time(session, "startedAt"),
+            DevTools = Boolean(root, "devTools"),
             SelectedFormat = String(Child(root, "videoFormat"), "selected"),
             AvailableFormats = Items(Child(Child(root, "videoFormat"), "available"), item => item.GetString()),
             FormatPending = Boolean(Child(root, "videoFormat"), "pending"),
