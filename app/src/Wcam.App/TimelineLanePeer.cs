@@ -63,12 +63,13 @@ internal sealed class TimelineLanePeer : ControlAutomationPeer, ISelectionProvid
     }
 }
 
-internal sealed class TimelineClipPeer : AutomationPeer, ISelectionItemProvider
+internal sealed class TimelineClipPeer : ControlAutomationPeer, ISelectionItemProvider
 {
     private readonly TimelineLanePeer _parent;
     private readonly string _id;
 
     public TimelineClipPeer(TimelineLanePeer parent, string id)
+        : base(parent.Lane)
     {
         _parent = parent;
         _id = id;
@@ -89,32 +90,23 @@ internal sealed class TimelineClipPeer : AutomationPeer, ISelectionItemProvider
     internal void RaiseSelected(bool selected) =>
         RaisePropertyChangedEvent(SelectionItemPatternIdentifiers.IsSelectedProperty, !selected, selected);
 
-    protected override void BringIntoViewCore() => _parent.Lane.BringIntoView();
-
-    protected override string? GetAcceleratorKeyCore() => null;
-
-    protected override string? GetAccessKeyCore() => null;
-
     protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.ListItem;
 
     protected override string? GetAutomationIdCore() => _id;
 
     protected override Rect GetBoundingRectangleCore()
     {
-        TimelineLane lane = _parent.Lane;
-        Visual? root = TopLevel.GetTopLevel(lane);
-        if (lane.ClipBounds(_id) is not { } bounds || root is null || lane.TransformToVisual(root) is not { } transform)
+        Rect lane = base.GetBoundingRectangleCore();
+        if (_parent.Lane.ClipBounds(_id) is not { } clip)
         {
             return default;
         }
-        return bounds.TransformToAABB(transform);
+        return new Rect(lane.X + clip.X, lane.Y + clip.Y, clip.Width, clip.Height);
     }
 
-    protected override IReadOnlyList<AutomationPeer> GetOrCreateChildrenCore() => [];
+    protected override IReadOnlyList<AutomationPeer>? GetChildrenCore() => [];
 
     protected override string GetClassNameCore() => nameof(TimelineClip);
-
-    protected override AutomationPeer? GetLabeledByCore() => null;
 
     protected override string? GetNameCore() => _parent.Lane.ClipName(_id);
 
@@ -122,17 +114,5 @@ internal sealed class TimelineClipPeer : AutomationPeer, ISelectionItemProvider
 
     protected override bool HasKeyboardFocusCore() => IsSelected && _parent.Lane.IsFocused;
 
-    protected override bool IsContentElementCore() => true;
-
-    protected override bool IsControlElementCore() => true;
-
-    protected override bool IsEnabledCore() => true;
-
     protected override bool IsKeyboardFocusableCore() => false;
-
-    protected override void SetFocusCore() => _parent.Lane.Focus();
-
-    protected override bool ShowContextMenuCore() => false;
-
-    protected override bool TrySetParent(AutomationPeer? parent) => parent == _parent;
 }
