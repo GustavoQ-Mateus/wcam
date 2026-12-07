@@ -222,7 +222,9 @@ O console reconecta com o `EventSource` padrão. `GET /api/status` continua.
 
 ## Console do desenvolvedor (`GET /api/dev/events`, spec v0.8.0 §4)
 
-`text/event-stream`, só no console, sem variável de ambiente. A coleta detalhada (tempos por etapa e `stats_request` ao celular) roda só enquanto houver pelo menos um assinante.
+`text/event-stream`, só no console, sem variável de ambiente. A coleta detalhada (tempos por etapa e `stats_request` ao celular) roda só enquanto houver pelo menos um assinante. Exceção (spec v1.0.0): com `WCAM_DEV_TOOLS=1`, a coleta roda sempre que há entrega (celular `live` ou vídeo ativo), mesmo sem assinante, para o registro contínuo abaixo.
+
+Registro contínuo (spec v1.0.0, só com `WCAM_DEV_TOOLS=1`): enquanto há entrega, o agente grava em `%LOCALAPPDATA%\wcam\logs\dev` três CSV por abertura do agente, com o início em UTC no nome: `metrics-<início>.csv` (uma linha por segundo), `frames-<início>.csv` (uma linha por quadro montado, juntado pelo `pts`) e `dips-<início>.csv` (uma linha por queda). Todos começam pela coluna `t_ms` (ms desde o início, relógio monotônico); colunas em comum usam os nomes do CSV exportado pelo `/dev`. Cabeçalho na primeira linha, UTF-8, ponto decimal. Limite total `DEV_LOG_MAX_BYTES` (500 MB): a sessão mais antiga sai inteira, nunca a atual. Sem a variável, nada é gravado.
 
 Evento `metrics`, a cada 1 s:
 
@@ -262,7 +264,7 @@ Evento `event`, a cada acontecimento; o agente guarda os últimos 50 em memória
 {"at": "2026-11-12T18:00:01.200Z", "kind": "controls", "data": {"frozen": true}}
 ```
 
-`kind`: `session_state` (`{"state", "reason"}`), `controls` (só os campos que mudaram), `video_format` (`{"format"}`), `camera_capabilities` (`{"facingMode", "width", "height", "frameRate"}`), `virtual_camera` (`{"state", "source", "format"}`), `episode` (o registro de episódio da v0.6.0), `preview` (`{"open": bool}`), `video_source` (`{"active"}`), `timeline` (`{"clips": <n>, "durationSeconds"}`), `decoder` (`{"source": "phone" | "video", "decoder": "hardware" | "software", "reason"}`, quando o caminho muda; `reason` é `null` ao abrir na placa de vídeo, e no fallback `unsupported` (placa sem o codec ou o perfil), `open_failed`, `stream_error` (falha no meio do fluxo) `disabled` (`WCAM_HW_DECODE=off`) ou `live_phone` (celular ao vivo no processador com `auto`, ADR 0019); spec v0.10.0). Com o vídeo ativo, `delivered` e os tempos por etapa valem para os quadros do vídeo.
+`kind`: `session_state` (`{"state", "reason"}`), `controls` (só os campos que mudaram), `video_format` (`{"format"}`), `camera_capabilities` (`{"facingMode", "width", "height", "frameRate"}`), `virtual_camera` (`{"state", "source", "format"}`), `episode` (o registro de episódio da v0.6.0), `dip` (`{"startedAt", "durationMs", "worstGapMs", "minFps", "cause": "phone" | "network" | "agent_loop" | "decode" | "transfer" | "color" | "deliver" | "unknown", "stages": {"decode", "transfer", "color", "deliver"}, "file"}`, queda de fps detectada pelo registro contínuo, só com `WCAM_DEV_TOOLS=1`; spec v1.0.0), `preview` (`{"open": bool}`), `video_source` (`{"active"}`), `timeline` (`{"clips": <n>, "durationSeconds"}`), `decoder` (`{"source": "phone" | "video", "decoder": "hardware" | "software", "reason"}`, quando o caminho muda; `reason` é `null` ao abrir na placa de vídeo, e no fallback `unsupported` (placa sem o codec ou o perfil), `open_failed`, `stream_error` (falha no meio do fluxo) `disabled` (`WCAM_HW_DECODE=off`) ou `live_phone` (celular ao vivo no processador com `auto`, ADR 0019); spec v0.10.0). Com o vídeo ativo, `delivered` e os tempos por etapa valem para os quadros do vídeo.
 
 ## Agente como processo filho do app (spec v1.0.0, ADR 0022)
 
@@ -273,39 +275,9 @@ Evento `event`, a cada acontecimento; o agente guarda os últimos 50 em memória
 - No executável instalado, o agente acha `web/dist` e `locales` na própria pasta; as variáveis `WCAM_WEB_DIST` e `WCAM_LOCALES_DIR` continuam só para desenvolvimento.
 - No Windows, cada processo do agente (o principal e os de decodificação) se põe em prioridade acima do normal, sem EcoQoS, e pede o perfil "Capture" do MMCSS nas threads de decodificação e de entrega. O app não mexe em prioridade.
 
-## Canal da prévia dentro do app (WebView2, spec v1.0.0, ADR 0023)
+## App Windows lendo a câmera (spec v1.0.0, ADR 0023 e 0025)
 
-Só existe quando a página roda dentro do app Windows (`window.chrome.webview` existe). No navegador comum, a prévia segue pelo WebRTC local (ADR 0015). Mensagens são objetos JSON roteados por `type`: a página manda com `chrome.webview.postMessage`; o app manda com `PostWebMessageAsJson` ou, para os buffers, com `PostSharedBufferToScript`.
-
-Página para o app:
-- `{"type": "preview.start"}`: a prévia ficou visível (ligada no console e documento visível). O app só lê `Local\WCamFrames` a partir daqui.
-- `{"type": "preview.stop"}`: prévia desligada, documento escondido ou página saindo. O app para de ler, solta os buffers e não manda nada até o próximo `preview.start`. Para o documento ficar escondido com a janela minimizada ou oculta, o app põe `CoreWebView2Controller.IsVisible = false`.
-- `{"type": "preview.release", "slot": 0 | 1}`: a página terminou de usar o quadro do slot, que volta a ser do app.
-
-App para a página:
-- Buffer compartilhado (evento `sharedbufferreceived`, só leitura) com `additionalData` `{"type": "preview.buffer", "slot": 0 | 1, "width": W, "height": H}`. O app manda dois, um por slot, depois do `preview.start`, de novo quando o formato da seção muda e de novo ao reabrir a seção depois de um `preview.idle` (o agente reiniciado recomeça o `FrameIndex`), mesmo com o mesmo tamanho. Conteúdo: NV12 compacto igual ao da seção, plano Y com `W*H` bytes seguido do UV intercalado com `W*H/2` bytes, stride igual a `W`. A página chama `chrome.webview.releaseBuffer` no buffer antigo do mesmo slot quando chega um novo, e nos dois em `preview.stop`.
-- `{"type": "preview.frame", "slot": 0 | 1, "sequence": N}`: um quadro inteiro foi copiado no slot, que passa a ser da página até o `preview.release`. O app só escreve em slot que é dele (nunca mandado ou já devolvido); com os dois slots na página, descarta o quadro (vale o mais novo, sem fila). `sequence` é o `FrameIndex` da seção, cresce dentro de um mesmo par de buffers e volta a zero na troca de formato; a página ignora sequência menor ou igual à última desenhada e zera a referência a cada `preview.buffer`.
-- `{"type": "preview.idle"}`: a seção não existe ou o quadro não é novo pelo critério de 1 s da câmera nativa. Enviado uma vez, na transição; o app tenta reabrir a seção a cada ~1 s. A página mostra o estado de prévia parada e sai dele no próximo `preview.frame`.
-
-Os quadros da seção já vêm com espelho, congelamento, câmera desligada e quadro de espera aplicados, porque o agente publica continuamente enquanto a câmera virtual está ativa; a página só desenha. O app só aceita a seção com FourCC NV12, validado no cabeçalho.
-
-## Atalho na tela (spec v1.0.0 §1.1, ADR 0024)
-
-Rotas `/overlay/icon`, `/overlay/panel` e `/overlay/preview` no mesmo `index.html`, cada uma numa janela pequena do app com a sua WebView2 no ambiente do console; a página sabe qual janela é pela rota. O ícone tem fundo transparente. Fora do app (sem `window.chrome.webview`), as rotas não têm função. Controles da câmera pela API do console e estado pelo SSE, como no console. A prévia flutuante usa o canal da prévia acima.
-
-Página para o app (`chrome.webview.postMessage`, JSON):
-- `{"type": "window.drag"}`: no `pointerdown`; no ícone só com Ctrl, na prévia em qualquer ponto. O arraste é nativo; ao soltar o ícone, o app gruda na borda mais próxima.
-- `{"type": "window.resize", "edge": "left" | "right" | "top" | "bottom" | "topLeft" | "topRight" | "bottomLeft" | "bottomRight"}`: só na prévia; redimensionamento nativo em 16:9, entre 160x90 e 960x540.
-- `{"type": "window.size", "width": W, "height": H}`: só no painel, em px CSS arredondados para cima (ResizeObserver); o app aplica a escala do monitor.
-- `{"type": "panel.open"}`: clique no ícone sem Ctrl.
-- `{"type": "panel.close"}`: Esc; o app devolve o foco à janela anterior se o painel foi aberto pelo atalho.
-- `{"type": "console.open"}`, `{"type": "overlay.hide"}` e `{"type": "floatingPreview.toggle"}` (o × da prévia usa o mesmo).
-
-App para a página (`PostWebMessageAsJson`):
-- `{"type": "overlay.state", "edge": "left" | "right" | "top" | "bottom", "keyboard": bool, "hotkey": "Win+Alt+W", "floatingPreview": bool}`: ao montar cada página, ao abrir o painel, quando a borda muda e quando a prévia flutuante liga ou desliga. `edge` é o lado do ícone (num canto, o app escolhe o lado); `keyboard` `true` quando o painel tem o foco.
-- `{"type": "panel.closing"}`: o app esconde a janela do painel 90 ms depois, para a animação de saída.
-
-Só do app: sempre por cima, sem foco pelo mouse, exclusão de captura, Ctrl com o mouse sobre o ícone (a página não vê o Ctrl sem foco), fechar o painel com 400 ms de tolerância quando o mouse sai, atalho global, posição do painel ao lado do ícone, lugar e tamanho lembrados.
+O app lê a seção `Local\WCamFrames` que o agente publica para a câmera nativa (NV12, três posições, seqlock, leitura só para o usuário dono), só enquanto uma prévia do app está visível, e não escreve nela. O agente publica continuamente enquanto a câmera virtual está ativa (pausa, câmera desligada, congelamento e quadro de espera inclusos). O canal de prévia para páginas e as rotas `/overlay/*`, propostos durante a v1.0.0, saíram antes da entrega (ADR 0025).
 
 ## Celular (`<ip-da-lan>:8443`)
 
@@ -324,7 +296,7 @@ Do agente para o celular, JSON:
 - `{"type": "session_state", "state": "live"}` depois das duas confirmações;
 - `{"type": "confirmation", "pc": bool, "phone": bool}` ao abrir o canal e a cada mudança em `awaiting_confirmation`;
 - `{"type": "controls", "frozen": bool, "cameraOff": bool, "mirror": bool, "facing": "user" | "environment" | null}` ao chegar a `live` e a cada mudança, venha de onde vier (ver "Controles"). Com `cameraOff` `true`, o celular para a faixa e envia `replaceTrack(null)`; com `false`, abre a câmera de `facing` e volta a enviar. `facing` diferente da câmera em uso faz o celular trocar de câmera;
-- `{"type": "stats_request", "enabled": bool}` quando o primeiro assinante de `GET /api/dev/events` chega (`true`), quando o último sai (`false`) e ao chegar a `live` com assinante;
+- `{"type": "stats_request", "enabled": bool}` quando o primeiro assinante de `GET /api/dev/events` chega (`true`), quando o último sai (`false`) e ao chegar a `live` com assinante; com `WCAM_DEV_TOOLS=1`, fica `true` durante toda a sessão `live` (spec v1.0.0);
 - `{"type": "session_state", "state": "ended", "reason": "<motivo de lastEnded>"}` antes de fechar;
 - `{"type": "video_source", "active": bool}` ao ativar e ao desativar o vídeo, e ao chegar a `live` com o vídeo ativo ("Vídeo como câmera"). Com `true`, o celular para a faixa da câmera (`replaceTrack(null)` e `stop()`) e mostra a mensagem do vídeo; com `false`, pede a câmera de novo e volta a enviar, sem renegociar;
 - `{"type": "video_format", "format": "1080p30", "width": 1920, "height": 1080, "fps": 30, "maxBitrate": 10000000, "available": ["720p30", "720p60", "1080p30"]}` ao chegar a `live`, a cada mudança de formato, venha ela do console ou do próprio celular, e a cada `camera_capabilities` (ver "Formato de vídeo").

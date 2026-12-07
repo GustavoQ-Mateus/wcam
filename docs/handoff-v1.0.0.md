@@ -64,3 +64,71 @@ Relatórios em `docs/relatorio-v1.0.0-app.md`, `docs/relatorio-v1.0.0-agent.md` 
   - manter downloads (CSV e PNG) e `<input type=file>` funcionando;
   - `IsZoomControlEnabled = false`, para o zoom da página não disputar com o Ctrl+roda do editor;
   - decidir o menu de contexto padrão, as teclas do navegador (F5, Ctrl+P) e as DevTools: desligados no build de Release.
+
+## Adendo de 2026-12-04 (interface em Avalonia, ADR 0025)
+
+A ADR 0025 substitui a ADR 0024 e a parte de WinUI e WebView2 da ADR 0022. Na sessão app valem agora as regras abaixo, e os itens 2 e 3 da "Sessão app" e o adendo da WebView2 deixam de valer.
+
+- Terminal da sessão app: `app1.0.0`. O WCam do usuário não roda mais pelo `wcam1.0.0`; antes de usar as portas 8080 e 8443 ou a câmera, fale comigo.
+- Em `feature/windows-app-app`, a interface em WinUI 3 e a WebView2 saem. Ficam o ciclo de vida do agente (processo filho, Job Object, `--child`, `GET /api/health`), a prioridade e o instalador.
+- As páginas React do atalho em `feature/windows-app-web` são descartadas e não entram na integração. A sessão web não tem trabalho nesta versão além do `version` 1.0.0.
+
+Ordem da sessão app, cada etapa entregue ao usuário antes da seguinte:
+
+1. **Identidade visual** em `docs/design-v1.0.0.md`: marca e logo, ícone do app (bandeja, barra de tarefas e instalador), tipografia, grade, componentes e movimento, a partir dos tokens de §5.6. Skill `taste-skill` para a direção e `impeccable` (`shape`) para as telas.
+2. **Protótipo Avalonia executável** (12.x, versão confirmada no Context7) que o usuário abre com um comando: janela com barra de título própria, navegação e a tela principal com dados falsos. No spike, confirmar o Native AOT e o publish sem avisos e me mandar os números.
+3. **Telas finais** ligadas à API do console (HTTP e SSE em `127.0.0.1:8080`): QR, estado da conexão, prévia pela seção `Local\WCamFrames` (ADR 0023), controles, biblioteca e linha do tempo. Bandeja em Avalonia, com "Iniciar com o Windows".
+4. **Atalho na tela**: ícone de câmera pequeno e quadrado que só aparece com o Ctrl pressionado e o mouse perto da borda; painel moderno com animação de entrada e saída e um ícone em cada botão; prévia flutuante; exclusão de captura de tela. Skills `emil-design-eng`, `animate` e `review-animations`.
+
+Textos novos sempre por `locales/` e com as chaves pedidas a mim antes. Contrato sem mudança: se a janela precisar de algo que a API do console não tem, me peça primeiro.
+
+## Adendo de 2026-12-05 (tela principal aprovada)
+
+O usuário reprovou o protótipo e as três direções da etapa 2. Ele aprovou a tela principal desenhada pelo orquestrador no protótipo clicável https://claude.ai/artifact/3HiSTYyucdfzK8kg1qtHHV. Essa tela é a referência da etapa 3. As direções A, B e C de `docs/capturas/v1.0.0-direcoes/` ficam superadas.
+
+Estrutura:
+- Barra de título de 48 px com a marca à esquerda, "Ajustes" à direita e os botões da janela. Não há abas. Os vídeos não têm tela própria.
+- Faixa de estado no topo, com o indicador, o título do estado e uma frase. O "Desconectar" fica fixo à direita dessa faixa, e nada embaixo o empurra.
+- Prévia grande à esquerda, reta e sem cantos arredondados. Sem celular conectado, ela vira o QR com a instrução.
+- Coluna de controles à direita, com até 300 px e sem caixas em volta:
+  - "Origem" com Câmera traseira, Câmera frontal e Vídeos, uma opção por linha;
+  - "Imagem" com Congelar e Desligar câmera;
+  - "Detalhes" recolhido no fim, e só ali aparecem as métricas e "iPhone, Safari" (o `deviceName`).
+- Ao escolher Vídeos, a linha do tempo aparece embaixo da prévia, na mesma tela.
+
+Regras:
+- Escala de cantos: 12 px em painéis, 8 px em botões e 0 na prévia.
+- Ícones só do Lucide: Camera, User, Film, Snowflake, VideoOff, Unplug, Info e Settings.
+- Botões de 44 px de altura com rótulo numa linha. Opção ligada em branco com texto preto, desligada em `--surface`.
+- O indicador de estado muda de forma, não só de cor: círculo verde ao vivo, quadrado branco congelada, anel cinza desligada e anel tracejado esperando.
+- Texto sem nome de app de reunião: só "os apps". O celular aparece como "celular" e a marca só em Detalhes.
+
+Pedidos do usuário para a etapa de acabamento:
+- Congelar e Desligar câmera com animação ao ligar e desligar (`emil-design-eng` e `animate`).
+- A linha do tempo no formato de editor de vídeo, com o Clipchamp como referência de forma, sem copiar o visual: régua de tempo, clipes com miniaturas em sequência, alças de corte nas pontas, cursor de reprodução com alça, zoom da linha e arrastar para reordenar. O protótipo atual da linha do tempo é só um lugar marcado.
+
+## Adendo de 2026-12-06 (atalho na tela e painel da bandeja aprovados)
+
+O usuário aprovou no mesmo protótipo clicável os quadros "Atalho na tela" e "Painel da bandeja". Os dois são a referência da etapa 4.
+
+Painel da bandeja:
+- Clique comum no ícone da bandeja abre e fecha um painel do WCam no canto inferior direito, logo acima da barra de tarefas, com 320 px de largura, canto de 12 px e entrada de baixo para cima (8 px, escala 0,97, 220 ms, sem animação com "reduzir movimento"). Clicar fora fecha.
+- Com o celular conectado, o conteúdo é o mesmo do painel do atalho na tela: estado com ícone e tempo de conexão, miniatura 16:9, Pausar imagem e Desligar câmera, Origem segmentada (Traseira, Frontal, Vídeos), Prévia flutuante e Abrir o WCam.
+- Sem celular: ícone CircleDashed girando devagar, "Esperando o celular", a frase de leitura do código e o botão branco "Mostrar o código" (QrCode), que abre a janela no QR. Embaixo, só Abrir o WCam.
+- Botão direito abre o menu nativo do Windows, sem estilo nosso: Abrir o WCam, Mostrar atalho na tela (marcável), Iniciar com o Windows (marcável), separador e Sair.
+- O ícone da bandeja leva um selo de 8 px que muda de forma, não só de cor: círculo verde ao vivo, quadrado branco pausada, círculo cinza desligada e anel tracejado esperando. A dica do ícone diz o estado.
+- O painel entra na exclusão de captura de tela, como o painel do atalho.
+
+Textos: chave nova `app.show_code`. O resto reaproveita `app.status_*`, `app.open_window`, `app.floating_preview`, `tray.show_overlay`, `tray.start_with_windows`, `tray.quit` e `tray.tooltip`.
+
+Decisões do usuário sobre a etapa 4 (2026-12-06):
+- O atalho de teclado padrão passa a ser Win + Ctrl + W. Win + Alt + W já era usado por outro programa na máquina de teste. Se a combinação estiver ocupada, o app mantém o aviso `app.hotkey_taken` e a troca em Ajustes.
+- A fluidez da prévia é escolha do usuário, não um limite fixo. Em Ajustes entra "Prévia no computador" (`app.preview_rate`, com a frase `app.preview_rate_hint`), com duas opções: `app.preview_rate_full` (padrão, todos os quadros da câmera) e `app.preview_rate_half` (metade dos quadros). Vale para a prévia da janela, a prévia flutuante e a miniatura dos painéis, e fica guardada como os outros ajustes do app. Só muda o que o PC desenha: o que vai para a câmera virtual não muda. O custo medido de cada opção entra no changelog da spec.
+- O pulso do indicador "ao vivo" fica como está, redesenhado a cada atualização da tela, por decisão do usuário. O custo medido (cerca de 5 pontos de um núcleo por janela aberta) entra no changelog da spec junto com o da prévia.
+
+Ajustes do teste real do usuário (2026-12-07):
+- Painel do atalho aprovado sem mudanças.
+- O botão `app.show_code` passa a dizer "Mostrar QR code" e mostra o QR dentro do próprio painel (bandeja e atalho), no lugar da miniatura, com a contagem de validade e a renovação automática. Não abre a janela. "Abrir o WCam" continua abrindo a janela.
+- Tela de espera da janela: o bloco do QR fica centralizado na janela e sem o fundo cinza `--surface`, direto sobre o preto. Entra com animação: fade e 4 px em 220 ms na entrada, troca do QR renovado com fade cruzado de 180 ms, curva cubic-bezier(.23,1,.32,1), tudo desligado com "reduzir movimento".
+- Ajuste "Esconder em prints e compartilhamento" (`app.hide_from_capture`, frase `app.hide_from_capture_hint`), ligado por padrão, em Ajustes. Desligado, o atalho, o painel da bandeja e a prévia flutuante deixam de usar a exclusão de captura. Pedido do usuário em 2026-12-07.
+- Item "Console de desenvolvedor" (`app.dev_console`) em Ajustes, que abre `http://127.0.0.1:8080/dev` no navegador padrão. Só aparece quando o agente roda com `WCAM_DEV_TOOLS` ligado. Pedido do usuário em 2026-12-07.

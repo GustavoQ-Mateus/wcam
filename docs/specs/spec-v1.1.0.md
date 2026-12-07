@@ -1,4 +1,4 @@
-# Spec v1.1.0, Zoom e enquadramento
+# Spec v1.1.0, Zoom, enquadramento e gravação
 
 Status: Draft (rascunho futuro; o usuário passou o zoom para depois da 1.0.0 em 2026-11-23)
 Branch de integração: `feature/framing`
@@ -86,3 +86,7 @@ Chaves novas antes do código: lentes e zoom no `/cam` e no console, "Enquadrar"
 6. Com o enquadramento ligado em 1080p30, o p95 por quadro continua abaixo do tempo de um quadro (CA 1 da v0.10.0); em 2160p30, custo medido e registrado.
 7. ADR da exceção ao CA-2 aceita.
 8. Verificação completa do CLAUDE.md e `npm run test:e2e`; `version` 1.1.0 em `agent/pyproject.toml` e `web/package.json`.
+
+## Emenda de 2026-12-07: gravação
+
+O usuário pediu a gravação local (backlog F4) nesta versão. A detalhar antes da aprovação: gravar em MP4 o que a câmera WCam mostra, com codificação na placa de vídeo pelo app em C#; pasta escolhida pelo usuário; aviso visível de gravando no app, nos painéis e no celular; botão de gravar no app e nos painéis; sem gravação por padrão.
