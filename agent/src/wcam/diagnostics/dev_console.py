@@ -4,6 +4,7 @@ from collections.abc import Callable
 from datetime import datetime
 
 from wcam.diagnostics.stage_times import Stage, StageWindow
+from wcam.media.metrics import ReceiveStats
 from wcam.media.pipeline import FramePipeline
 from wcam.sessions.manager import SessionManager, SessionState, SessionView, Status
 
@@ -39,6 +40,8 @@ class DevConsole:
         pipeline: FramePipeline,
         cpu_percent: Callable[[], float],
         clock: Callable[[], datetime],
+        *,
+        always_collect: bool = False,
     ) -> None:
         self._manager = manager
         self._pipeline = pipeline
@@ -48,9 +51,13 @@ class DevConsole:
         self._previous_delivered = 0
         self._previous_lost: int | None = None
         self._last_metrics: Json | None = None
+        self._always_collect = always_collect
+        self.last_link: ReceiveStats | None = None
+        if always_collect:
+            self.collect(0)
 
     def collect(self, subscribers: int) -> None:
-        collecting = subscribers > 0
+        collecting = self._always_collect or subscribers > 0
         self._pipeline.stage_times.enabled = collecting
         self._manager.want_phone_stats(collecting)
 
@@ -106,6 +113,7 @@ class DevConsole:
     async def _received(self, session: SessionView | None) -> Json | None:
         video = None if session is None else session.video
         link = await self._manager.receive_stats()
+        self.last_link = link
         lost = None if link is None else link.packets_lost
         window_lost = 0 if lost is None or self._previous_lost is None else max(lost - self._previous_lost, 0)
         self._previous_lost = lost
