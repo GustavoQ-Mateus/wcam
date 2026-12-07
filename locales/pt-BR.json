@@ -372,5 +372,9 @@
   "app.hotkey": "Atalho de teclado",
   "app.hotkey_press": "Aperte a nova combinação",
   "app.hotkey_taken": "Essa combinação já é usada por outro programa.",
-  "app.show_code": "Mostrar o código"
+  "app.show_code": "Mostrar o código",
+  "app.preview_rate": "Prévia no computador",
+  "app.preview_rate_hint": "Só muda o que você vê no WCam. Os apps continuam recebendo a imagem completa.",
+  "app.preview_rate_full": "Igual à câmera",
+  "app.preview_rate_half": "Metade dos quadros, gasta menos processador"
 }
