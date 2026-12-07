@@ -7,7 +7,7 @@ internal sealed record WindowBounds(int X, int Y, int Width, int Height);
 
 internal sealed record AppSettings
 {
-    public const string DefaultHotkey = "Win+Alt+W";
+    public const string DefaultHotkey = "Win+Ctrl+W";
 
     public WindowBounds? ConsoleWindow { get; init; }
 

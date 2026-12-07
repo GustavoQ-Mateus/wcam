@@ -104,8 +104,8 @@ public class OverlayRulesTests
     }
 
     [Fact]
-    public void DefaultHotkey_IsWindowsAltW()
+    public void DefaultHotkey_IsWindowsCtrlW()
     {
-        Assert.Equal(new Hotkey(HotkeyModifiers.Windows | HotkeyModifiers.Alt, 'W'), Hotkey.Parse(AppSettings.DefaultHotkey));
+        Assert.Equal(new Hotkey(HotkeyModifiers.Windows | HotkeyModifiers.Control, 'W'), Hotkey.Parse(AppSettings.DefaultHotkey));
     }
 }
