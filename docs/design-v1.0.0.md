@@ -110,6 +110,19 @@ Desenho em `docs/capturas/v1.0.0-linha-do-tempo/linha-do-tempo.png` (fonte HTML 
 | Nome do trecho termina em reticências e a duração some quando não cabe; "Desconectar" alinhado à borda da coluna | `impeccable` (audit) |
 | Controle de zoom mantido (lupas e trilho fino com bolinha), só menor | Pedido do usuário |
 
+### Etapa 4: atalho na tela e painel da bandeja em Avalonia (2026-12-06)
+
+| Decisão | Origem |
+|---|---|
+| Ícone de 40 px em `#1a1a1a`, cantos de 8, 8 px para dentro da borda, por padrão no topo e no meio; indicador de 20 px com as formas do console (Radio pulsando, CirclePause, CircleSlash, CircleDashed) | Protótipo "Atalho na tela" e decisão B do orquestrador |
+| O ícone aparece com Ctrl e o mouse a até 48 px dele, ou pelo atalho; continua visível enquanto o mouse está sobre ele, mesmo soltando o Ctrl, para dar tempo do clique | Protótipo e `impeccable` (audit) |
+| Painel de 300 px (atalho) e 320 px (bandeja) com o mesmo controle; com o celular, estado e "Conectado há", miniatura 16:9, Pausar e Desligar em 30 px, Origem segmentada em 28 px, Prévia flutuante e Abrir o WCam; sem celular, CircleDashed, a frase do código e o botão branco Mostrar o código | Protótipos "Atalho na tela" e "Painel da bandeja" |
+| Painel do atalho abre abaixo do ícone no topo e para dentro da tela nas outras bordas; painel da bandeja no canto inferior direito da área de trabalho do monitor do cursor, 12 px acima da barra | Decisão B e adendo de 2026-12-06 |
+| Entradas: ícone com fade e 16 px vindo da borda em 200 ms; painel com fade, 8 px e escala 0,97 a partir do lado do ícone em 220 ms; prévia flutuante com fade em 200 ms. Saídas mais curtas, em 150 ms. Entrada e saída continuam do ponto em que estavam quando interrompidas. Grudar na borda desliza em 200 ms. Curva 0.23, 1, 0.32, 1 e tudo instantâneo com "reduzir movimento" | Protótipo e `emil-design-eng` |
+| Nada de dica flutuante (tooltip) nas janelas do atalho, porque ela abre numa janela própria que apareceria no compartilhamento de tela | `impeccable` (audit) |
+| O painel do atalho não recebe foco (para não tirar a reunião do foco); o da bandeja recebe, fecha com Esc, clique fora ou perda de foco | Handoff da etapa 4 e adendo de 2026-12-06 |
+| Selos da bandeja de 8 px sobre a marca: círculo verde, quadrado branco, círculo cinza e anel tracejado; o estado de problema usa o anel tracejado e a dica do ícone diz o estado | Adendo de 2026-12-06 |
+
 ## Atalho na tela: brief do `impeccable shape`
 
 > Superado pela ADR 0025 e pela emenda da spec de 2026-11-23 (ícone quadrado com lente, escondido até o Ctrl, painel de botões com ícone). Mantido como histórico; o novo brief do atalho entra na etapa 4.
