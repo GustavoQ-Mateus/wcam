@@ -12,6 +12,8 @@ public sealed partial class FloatingPreviewWindow : Window
     private PixelPoint _startPosition;
     private double _startWidth;
     private bool _resizing;
+    private bool _frozen;
+    private bool _dimWhenPaused = true;
 
     public FloatingPreviewWindow()
     {
@@ -38,10 +40,17 @@ public sealed partial class FloatingPreviewWindow : Window
 
     internal void ShowRate(PreviewRate rate) => Preview.Rate = rate;
 
+    internal void ShowDim(bool dimWhenPaused)
+    {
+        _dimWhenPaused = dimWhenPaused;
+        Preview.Muted = PreviewVeil.Visible(_frozen, _dimWhenPaused);
+    }
+
     internal void Render(OverlayView view)
     {
         Indicator.Mark = view.Mark;
-        Preview.Muted = view.Frozen;
+        _frozen = view.Frozen;
+        Preview.Muted = PreviewVeil.Visible(_frozen, _dimWhenPaused);
         CameraOffCover.IsVisible = view.ShowCameraOffCover;
     }
 

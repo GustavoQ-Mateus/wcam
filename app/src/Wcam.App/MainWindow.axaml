@@ -72,6 +72,15 @@
                   </StackPanel>
                 </MenuItem.Header>
               </MenuItem>
+              <MenuItem x:Name="DimPausedPreview" ToggleType="CheckBox" Click="OnDimPausedPreview">
+                <MenuItem.Header>
+                  <StackPanel Spacing="2" MaxWidth="280">
+                    <TextBlock x:Name="DimPausedPreviewLabel" />
+                    <TextBlock x:Name="DimPausedPreviewHint" Classes="label" FontSize="12" LineHeight="17"
+                               TextWrapping="Wrap" />
+                  </StackPanel>
+                </MenuItem.Header>
+              </MenuItem>
               <MenuItem x:Name="DevConsole" Click="OnDevConsole" IsVisible="False" />
               <MenuItem Click="OnPreviewRate">
                 <MenuItem.Header>

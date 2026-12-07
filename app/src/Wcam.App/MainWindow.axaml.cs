@@ -98,6 +98,7 @@ public sealed partial class MainWindow : Window
         base.OnOpened(e);
         StartWithWindows.IsChecked = _startup.IsEnabled;
         HideFromCapture.IsChecked = _overlay.HideFromCapture;
+        DimPausedPreview.IsChecked = _overlay.DimPausedPreview;
         ShowHotkey();
         FitBlock();
     }
@@ -130,6 +131,8 @@ public sealed partial class MainWindow : Window
         HotkeyTaken.Text = _texts.Text("app.hotkey_taken");
         PreviewRateLabel.Text = _texts.Text("app.preview_rate");
         DevConsole.Header = _texts.Text("app.dev_console");
+        DimPausedPreviewLabel.Text = _texts.Text("app.dim_paused_preview");
+        DimPausedPreviewHint.Text = _texts.Text("app.dim_paused_preview_hint");
         HideFromCaptureLabel.Text = _texts.Text("app.hide_from_capture");
         HideFromCaptureHint.Text = _texts.Text("app.hide_from_capture_hint");
         RateFullText.Text = _texts.Text("app.preview_rate_full");
@@ -223,7 +226,7 @@ public sealed partial class MainWindow : Window
         string? reason = _status.VideoActive ? _texts.Text("app.camera_off_in_videos") : null;
         ToolTip.SetTip(CameraOffToggle, reason);
         AutomationProperties.SetHelpText(CameraOffToggle, reason);
-        Preview.Muted = _state.Frozen;
+        Preview.Muted = PreviewVeil.Visible(_state.Frozen, _overlay.DimPausedPreview);
     }
 
     private void RenderQuality()
@@ -412,6 +415,13 @@ public sealed partial class MainWindow : Window
 
     private void OnDevConsole(object? sender, RoutedEventArgs e) =>
         _ = Launcher.LaunchUriAsync(new Uri(_client.BaseAddress, "dev"));
+
+    private void OnDimPausedPreview(object? sender, RoutedEventArgs e)
+    {
+        _overlay.ChangeDimPausedPreview(!_overlay.DimPausedPreview);
+        DimPausedPreview.IsChecked = _overlay.DimPausedPreview;
+        Preview.Muted = PreviewVeil.Visible(_state.Frozen, _overlay.DimPausedPreview);
+    }
 
     private void OnHideFromCapture(object? sender, RoutedEventArgs e)
     {

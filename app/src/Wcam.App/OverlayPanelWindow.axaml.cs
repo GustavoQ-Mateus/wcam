@@ -30,6 +30,8 @@ public sealed partial class OverlayPanelWindow : Window
     private static readonly TimeSpan LeaveDuration = TimeSpan.FromMilliseconds(150);
     private Localization _texts = null!;
     private bool _codeStage;
+    private bool _frozen;
+    private bool _dimWhenPaused = true;
     private (int X, int Y) _direction;
     private int _motion;
     private double _presence;
@@ -104,7 +106,8 @@ public sealed partial class OverlayPanelWindow : Window
         ShowCodeButton.IsVisible = view.ShowCode && !ShowingQr;
         QrBox.IsVisible = view.ShowCode && ShowingQr;
         FloatingToggle.IsVisible = view.ShowControls;
-        Preview.Muted = view.Frozen;
+        _frozen = view.Frozen;
+        Preview.Muted = PreviewVeil.Visible(_frozen, _dimWhenPaused);
         CameraOffCover.IsVisible = view.ShowCameraOffCover;
         PauseToggle.IsChecked = view.Frozen;
         PauseToggle.IsEnabled = view.CanFreeze;
@@ -127,6 +130,12 @@ public sealed partial class OverlayPanelWindow : Window
     internal bool ShowingQr { get; private set; }
 
     internal void ShowRate(PreviewRate rate) => Preview.Rate = rate;
+
+    internal void ShowDim(bool dimWhenPaused)
+    {
+        _dimWhenPaused = dimWhenPaused;
+        Preview.Muted = PreviewVeil.Visible(_frozen, _dimWhenPaused);
+    }
 
     internal void ShowQr(bool showing)
     {

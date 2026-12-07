@@ -61,6 +61,7 @@ internal sealed class OverlayController : IDisposable
         _hintTimer = new DispatcherTimer { Interval = HintDuration };
         _hintTimer.Tick += (_, _) => EndHint();
         ShowRate(settings().PreviewRate);
+        ShowDim(settings().DimPausedPreview);
         Shield(_icon);
         Shield(_panel);
         Shield(_trayPanel);
@@ -77,6 +78,8 @@ internal sealed class OverlayController : IDisposable
     public PreviewRate PreviewRate => _settings().PreviewRate;
 
     public bool HideFromCapture => _settings().HideFromCapture;
+
+    public bool DimPausedPreview => _settings().DimPausedPreview;
 
     public void Start()
     {
@@ -169,6 +172,12 @@ internal sealed class OverlayController : IDisposable
     {
         _save(_settings() with { PreviewRate = rate });
         ShowRate(rate);
+    }
+
+    public void ChangeDimPausedPreview(bool dimWhenPaused)
+    {
+        _save(_settings() with { DimPausedPreview = dimWhenPaused });
+        ShowDim(dimWhenPaused);
     }
 
     public void ChangeHideFromCapture(bool hidden)
@@ -370,6 +379,13 @@ internal sealed class OverlayController : IDisposable
         _panel.ShowRate(rate);
         _trayPanel.ShowRate(rate);
         _floating.ShowRate(rate);
+    }
+
+    private void ShowDim(bool dimWhenPaused)
+    {
+        _panel.ShowDim(dimWhenPaused);
+        _trayPanel.ShowDim(dimWhenPaused);
+        _floating.ShowDim(dimWhenPaused);
     }
 
     private void RenderAgain()

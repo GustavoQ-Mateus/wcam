@@ -153,6 +153,7 @@ public class AppSettingsTests
             Hotkey = "Ctrl+Shift+F9",
             PreviewRate = PreviewRate.Half,
             HideFromCapture = false,
+            DimPausedPreview = false,
         };
 
         settings.Save(path);
@@ -175,6 +176,24 @@ public class AppSettingsTests
     public void NewSettings_HideOverlaysFromCapture()
     {
         Assert.True(new AppSettings().HideFromCapture);
+    }
+
+    [Fact]
+    public void NewSettings_DimThePausedPreview()
+    {
+        Assert.True(new AppSettings().DimPausedPreview);
+    }
+
+    [Fact]
+    public void SettingsSavedBeforeDimPausedPreview_DimThePausedPreview()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"wcam-settings-{Guid.NewGuid()}.json");
+        File.WriteAllText(path, "{ \"Hotkey\": \"Win+Alt+W\" }");
+
+        AppSettings loaded = AppSettings.Load(path);
+        File.Delete(path);
+
+        Assert.True(loaded.DimPausedPreview);
     }
 
     [Fact]

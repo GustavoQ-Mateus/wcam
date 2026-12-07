@@ -27,6 +27,8 @@ internal sealed record AppSettings
 
     public bool HideFromCapture { get; set; } = true;
 
+    public bool DimPausedPreview { get; set; } = true;
+
     public static AppSettings Load(string path)
     {
         try

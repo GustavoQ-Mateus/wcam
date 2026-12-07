@@ -22,6 +22,7 @@
     <Compile Include="..\..\src\Wcam.App\OverlayRules.cs" Link="App\OverlayRules.cs" />
     <Compile Include="..\..\src\Wcam.App\PanelPlacement.cs" Link="App\PanelPlacement.cs" />
     <Compile Include="..\..\src\Wcam.App\PreviewRate.cs" Link="App\PreviewRate.cs" />
+    <Compile Include="..\..\src\Wcam.App\PreviewVeil.cs" Link="App\PreviewVeil.cs" />
     <Compile Include="..\..\src\Wcam.App\FrameBuffers.cs" Link="App\FrameBuffers.cs" />
     <Compile Include="..\..\src\Wcam.App\FrameSource.cs" Link="App\FrameSource.cs" />
     <Compile Include="..\..\src\Wcam.App\PublishedFrameReader.cs" Link="App\PublishedFrameReader.cs" />
