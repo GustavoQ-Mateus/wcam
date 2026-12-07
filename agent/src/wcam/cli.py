@@ -18,11 +18,12 @@ from wcam.decoding.hardware import HardwareDecoderProcess
 from wcam.decoding.source import SourceDecoding
 from wcam.decoding.status import DecoderStatus, DecodingSource
 from wcam.diagnostics.dev_events import EpisodeEvents
+from wcam.diagnostics.dev_log_files import DEV_LOG_FOLDER
 from wcam.i18n import Messages, load_messages, resolve_language, system_language_tag
 from wcam.media.camera_format import CameraFormatControl
 from wcam.media.color_correction import IDENTITY_TABLE, CorrectionState, DisplayConvention
 from wcam.media.decode_timing import time_decoders
-from wcam.media.episodes import EPISODE_LOGGER, open_episode_log
+from wcam.media.episodes import EPISODE_LOGGER, LOG_FOLDER, open_episode_log
 from wcam.media.peer import aiortc_peer_factory
 from wcam.media.phone_decoder import PhoneDecoding
 from wcam.media.pipeline import FramePipeline
@@ -86,7 +87,7 @@ def start(settings: Settings, messages: Messages, *, child: bool = False) -> Non
     phone_source = SourceDecoding(
         settings.hw_decode, DecoderStatus(DecodingSource.PHONE), HardwareDecoderProcess, live=True
     )
-    decoding = PhoneDecoding(phone_source, pipeline.stage_times.record)
+    decoding = PhoneDecoding(phone_source, pipeline.stage_times.record, trace=pipeline.frame_trace)
     manager = SessionManager(
         aiortc_peer_factory(lan.network, pipeline, decoding),
         comparisons=comparisons,
@@ -103,6 +104,7 @@ def start(settings: Settings, messages: Messages, *, child: bool = False) -> Non
         database=open_database(settings.data_dir),
         phone_decoder=decoding.status,
         video_decoding=SourceDecoding(settings.hw_decode, DecoderStatus(DecodingSource.VIDEO), HardwareDecoderProcess),
+        dev_log_folder=settings.data_dir / LOG_FOLDER / DEV_LOG_FOLDER if settings.dev_tools else None,
     )
     time_decoders(pipeline.stage_times.record_decode)
     logging.getLogger(EPISODE_LOGGER).addHandler(EpisodeEvents(services.dev_events))
