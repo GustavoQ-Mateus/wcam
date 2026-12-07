@@ -25,15 +25,6 @@ Prevalece sobre o texto abaixo onde houver conflito.
 - Web (§3): nada nesta versão além da `version` 1.0.0; o polimento do front web fica para a v1.4.0.
 - Spike novo: Avalonia 12 com Native AOT (publish sem avisos), bandeja, janela sem moldura do sistema, janela sempre por cima sem foco com exclusão de captura, e a prévia NV12 em 1080p30 e 2160p30 (CPU).
 
-## Emenda de 2026-12-07: registro de quedas no console do desenvolvedor
-
-Pedido do usuário: as quedas raras de fps em 2160p30 não são capturáveis à mão. Com `WCAM_DEV_TOOLS=1`, o agente grava a sessão inteira em CSV e marca cada queda com a causa provável (contrato, "Console do desenvolvedor").
-- Detector com constantes nomeadas: intervalo entre quadros entregues acima de 2,5 vezes o orçamento ou fps entregue no último segundo abaixo de 80% da meta; quedas a menos de 2 s viram uma.
-- Causa por regra, nesta ordem: celular, rede, atraso do event loop, etapa do agente que mais passou do orçamento, desconhecida.
-- O `/dev` mostra cada queda na lista de eventos, com textos nos dois locales.
-- Custo abaixo de 1% de um núcleo; zero sem a variável. Cerca de 7 a 11 MB por hora em 2160p30.
-- Critério: com uma queda forçada no falso do pipeline, a linha aparece em `dips-*.csv` e o evento `dip` chega ao `/dev`; sem a variável, nenhum arquivo é criado.
-
 ## 0. Spikes (primeiro)
 
 - **Host C#** (sessão `app`): WinUI com Native AOT, ícone na bandeja e janela com WebView2 apontando para `http://127.0.0.1:8080/`. Medir tamanho do executável, tempo de abertura e memória, e confirmar que publica sem avisos de AOT e trimming. Se o WinUI não fechar com AOT, a alternativa vai com números para a ADR.
