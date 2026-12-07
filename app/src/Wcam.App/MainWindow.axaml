@@ -179,7 +179,7 @@
               </Panel>
             </Border>
 
-            <Grid x:Name="ImageControls" ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto" ColumnSpacing="6">
+            <Grid x:Name="ImageControls" ColumnDefinitions="Auto,Auto,Auto,Auto,*" ColumnSpacing="6">
               <ToggleButton x:Name="PauseToggle" Classes="plain pill" Click="OnFreeze">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <app:StrokeIcon x:Name="PauseIcon" Data="{StaticResource LucidePause}" Width="14" Height="14" />
@@ -215,7 +215,8 @@
                   </Flyout>
                 </Button.Flyout>
               </Button>
-              <TextBlock Grid.Column="5" x:Name="ConnectedText" Classes="label figure" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="4" x:Name="ConnectedText" Classes="label figure" VerticalAlignment="Center"
+                         HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
             </Grid>
           </StackPanel>
 
