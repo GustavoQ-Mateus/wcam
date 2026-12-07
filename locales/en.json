@@ -390,5 +390,7 @@
   "dev.dip_cause_transfer": "video card copy",
   "dev.dip_cause_color": "color",
   "dev.dip_cause_deliver": "delivery to the camera",
-  "dev.dip_cause_unknown": "unknown"
+  "dev.dip_cause_unknown": "unknown",
+  "app.dim_paused_preview": "Dim the preview when paused",
+  "app.dim_paused_preview_hint": "Only changes what you see in WCam. The apps still see the last frame as it was."
 }
