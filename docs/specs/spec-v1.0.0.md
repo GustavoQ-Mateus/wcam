@@ -40,6 +40,14 @@ Pedido do usuário: vale com a câmera pausada ou não. Com a câmera pausada, e
 - Segurança e privacidade: nenhuma rota nova na LAN; a rota nova fica só no console (`127.0.0.1`). Quem está na chamada continua vendo uma imagem parada depois que o celular cai, até o usuário agir ou o celular voltar; o aviso no app existe para isso.
 - A reconexão sem QR e a janela de tempo continuam na v1.3.0 (Robustez).
 
+## Emenda de 2026-12-08: verificação sem máquina virtual nem segundo aparelho
+
+Decisão do usuário: não há máquina virtual nem outro aparelho na rede para os testes.
+
+- Critérios 1 e 2: o instalador é testado no PC do usuário, que já teve o ambiente de desenvolvimento, e não num Windows limpo. O changelog registra essa diferença. O teste num Windows limpo vai para a v1.5.0.
+- Critério 7: sem a varredura `nmap` de outro aparelho. A prova é feita no próprio PC: em quais endereços as portas escutam (8080 só em `127.0.0.1`, 8443 na LAN), a regra de firewall restrita à rede privada e nada escutando com o app fechado. A varredura de outro aparelho vai para a v1.5.0 (§4, segurança verificada).
+- Critério 10: o GIF do README é gravado pelo usuário.
+
 ## 0. Spikes (primeiro)
 
 - **Host C#** (sessão `app`): WinUI com Native AOT, ícone na bandeja e janela com WebView2 apontando para `http://127.0.0.1:8080/`. Medir tamanho do executável, tempo de abertura e memória, e confirmar que publica sem avisos de AOT e trimming. Se o WinUI não fechar com AOT, a alternativa vai com números para a ADR.

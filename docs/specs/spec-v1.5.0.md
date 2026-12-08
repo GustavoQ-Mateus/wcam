@@ -49,6 +49,11 @@ Decisão do usuário em 2026-12-07: no PC não se usa mais navegador. O navegado
 - Com `WCAM_DEV_TOOLS` ligado, o WCam grava a sessão inteira em CSV (métricas, quadros e quedas) em `%LOCALAPPDATA%\wcam\logs\dev`, com limite de tamanho em disco. Cada queda de fps é marcada com a causa provável e a etapa mais lenta.
 - Ponto de partida: o trabalho feito e retirado da v1.0.0, nos commits `fde4631` e `a2f7805` (agent) e `87f5b49` e `6dffbac` (web). Ele precisa ser revisto contra esta spec antes de voltar.
 
+## 7. Verificações que saíram da v1.0.0
+
+- Instalação e desinstalação num Windows 11 limpo, numa máquina virtual (critérios 1 e 2 da v1.0.0).
+- Varredura `nmap` de outro aparelho da rede: só a 8443 com o WCam ativo e nada com o app fechado (critério 7 da v1.0.0).
+
 ## Fora do escopo
 
 - Servidor na nuvem, repasse de mídia (TURN), fila ou banco externos: o WCam é local (decisão do usuário em 2026-11-16).
