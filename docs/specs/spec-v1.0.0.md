@@ -22,20 +22,20 @@ Prevalece sobre o texto abaixo onde houver conflito.
   - O ícone fica escondido. Só aparece quando o usuário segura Ctrl e leva o mouse perto do lugar dele; soltando o Ctrl ou afastando o mouse, ele some. Na primeira abertura do app, aparece uma vez com a dica de como chamá-lo.
   - O painel não é uma lista como o menu da bandeja: é um painel moderno de botões com ícone para cada ação (e rótulo curto), que abre com animação a partir do ícone, com estado visível em cada botão (por exemplo, congelado aceso). Visual profissional, na identidade do app.
 - Prévias do app desenhadas pelo Avalonia a partir da seção `Local\WCamFrames`.
-- Web (§3): a `version` 1.0.0 e a mensagem `leave` ao tocar em Desconectar (emenda de 2026-12-08); o polimento do front web fica para a v1.4.0.
+- Web (§3): nada nesta versão além da `version` 1.0.0; o polimento do front web fica para a v1.4.0.
 - Spike novo: Avalonia 12 com Native AOT (publish sem avisos), bandeja, janela sem moldura do sistema, janela sempre por cima sem foco com exclusão de captura, e a prévia NV12 em 1080p30 e 2160p30 (CPU).
 
 ## Emenda de 2026-12-08: última imagem depois que o celular sai
 
 Pedido do usuário: vale com a câmera pausada ou não. Com a câmera pausada, ele sai do Safari para usar outro app no celular, a página fica congelada pelo sistema e a conexão cai. Hoje a câmera troca para o quadro de espera depois de 3 s e o app volta ao QR sem dizer o que a reunião está vendo.
 
-- Quando a sessão termina por `connection_failed` e a câmera estava mostrando o celular (`phone`, `frozen` ou `held`), a câmera virtual continua repetindo o último quadro entregue (com espelho) em vez do quadro de espera. `virtualCamera.source` vira `last_frame`. Com `cameraOff` ou com o vídeo ativo, nada muda.
+- Quando a sessão termina por queda do lado do celular (`connection_failed` ou `disconnected_by_phone`) e a câmera estava mostrando o celular (`phone`, `frozen` ou `held`), a câmera virtual continua repetindo o último quadro entregue (com espelho) em vez do quadro de espera. `virtualCamera.source` vira `last_frame`. Com `cameraOff` ou com o vídeo ativo, nada muda.
 - A última imagem sai quando um celular novo chega a `live` e entrega quadros, quando o usuário tira a imagem (`DELETE /api/virtual-camera/last-frame`) ou quando o agente reinicia. Ela não fica gravada em disco.
 - No app, a tela de espera mostra, ao lado do QR, um aviso com a miniatura do que a câmera está mostrando:
   - com `last_frame`: a última imagem do celular continua na câmera, com o botão "Parar", que volta a câmera ao quadro de espera (o mesmo de quando não há celular);
   - com o vídeo ativo e sem celular: o vídeo continua rodando, com os botões "Pausar imagem"/"Continuar imagem" (`controls.frozen`) e "Parar" (`PUT /api/video-source` com `active: false`, volta ao quadro de espera). O aviso não oferece trocar nem remover o vídeo. Com o vídeo ativo e sem celular, o app passa a mostrar a tela de espera com esse aviso, no lugar da tela do vídeo (decisão do usuário em 2026-12-08); Espelhar sai desse estado e volta quando um celular conecta.
-- Encerramento por escolha do usuário (`disconnected_by_pc`, `disconnected_by_phone`) e as outras razões continuam mostrando o quadro de espera, como hoje.
-- Para separar a escolha do usuário da queda: o iPhone congela a página sem aviso, e o agente via isso como `disconnected_by_phone` (medição da sessão agent com o aiortc 1.15). Agora o celular envia `leave` no DataChannel quando o usuário toca em Desconectar, antes de fechar. Só com `leave` o encerramento é `disconnected_by_phone`; canal fechado ou conexão `closed` ou `failed` sem `leave` é `connection_failed`.
+- `disconnected_by_pc` (o usuário desconectou no PC), `rejected` e `confirmation_timeout` continuam mostrando o quadro de espera, como hoje.
+- Por que `disconnected_by_phone` também vale: o `/cam` não tem botão Desconectar, então toda saída do lado do celular é involuntária (página congelada pelo iPhone, aba fechada, rede). A medição da sessão agent com o aiortc 1.15 mostrou que a página congelada chega como `disconnected_by_phone`. Quando o `/cam` ganhar um Desconectar (o CLAUDE.md pede desconectar nos três lados), ele vem com uma mensagem de saída para separar os casos.
 - Segurança e privacidade: nenhuma rota nova na LAN; a rota nova fica só no console (`127.0.0.1`). Quem está na chamada continua vendo uma imagem parada depois que o celular cai, até o usuário agir ou o celular voltar; o aviso no app existe para isso.
 - A reconexão sem QR e a janela de tempo continuam na v1.3.0 (Robustez).
 

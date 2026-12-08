@@ -139,13 +139,11 @@ Ajustes do teste real do usuário (2026-12-07):
 Spec v1.0.0, emenda de 2026-12-08, e critério 11. Contrato: `virtualCamera.source` `last_frame` e `DELETE /api/virtual-camera/last-frame`.
 
 Sessão agent:
-- Sessão encerrada por `connection_failed` com a câmera mostrando o celular (`phone`, `frozen` ou `held`): a câmera continua repetindo o último quadro entregue, com o espelho aplicado, e `source` vira `last_frame`. Com `cameraOff`, vídeo ativo ou outras razões, nada muda.
+- Sessão encerrada por `connection_failed` ou `disconnected_by_phone` com a câmera mostrando o celular (`phone`, `frozen` ou `held`): a câmera continua repetindo o último quadro entregue, com o espelho aplicado, e `source` vira `last_frame`. Com `cameraOff`, vídeo ativo ou outras razões, nada muda.
 - A imagem sai com um celular novo entregando quadros em `live`, com a rota nova (volta o quadro de espera, `204` também sem imagem) ou ao reiniciar. Sem gravar em disco. A prévia do console mostra a última imagem, porque mostra o quadro entregue.
-- Mensagem `leave` do celular (contrato, DataChannel): só com ela o encerramento é `disconnected_by_phone`; canal fechado, `closed` ou `failed` sem `leave` antes é `connection_failed`. Medição da sessão agent: o iPhone congelado chega como `closed`, sem `failed`.
+- Sem mensagem `leave`: o `/cam` não tem Desconectar, então toda saída do celular é involuntária e mantém a última imagem. `disconnected_by_pc`, `rejected` e `confirmation_timeout` mostram o quadro de espera.
 - Testes no formato cenário e resultado para cada regra.
 
-Sessão web:
-- No `/cam`, ao tocar em Desconectar em `live`, enviar `{"type": "leave"}` pelo DataChannel e só então fechar a conexão. Montagem da mensagem em `data/`, com Vitest.
 
 Sessão app:
 - Na tela de espera da janela, ao lado do QR, um aviso com a miniatura da prévia (a mesma prévia do quadro entregue), sem fundo de cartão, no estilo da tela:
