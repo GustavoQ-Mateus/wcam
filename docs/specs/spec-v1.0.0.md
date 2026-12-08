@@ -1,6 +1,6 @@
 # Spec v1.0.0, App Windows
 
-Status: Aprovada (2026-11-23, com o atalho na tela da §1.1 pedido pelo usuário na aprovação)
+Status: Entregue (2026-12-08, por decisão do usuário, com as pendências do changelog)
 Branch de integração: `feature/windows-app`
 Sessões: `app` (nova, C#, pasta `app`), `agent`, `web` (pouco), `installer` (pode ser a mesma sessão `app`)
 Referências: `docs/planejamento.md` §1 (CA-1 a CA-4), §3, §5.4, §6 (linha 1.0.0); ADR 0008 (app Windows e Docker no desenvolvimento), ADR 0011 (câmera nativa, registro pelo instalador), ADR 0015 (prévia por WebRTC local), ADR 0018 a 0021; spec v0.10.0, "Não verificado"; `docs/backlog.md` (princípios).
@@ -141,3 +141,36 @@ Chaves novas antes do código: itens novos da bandeja (iniciar com o Windows, ag
 9. Verificação completa do CLAUDE.md (agent, web, vcam e o novo `app`, com `dotnet publish` sem avisos de AOT); `npm run test:e2e`; `version` 1.0.0 no agent, no web, no app e no instalador.
 10. Guia de solução de problemas e `README.md` com instalação e GIF.
 11. Com a câmera pausada, sair do navegador no celular até a conexão cair: a câmera continua com a última imagem, o app mostra o aviso com a miniatura ao lado do QR, "Parar" volta ao quadro de espera, e um celular novo pelo QR substitui a imagem. Com o vídeo ativo, o aviso mostra o vídeo e "Parar" desliga o vídeo.
+
+## Changelog (2026-12-08)
+
+O usuário declarou a versão entregue em 2026-12-08. O vídeo de divulgação que ele vai gravar com a versão instalada serve como o teste final do instalador. Se aparecer algum problema, ele vira correção na própria v1.0.0, antes do PR para a `main`.
+
+Entregue:
+- App Windows em Avalonia com Native AOT (ADR 0025): janela, bandeja, atalho na tela (Win + Ctrl + W), painel da bandeja com QR, prévia flutuante, linha do tempo com leitor de tela.
+- Ajustes: Espelhar, Esconder em prints e compartilhamento, Escurecer a prévia ao pausar e Prévia no computador (todos os quadros ou metade).
+- Última imagem depois que o celular sai, com o aviso ao lado do QR (emenda de 2026-12-08).
+- Instalador Inno Setup `WCam-1.0.0-setup.exe` (63,9 MB).
+- `version` 1.0.0 no agent, no web, no app e no instalador.
+- Retirados para a v1.5.0: o console do desenvolvedor, que vira tela do app sem navegador, e o registro das quedas de fps.
+
+CPU da prévia em 1080p30, em % de um núcleo (janela, flutuante, painel):
+- todos os quadros: 11,8, 10,8 e 13,8;
+- metade dos quadros: 9,2, 9,4 e 11,6;
+- app sem prévia aberta: 0,9.
+A maior parte do custo vem do pulso do indicador "ao vivo", cerca de 5 pontos por janela; o usuário escolheu manter o pulso. 2160p30 não foi medido.
+
+| Critério | Resultado |
+|---|---|
+| 1. Instalação | Pendente: o instalador foi gerado e o teste no PC do usuário vem com o vídeo; o Windows limpo foi para a v1.5.0 |
+| 2. Desinstalação | Pendente: vem com o vídeo |
+| 3. App e agente | Verificado: o app e o agente encerram juntos ao Sair, as portas abrem com o agente e há uma instância só. A queda do agente não foi testada de novo nesta rodada |
+| 4. Sincronia dos controles | Verificado pelo usuário no app real; os 300 ms não foram medidos por instrumento |
+| 5. Prévia | Verificado em 1080p30 (números acima); 2160p30 não medido |
+| 5a. Atalho na tela | Verificado pelo usuário: painel, Win + Ctrl + W e compartilhamento no Meet |
+| 6. CA-1 | Verificado pelo usuário com a versão de desenvolvimento; com a versão instalada, vem com o vídeo. SSIM no e2e do CI, verde. Android não verificado |
+| 7. CA-4 | Pendente: conferência das portas no próprio PC com a versão instalada; a varredura de outro aparelho foi para a v1.5.0 |
+| 8. Decodificação na placa | Pendente: executável instalado, vem com o vídeo |
+| 9. Verificação | CI verde em todos os PRs da integração, inclusive o e2e. A verificação completa depois de `git merge origin/main` fica para o PR para a `main` |
+| 10. Documentação | Pendente: guia de solução de problemas e README da v1.0.0; o vídeo do usuário substitui o GIF |
+| 11. Última imagem | Verificado pelo usuário no app real |
