@@ -25,7 +25,9 @@ A phone camera is usually much better than a laptop webcam, but the usual ways t
 - Hardware video decoding for library videos, in a separate process, with automatic fallback to software.
 
 ## Demo
-A demo video of the 1.0.0 release, from installing to the image in a meeting, will be added to [`docs/midia`](docs/midia).
+[![WCam 1.0.0 demo](docs/midia/wcam-v1.0.0-demo-en-capa.png)](docs/midia/wcam-v1.0.0-demo-en.mp4)
+
+Click the image to watch the 1.0.0 demo ([`docs/midia/wcam-v1.0.0-demo-en.mp4`](docs/midia/wcam-v1.0.0-demo-en.mp4)).
 
 ## Getting started
 **Install:** download `WCam-1.0.0-setup.exe` from the [releases page](https://github.com/GustavoQ-Mateus/wcam/releases) and run it. It asks for administrator permission once. Open WCam, scan the QR code with the phone on the same Wi-Fi, confirm the code shown on both screens and pick "WCam" as the camera in your meeting app. If something does not work, see the [troubleshooting guide](docs/solucao-de-problemas.md).
