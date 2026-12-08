@@ -179,6 +179,16 @@ def create_console_router(services: AgentServices, phone_page_url: str) -> APIRo
         await services.preview.close()
         return Response(status_code=status.HTTP_204_NO_CONTENT)
 
+    @router.delete(
+        "/api/virtual-camera/last-frame",
+        status_code=status.HTTP_204_NO_CONTENT,
+        summary="Stop showing the last phone image",
+        description="The camera goes back to the waiting image. Also answers 204 when there is no last image.",
+    )
+    async def clear_last_frame() -> Response:
+        services.pipeline.clear_last_frame()
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
+
     @router.post(
         "/api/sessions/current/confirm",
         status_code=status.HTTP_204_NO_CONTENT,

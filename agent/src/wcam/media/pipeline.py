@@ -24,10 +24,10 @@ from wcam.media.placeholder import black_nv12, camera_off_nv12
 from wcam.media.plane_translation import PlaneTranslator
 from wcam.media.quality import QualityMeter, QualityReport
 from wcam.media.video_format import DEFAULT_VIDEO_FORMAT
+from wcam.process_priority import join_capture_task
 from wcam.virtualcam.sink import AnnouncedFormat, CameraState, Nv12Frame, VirtualCameraSink, frame_size
 
 STALE_FRAME_SECONDS = 0.5
-FREEZE_SECONDS = 3.0
 I420_FORMAT = "yuv420p"
 RAW_I420_FORMATS = (I420_FORMAT, "yuvj420p")
 WORKER_NAME = "wcam-frames"
@@ -50,7 +50,11 @@ class FrameSource(StrEnum):
     FROZEN = "frozen"
     HELD = "held"
     CAMERA_OFF = "camera_off"
+    LAST_FRAME = "last_frame"
     PLACEHOLDER = "placeholder"
+
+
+PHONE_SOURCES = (FrameSource.PHONE, FrameSource.FROZEN, FrameSource.HELD)
 
 
 @dataclass(frozen=True, slots=True)
@@ -75,7 +79,7 @@ class FramePipeline:
         self.output = DEFAULT_OUTPUT
         self._placeholder = black_nv12(DEFAULT_OUTPUT.width, DEFAULT_OUTPUT.height)
         self._pending: asyncio.Queue[tuple[VideoFrame | VideoImageFrame, float]] = asyncio.Queue(maxsize=1)
-        self._worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix=WORKER_NAME)
+        self._worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix=WORKER_NAME, initializer=join_capture_task)
         self._quality_worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix=QUALITY_WORKER_NAME)
         self._measuring: Future[None] | None = None
         self._measured_correction = CorrectionState.DEFAULT
@@ -93,6 +97,7 @@ class FramePipeline:
         self.camera_off = False
         self.mirror = False
         self._last_sent: Nv12Frame | None = None
+        self._last_frame: Nv12Frame | None = None
         self._camera_off_frame: Nv12Frame | None = None
         self._source_listeners: list[Callable[[], None]] = []
         self.stage_times = StageTimes()
@@ -152,7 +157,18 @@ class FramePipeline:
         self._last_phone = None
         self.color_correction = None
 
+    def keep_last_frame(self) -> None:
+        last_sent = self._last_sent
+        if self.source not in PHONE_SOURCES or self._video_active or self.camera_off or last_sent is None:
+            return
+        self._last_frame = last_sent
+        self.stop_phone()
+
+    def clear_last_frame(self) -> None:
+        self._last_frame = None
+
     def start_video(self) -> None:
+        self._last_frame = None
         self.frames_delivered = 0
         self.frames_dropped = 0
         self._last_video = None
@@ -217,8 +233,6 @@ class FramePipeline:
             started = time.perf_counter()
             self._accept_phone_frame(frame, now, placeholder)
             self.stage_times.record(Stage.COLOR, elapsed_since(started))
-        elif self._last_phone_at is None or now - self._last_phone_at > FREEZE_SECONDS:
-            self._last_phone = None
         output = self._current_output(placeholder)
         source, sent = self._chosen_frame(output, now, placeholder)
         self._report_source(source)
@@ -263,6 +277,8 @@ class FramePipeline:
             return FrameSource.CAMERA_OFF, self._camera_off_like(placeholder)
         if self.frozen and self._last_sent is not None and fits(self._last_sent, placeholder):
             return FrameSource.HELD, self._last_sent
+        if output is None and self._last_frame is not None and fits(self._last_frame, placeholder):
+            return FrameSource.LAST_FRAME, self._last_frame
         return self._source_of(output, now), placeholder if output is None else output
 
     def _report_source(self, source: FrameSource) -> None:
@@ -322,6 +338,8 @@ class FramePipeline:
             self._last_phone = self._converted(frame, output_width, output_height)
         else:
             return
+        if self._phone_active:
+            self._last_frame = None
         self._record_gap(now)
         self._last_phone_at = now
 

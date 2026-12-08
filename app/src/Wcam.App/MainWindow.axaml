@@ -1,0 +1,300 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="clr-namespace:Wcam.App"
+        x:Class="Wcam.App.MainWindow"
+        Width="1366" Height="768" MinWidth="880" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        ExtendClientAreaToDecorationsHint="True"
+        WindowDecorations="BorderOnly">
+  <Grid RowDefinitions="48,*">
+
+    <Border BorderBrush="{StaticResource Rule}" BorderThickness="0,0,0,1">
+      <Grid ColumnDefinitions="*,Auto,Auto">
+        <Border Background="{StaticResource Ground}" WindowDecorationProperties.ElementRole="TitleBar">
+          <StackPanel Orientation="Horizontal" Spacing="10" Margin="16,0" VerticalAlignment="Center">
+            <Border Width="22" Height="22" CornerRadius="6" Background="{StaticResource Raised}">
+              <Panel>
+                <Ellipse Width="11" Height="11" Stroke="{StaticResource Ink}" StrokeThickness="2" />
+                <Ellipse Width="5" Height="5" Fill="{StaticResource Data}"
+                         HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,3,3,0" />
+              </Panel>
+            </Border>
+            <TextBlock x:Name="AppName" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+          </StackPanel>
+        </Border>
+        <Button Grid.Column="1" x:Name="SettingsButton" Classes="plain ghost" Height="32" Padding="10,0"
+                Margin="0,0,8,0" VerticalAlignment="Center">
+          <StackPanel x:Name="SettingsContent" Orientation="Horizontal" Spacing="8">
+            <app:StrokeIcon Data="{StaticResource LucideSettings}" Width="18" Height="18" />
+            <TextBlock x:Name="SettingsText" VerticalAlignment="Center" />
+            <FlyoutBase.AttachedFlyout>
+              <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="menu" Opened="OnPreviewRateOpened">
+                <StackPanel Width="300">
+                  <Button x:Name="RateFull" Classes="plain option" HorizontalAlignment="Stretch" Height="NaN" MinHeight="36"
+                          Padding="10,8" HorizontalContentAlignment="Stretch" Click="OnRateFull">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                      <TextBlock x:Name="RateFullText" TextWrapping="Wrap" VerticalAlignment="Center" />
+                      <app:StrokeIcon Grid.Column="1" x:Name="RateFullCheck" Data="{StaticResource LucideCheck}"
+                                      Width="14" Height="14" StrokeThickness="2" />
+                    </Grid>
+                  </Button>
+                  <Button x:Name="RateHalf" Classes="plain option" HorizontalAlignment="Stretch" Height="NaN" MinHeight="36"
+                          Padding="10,8" HorizontalContentAlignment="Stretch" Click="OnRateHalf">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                      <TextBlock x:Name="RateHalfText" TextWrapping="Wrap" VerticalAlignment="Center" />
+                      <app:StrokeIcon Grid.Column="1" x:Name="RateHalfCheck" Data="{StaticResource LucideCheck}"
+                                      Width="14" Height="14" StrokeThickness="2" />
+                    </Grid>
+                  </Button>
+                  <TextBlock x:Name="RateHint" Classes="label" FontSize="12" LineHeight="17" TextWrapping="Wrap"
+                             Margin="10,8,10,6" />
+                </StackPanel>
+              </Flyout>
+            </FlyoutBase.AttachedFlyout>
+          </StackPanel>
+          <Button.Flyout>
+            <MenuFlyout Placement="BottomEdgeAlignedRight">
+              <MenuItem x:Name="StartWithWindows" ToggleType="CheckBox" Click="OnStartWithWindows" />
+              <MenuItem Click="OnHotkey">
+                <MenuItem.Header>
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24">
+                    <TextBlock x:Name="HotkeyLabel" />
+                    <TextBlock Grid.Column="1" x:Name="HotkeyValue" Classes="figure" Foreground="{StaticResource Faint}" />
+                  </Grid>
+                </MenuItem.Header>
+              </MenuItem>
+              <MenuItem x:Name="HideFromCapture" ToggleType="CheckBox" Click="OnHideFromCapture">
+                <MenuItem.Header>
+                  <StackPanel Spacing="2" MaxWidth="280">
+                    <TextBlock x:Name="HideFromCaptureLabel" />
+                    <TextBlock x:Name="HideFromCaptureHint" Classes="label" FontSize="12" LineHeight="17"
+                               TextWrapping="Wrap" />
+                  </StackPanel>
+                </MenuItem.Header>
+              </MenuItem>
+              <MenuItem x:Name="DimPausedPreview" ToggleType="CheckBox" Click="OnDimPausedPreview">
+                <MenuItem.Header>
+                  <StackPanel Spacing="2" MaxWidth="280">
+                    <TextBlock x:Name="DimPausedPreviewLabel" />
+                    <TextBlock x:Name="DimPausedPreviewHint" Classes="label" FontSize="12" LineHeight="17"
+                               TextWrapping="Wrap" />
+                  </StackPanel>
+                </MenuItem.Header>
+              </MenuItem>
+              <MenuItem Click="OnPreviewRate">
+                <MenuItem.Header>
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24">
+                    <TextBlock x:Name="PreviewRateLabel" />
+                    <TextBlock Grid.Column="1" x:Name="PreviewRateValue" Foreground="{StaticResource Faint}" />
+                  </Grid>
+                </MenuItem.Header>
+              </MenuItem>
+            </MenuFlyout>
+          </Button.Flyout>
+          <FlyoutBase.AttachedFlyout>
+            <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="menu" Opened="OnHotkeyCaptureOpened">
+              <Border x:Name="HotkeyCapture" Focusable="True" Padding="10,8" MinWidth="240" KeyDown="OnHotkeyKey">
+                <StackPanel Spacing="6">
+                  <TextBlock x:Name="HotkeyPrompt" FontSize="13" />
+                  <TextBlock x:Name="HotkeyCurrent" Classes="figure" FontSize="15" FontWeight="SemiBold" />
+                  <TextBlock x:Name="HotkeyTaken" Classes="label" FontSize="12" TextWrapping="Wrap" MaxWidth="240"
+                             IsVisible="False" />
+                </StackPanel>
+              </Border>
+            </Flyout>
+          </FlyoutBase.AttachedFlyout>
+        </Button>
+        <StackPanel Grid.Column="2" Orientation="Horizontal">
+          <Button x:Name="MinimizeButton" Classes="plain caption" Click="OnMinimize">
+            <app:StrokeIcon Data="{StaticResource LucideMinus}" Width="16" Height="16" StrokeThickness="1.5" />
+          </Button>
+          <Button x:Name="MaximizeButton" Classes="plain caption" Click="OnMaximize">
+            <app:StrokeIcon Data="{StaticResource LucideSquare}" Width="14" Height="14" StrokeThickness="1.5" />
+          </Button>
+          <Button x:Name="CloseButton" Classes="plain caption close" Click="OnClose">
+            <app:StrokeIcon Data="{StaticResource LucideX}" Width="16" Height="16" StrokeThickness="1.5" />
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <ScrollViewer Grid.Row="1" x:Name="Scroller" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel x:Name="Block" Spacing="16" Margin="24,20" HorizontalAlignment="Center">
+
+        <Grid x:Name="StatusStrip" ColumnDefinitions="*,Auto" ColumnSpacing="16" MinHeight="40">
+          <Grid x:Name="StatusContent" ColumnDefinitions="Auto,*" ColumnSpacing="14" VerticalAlignment="Center">
+            <app:StateIndicator x:Name="Indicator" VerticalAlignment="Center" />
+            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+              <TextBlock x:Name="StatusTitle" FontSize="17" FontWeight="SemiBold" LetterSpacing="-0.25"
+                         TextWrapping="Wrap" />
+              <TextBlock x:Name="StatusText" Classes="muted" FontSize="13" TextWrapping="Wrap" />
+            </StackPanel>
+          </Grid>
+          <Button Grid.Column="1" x:Name="DisconnectButton" Classes="plain quiet faint" Height="32" Padding="8,0"
+                  Margin="0,0,-8,0"
+                  FontSize="13" VerticalAlignment="Center" Click="OnDisconnect">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <app:StrokeIcon Data="{StaticResource LucideUnplug}" Width="14" Height="14" />
+              <TextBlock x:Name="DisconnectText" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </Grid>
+
+        <Grid x:Name="ContentRow" ColumnDefinitions="Auto,240" ColumnSpacing="24">
+          <StackPanel x:Name="PreviewColumn" Spacing="10">
+            <Border x:Name="StageBox" Background="{StaticResource Surface}" ClipToBounds="True">
+              <Panel>
+                <TextBlock x:Name="PreviewWaiting" Classes="label" HorizontalAlignment="Center"
+                           VerticalAlignment="Center" IsVisible="False" />
+                <app:FramePreview x:Name="Preview" />
+                <StackPanel x:Name="CameraOffView" Spacing="12" HorizontalAlignment="Center"
+                            VerticalAlignment="Center" IsVisible="False">
+                  <app:StrokeIcon Data="{StaticResource LucideVideoOff}" Width="40" Height="40" StrokeThickness="1.5"
+                                  Foreground="{StaticResource Faint}" HorizontalAlignment="Center" />
+                  <TextBlock x:Name="CameraOffText" FontSize="15" Foreground="{StaticResource Faint}" />
+                </StackPanel>
+                <Viewbox x:Name="CodeView" StretchDirection="DownOnly" Margin="24" IsVisible="False">
+                  <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="48">
+                    <app:QrCode x:Name="Qr" Width="220" Height="220" />
+                    <StackPanel Grid.Column="1" Width="300" Spacing="12" VerticalAlignment="Center">
+                      <TextBlock x:Name="QrTitle" FontSize="24" FontWeight="SemiBold" LetterSpacing="-0.5"
+                                 TextWrapping="Wrap" />
+                      <TextBlock x:Name="QrText" Classes="muted" LineHeight="21" TextWrapping="Wrap" />
+                      <TextBlock x:Name="QrExpires" Classes="label figure" />
+                      <Grid x:Name="NoticeRow" ColumnDefinitions="Auto,*" ColumnSpacing="12" Margin="0,12,0,0"
+                            IsVisible="False">
+                        <Border Width="96" Height="54" Background="{StaticResource Surface}" ClipToBounds="True"
+                                VerticalAlignment="Top">
+                          <app:FramePreview x:Name="NoticePreview" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Spacing="4">
+                          <TextBlock x:Name="NoticeTitle" FontSize="14" FontWeight="SemiBold" LineHeight="19"
+                                     TextWrapping="Wrap" />
+                          <TextBlock x:Name="NoticeText" Classes="muted" FontSize="13" LineHeight="19"
+                                     TextWrapping="Wrap" />
+                          <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+                            <Button x:Name="NoticePause" Classes="plain raised" Height="32" Padding="14,0"
+                                    Click="OnFreeze">
+                              <TextBlock x:Name="NoticePauseText" />
+                            </Button>
+                            <Button x:Name="NoticeStop" Classes="plain raised" Height="32" Padding="14,0"
+                                    Click="OnNoticeStop">
+                              <TextBlock x:Name="NoticeStopText" />
+                            </Button>
+                          </StackPanel>
+                        </StackPanel>
+                      </Grid>
+                    </StackPanel>
+                  </Grid>
+                </Viewbox>
+                <Viewbox x:Name="ConfirmationView" StretchDirection="DownOnly" Margin="24" IsVisible="False">
+                  <StackPanel Spacing="20" Width="440">
+                    <TextBlock x:Name="ConfirmationCode" FontSize="56" FontWeight="SemiBold" LetterSpacing="2"
+                               Classes="figure" HorizontalAlignment="Center" />
+                    <StackPanel x:Name="ConfirmationButtons" Orientation="Horizontal" Spacing="8"
+                                HorizontalAlignment="Center">
+                      <Button x:Name="ConfirmButton" Classes="plain primary" Height="40" Padding="18,0"
+                              Click="OnConfirm">
+                        <TextBlock x:Name="ConfirmText" />
+                      </Button>
+                      <Button x:Name="RejectButton" Classes="plain raised" Height="40" Padding="18,0"
+                              Click="OnReject">
+                        <TextBlock x:Name="RejectText" />
+                      </Button>
+                    </StackPanel>
+                    <TextBlock x:Name="ConfirmationWaiting" Classes="muted" HorizontalAlignment="Center"
+                               IsVisible="False" />
+                    <TextBlock x:Name="ConfirmationHint" Classes="label" LineHeight="19" TextWrapping="Wrap"
+                               TextAlignment="Center" />
+                  </StackPanel>
+                </Viewbox>
+              </Panel>
+            </Border>
+
+            <Grid x:Name="ImageControls" ColumnDefinitions="Auto,Auto,Auto,Auto,*" ColumnSpacing="6">
+              <ToggleButton x:Name="PauseToggle" Classes="plain pill" Click="OnFreeze">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <app:StrokeIcon x:Name="PauseIcon" Data="{StaticResource LucidePause}" Width="14" Height="14" />
+                  <TextBlock x:Name="PauseText" MinWidth="112" VerticalAlignment="Center" />
+                </StackPanel>
+              </ToggleButton>
+              <ToggleButton Grid.Column="1" x:Name="CameraOffToggle" Classes="plain pill" Click="OnCameraOff"
+                            ToolTip.ShowOnDisabled="True">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <app:StrokeIcon x:Name="CameraOffIcon" Data="{StaticResource LucideVideoOff}" Width="14" Height="14" />
+                  <TextBlock x:Name="CameraOffToggleText" MinWidth="112" VerticalAlignment="Center" />
+                </StackPanel>
+              </ToggleButton>
+              <ToggleButton Grid.Column="2" x:Name="MirrorToggle" Classes="plain pill" Click="OnMirror">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <app:StrokeIcon Data="{StaticResource LucideFlipHorizontal2}" Width="14" Height="14" />
+                  <TextBlock x:Name="MirrorText" VerticalAlignment="Center" />
+                </StackPanel>
+              </ToggleButton>
+              <Button Grid.Column="3" x:Name="QualityButton" Classes="plain surface pill">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock x:Name="QualityLabel" Foreground="{StaticResource Faint}" VerticalAlignment="Center" />
+                  <TextBlock x:Name="QualityValue" Classes="figure" VerticalAlignment="Center" />
+                  <app:StrokeIcon Data="{StaticResource LucideChevronDown}" Width="14" Height="14" StrokeThickness="2" />
+                </StackPanel>
+                <Button.Flyout>
+                  <Flyout Placement="TopEdgeAlignedLeft" FlyoutPresenterClasses="menu">
+                    <StackPanel MinWidth="220">
+                      <StackPanel x:Name="QualityOptions" />
+                      <TextBlock x:Name="QualityHint" Classes="label" FontSize="12" LineHeight="17" MaxWidth="240"
+                                 TextWrapping="Wrap" Margin="10,8,10,6" />
+                    </StackPanel>
+                  </Flyout>
+                </Button.Flyout>
+              </Button>
+              <TextBlock Grid.Column="4" x:Name="ConnectedText" Classes="label figure" VerticalAlignment="Center"
+                         HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
+            </Grid>
+          </StackPanel>
+
+          <StackPanel Grid.Column="1" x:Name="ControlsColumn" Spacing="20">
+            <StackPanel Spacing="10">
+              <TextBlock x:Name="SourceLabel" Classes="label" />
+              <StackPanel Spacing="2">
+                <RadioButton x:Name="BackOption" Classes="plain source" GroupName="source" Click="OnBack">
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <app:StrokeIcon Data="{StaticResource LucideCamera}" Width="18" Height="18" />
+                    <TextBlock x:Name="BackText" VerticalAlignment="Center" />
+                  </StackPanel>
+                </RadioButton>
+                <RadioButton x:Name="FrontOption" Classes="plain source" GroupName="source" Click="OnFront">
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <app:StrokeIcon Data="{StaticResource LucideUser}" Width="18" Height="18" />
+                    <TextBlock x:Name="FrontText" VerticalAlignment="Center" />
+                  </StackPanel>
+                </RadioButton>
+                <RadioButton x:Name="VideosOption" Classes="plain source" GroupName="source" Click="OnVideos">
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <app:StrokeIcon Data="{StaticResource LucideFilm}" Width="18" Height="18" />
+                    <TextBlock x:Name="VideosText" VerticalAlignment="Center" />
+                  </StackPanel>
+                </RadioButton>
+              </StackPanel>
+            </StackPanel>
+
+            <StackPanel>
+              <ToggleButton x:Name="DetailsToggle" Classes="plain ghost" Height="34" Padding="10,0" FontSize="13"
+                            CornerRadius="6" HorizontalAlignment="Stretch" Click="OnDetails">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <app:StrokeIcon Data="{StaticResource LucideInfo}" Width="18" Height="18" />
+                  <TextBlock x:Name="DetailsLabel" VerticalAlignment="Center" />
+                </StackPanel>
+              </ToggleButton>
+              <Border x:Name="DetailsPanel" BorderBrush="{StaticResource Rule}" BorderThickness="0,1,0,0"
+                      Padding="0,16,0,0" IsVisible="False">
+                <UniformGrid x:Name="DetailsGrid" Columns="2" ColumnSpacing="16" RowSpacing="16" />
+              </Border>
+            </StackPanel>
+          </StackPanel>
+        </Grid>
+
+        <app:TimelineEditor x:Name="Editor" IsVisible="False" />
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</Window>

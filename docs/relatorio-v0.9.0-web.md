@@ -57,9 +57,9 @@ Para referência, a mesma medição com a web e o agente da v0.8.0 (bf766b0) deu
 
 ### Ícones trocados
 
-![Ícones antes e depois](capturas/v0.9.0-icones-antes-depois.png)
+![Ícones antes e depois](midia/v0.9.0-icones-antes-depois.png)
 
-`docs/capturas/v0.9.0-icones-antes-depois.png`: cada ícone no tamanho real (botão de 56 px do celular; 48 px no painel do console) e ampliado. Congelar `MonitorPause`, Desligar câmera `VideoOff`, Prévia desligada `MonitorOff`, Trocar câmera `SwitchCamera`, Formato `Proportions`, Celular `Smartphone`. O desenho do lucide difere do anterior: Congelar e Prévia desligada ganharam o pé de monitor, Trocar câmera ganhou o corpo da câmera, Formato virou uma divisão de proporção, e o celular do painel perdeu a lente que mudava de lugar conforme a câmera (a câmera em uso continua escrita abaixo do nome). Falta o usuário conferir (CA 8).
+`docs/midia/v0.9.0-icones-antes-depois.png`: cada ícone no tamanho real (botão de 56 px do celular; 48 px no painel do console) e ampliado. Congelar `MonitorPause`, Desligar câmera `VideoOff`, Prévia desligada `MonitorOff`, Trocar câmera `SwitchCamera`, Formato `Proportions`, Celular `Smartphone`. O desenho do lucide difere do anterior: Congelar e Prévia desligada ganharam o pé de monitor, Trocar câmera ganhou o corpo da câmera, Formato virou uma divisão de proporção, e o celular do painel perdeu a lente que mudava de lugar conforme a câmera (a câmera em uso continua escrita abaixo do nome). Falta o usuário conferir (CA 8).
 
 ## 4. Testes
 

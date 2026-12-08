@@ -1,0 +1,26 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="clr-namespace:Wcam.App"
+        x:Class="Wcam.App.FloatingPreviewWindow"
+        Width="320" Height="180" CanResize="False" WindowDecorations="None" ShowInTaskbar="False"
+        Topmost="True" ShowActivated="False" WindowStartupLocation="Manual"
+        Background="{StaticResource Ground}">
+  <Panel x:Name="Root" Cursor="SizeAll" Opacity="0">
+    <app:FramePreview x:Name="Preview" />
+    <Border x:Name="CameraOffCover" Background="{StaticResource Surface}" IsVisible="False" />
+    <Border Width="24" Height="24" Margin="6" CornerRadius="6" Background="#99000000"
+            HorizontalAlignment="Left" VerticalAlignment="Top">
+      <app:StateIndicator x:Name="Indicator" Width="18" Height="18"
+                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+    </Border>
+    <Button x:Name="CloseButton" Classes="plain" Width="24" Height="24" Margin="6" CornerRadius="6"
+            Background="#99000000" Foreground="{StaticResource Ink}" Cursor="Hand"
+            HorizontalAlignment="Right" VerticalAlignment="Top" HorizontalContentAlignment="Center">
+      <app:StrokeIcon Data="{StaticResource LucideX}" Width="12" Height="12" StrokeThickness="2" />
+    </Button>
+    <Border x:Name="Grip" Width="16" Height="16" Background="Transparent" Cursor="BottomRightCorner"
+            HorizontalAlignment="Right" VerticalAlignment="Bottom">
+      <Path Data="M16 0 L16 16 L0 16 Z" Fill="#B3FFFFFF" />
+    </Border>
+  </Panel>
+</Window>

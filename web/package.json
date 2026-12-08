@@ -1,7 +1,7 @@
 {
   "name": "wcam-web",
   "private": true,
-  "version": "0.10.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -33,6 +33,6 @@
     "vitest": "5.0.5"
   },
   "overrides": {
-    "minimatch": "11.0.3"
+    "minimatch": "11.0.10"
   }
 }

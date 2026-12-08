@@ -1,0 +1,19 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StreamGeometry x:Key="IconCamera">F0 M3 6h3l1.5-2h5L14 6h3a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z M10 8a3 3 0 1 0 0 6a3 3 0 1 0 0-6Z</StreamGeometry>
+  <StreamGeometry x:Key="IconVideo">F0 M3 4h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z M8 7v6l5-3Z</StreamGeometry>
+  <StreamGeometry x:Key="IconDetails">M3 4h14v2H3Z M3 9h14v2H3Z M3 14h9v2H3Z</StreamGeometry>
+  <StreamGeometry x:Key="IconSettings">M3 5h14v2H3Z M3 13h14v2H3Z M6 3h2.5v6H6Z M11.5 11H14v6h-2.5Z</StreamGeometry>
+  <StreamGeometry x:Key="IconFreeze">M5 5h10v10H5Z</StreamGeometry>
+  <StreamGeometry x:Key="IconCameraOff">M5 4h3.5v12H5Z M11.5 4H15v12h-3.5Z</StreamGeometry>
+  <StreamGeometry x:Key="IconSwitch">M3 6h9.6L10.3 3.7l1.4-1.4L16.4 7l-4.7 4.7-1.4-1.4L12.6 8H3Z M17 14H7.4l2.3 2.3-1.4 1.4L3.6 13l4.7-4.7 1.4 1.4L7.4 12H17Z</StreamGeometry>
+  <StreamGeometry x:Key="IconPlay">M6 4l10 6-10 6Z</StreamGeometry>
+  <StreamGeometry x:Key="IconMinimize">M0 5h10v1H0Z</StreamGeometry>
+  <StreamGeometry x:Key="IconMaximize">F0 M0 0h10v10H0Z M1 1v8h8V1Z</StreamGeometry>
+  <StreamGeometry x:Key="IconClose">M0.7 0 5 4.3 9.3 0 10 0.7 5.7 5 10 9.3 9.3 10 5 5.7 0.7 10 0 9.3 4.3 5 0 0.7Z</StreamGeometry>
+  <StreamGeometry x:Key="MarkLive">M5 0a5 5 0 1 0 0 10a5 5 0 1 0 0-10Z</StreamGeometry>
+  <StreamGeometry x:Key="MarkFrozen">M1 1h8v8H1Z</StreamGeometry>
+  <StreamGeometry x:Key="MarkOff">M1 0h3v10H1Z M6 0h3v10H6Z</StreamGeometry>
+  <StreamGeometry x:Key="MarkVideo">M1 0l9 5-9 5Z</StreamGeometry>
+  <StreamGeometry x:Key="MarkWaiting">F0 M5 0a5 5 0 1 0 0 10a5 5 0 1 0 0-10Z M5 2a3 3 0 1 0 0 6a3 3 0 1 0 0-6Z</StreamGeometry>
+</ResourceDictionary>

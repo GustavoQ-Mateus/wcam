@@ -1,6 +1,6 @@
 # Contrato entre web e agent
 
-Versão: 0.10.0
+Versão: 1.0.0
 
 Fonte da verdade da comunicação entre `web` e `agent`. Mudou aqui, muda na spec da versão antes do código.
 
@@ -83,6 +83,7 @@ Nos dois servidores.
 | `POST /api/sessions/current/confirm` | nenhum | `204` | `409 no_session_awaiting_confirmation` |
 | `POST /api/sessions/current/reject` | nenhum | `204` | `409 no_session_awaiting_confirmation` |
 | `DELETE /api/sessions/current` | nenhum | `204` | `404 no_active_session` |
+| `DELETE /api/virtual-camera/last-frame` | nenhum | `204` (também sem última imagem) | nenhum |
 | `GET /api/events` | nenhum | `200 text/event-stream` ("Eventos do console") | nenhum |
 | `PATCH /api/controls` | subconjunto de `{"frozen","cameraOff","mirror","facing"}` | `204` | `409 no_live_session`, `409 video_source_active`, `422 invalid_request` |
 | `POST /api/videos` | vídeo como corpo bruto ("Vídeo como câmera") | `201` (abaixo) | `409 no_live_session`, `409 video_library_full`, `413 video_too_large`, `422 video_unsupported` |
@@ -264,6 +265,19 @@ Evento `event`, a cada acontecimento; o agente guarda os últimos 50 em memória
 
 `kind`: `session_state` (`{"state", "reason"}`), `controls` (só os campos que mudaram), `video_format` (`{"format"}`), `camera_capabilities` (`{"facingMode", "width", "height", "frameRate"}`), `virtual_camera` (`{"state", "source", "format"}`), `episode` (o registro de episódio da v0.6.0), `preview` (`{"open": bool}`), `video_source` (`{"active"}`), `timeline` (`{"clips": <n>, "durationSeconds"}`), `decoder` (`{"source": "phone" | "video", "decoder": "hardware" | "software", "reason"}`, quando o caminho muda; `reason` é `null` ao abrir na placa de vídeo, e no fallback `unsupported` (placa sem o codec ou o perfil), `open_failed`, `stream_error` (falha no meio do fluxo) `disabled` (`WCAM_HW_DECODE=off`) ou `live_phone` (celular ao vivo no processador com `auto`, ADR 0019); spec v0.10.0). Com o vídeo ativo, `delivered` e os tempos por etapa valem para os quadros do vídeo.
 
+## Agente como processo filho do app (spec v1.0.0, ADR 0022)
+
+- O app abre o executável do agente com o argumento `--child`: sem bandeja, sem abrir navegador, e com o stdin num pipe do app. O agente verifica o pipe a cada 250 ms (sem leitura bloqueante); no fim do pipe (EOF), encerra limpo, pelo mesmo caminho do Ctrl+C. O app fecha o pipe para pedir o encerramento; se o app morrer, o Windows fecha o pipe.
+- O app põe o agente num Job Object com `KILL_ON_JOB_CLOSE`; os processos de decodificação herdam o job. Se o agente não sair em 5 s depois do EOF, o app chama `TerminateJobObject`.
+- Pronto e saúde pelo `GET /api/health` do console: até 30 s para o primeiro `200`, depois a cada 2 s; 3 falhas seguidas ou saída não pedida contam como queda, com até 3 novas tentativas em 5 min.
+- Códigos de saída: `0` encerramento pedido; `2` sem interface de rede local; `3` porta ocupada; qualquer outro é queda.
+- No executável instalado, o agente acha `web/dist` e `locales` na própria pasta; as variáveis `WCAM_WEB_DIST` e `WCAM_LOCALES_DIR` continuam só para desenvolvimento.
+- No Windows, cada processo do agente (o principal e os de decodificação) se põe em prioridade acima do normal, sem EcoQoS, e pede o perfil "Capture" do MMCSS nas threads de decodificação e de entrega. O app não mexe em prioridade.
+
+## App Windows lendo a câmera (spec v1.0.0, ADR 0023 e 0025)
+
+O app lê a seção `Local\WCamFrames` que o agente publica para a câmera nativa (NV12, três posições, seqlock, leitura só para o usuário dono), só enquanto uma prévia do app está visível, e não escreve nela. O agente publica continuamente enquanto a câmera virtual está ativa (pausa, câmera desligada, congelamento e quadro de espera inclusos). O canal de prévia para páginas e as rotas `/overlay/*`, propostos durante a v1.0.0, saíram antes da entrega (ADR 0025).
+
 ## Celular (`<ip-da-lan>:8443`)
 
 `POST /api/sessions` com `{"token": "...", "sdp": "<oferta completa, sem trickle>"}`:
@@ -380,7 +394,7 @@ Refina a codificação da ADR 0010 (alfabeto de 30 símbolos em vez de Crockford
 - `backend`: `media_foundation` (câmera nativa "WCam", ADR 0011), `obs` (fallback) ou `fake`.
 - `fallbackReason`: por que a câmera nativa não está em uso; `null` quando `backend` é `media_foundation`. Valores: `native_not_registered` (DLL não registrada), `windows_too_old` (build anterior a 22000), `native_error` (a DLL falhou ao iniciar) e `not_windows`. Só é preenchido quando `WCAM_VIRTUAL_CAMERA` é `auto` e a escolha caiu da câmera nativa para outro backend; com backend explícito é sempre `null`. Com `WCAM_VIRTUAL_CAMERA=media_foundation` explícito e falha, não há fallback: `state` `unavailable` com `reason` `driver_missing` (DLL ausente) ou `error` (`WcamCameraStart` falhou).
 - `streamingApps`: quantos apps estão recebendo vídeo da câmera agora, o mesmo valor de `WcamFormatGet` (spec v0.8.0, caminho da imagem do console); `null` nos backends `obs` e `fake`, ou com a câmera indisponível. Mudança no valor conta como mudança para o SSE do console.
-- `source`: `video` quando os quadros vêm do vídeo enviado pelo usuário ("Vídeo como câmera"); `held` quando o usuário congelou a imagem (`controls.frozen`), também com o vídeo; `camera_off` com `controls.cameraOff`; `phone` quando os quadros vêm do celular; `frozen` quando a câmera repete o último quadro do celular porque nenhum quadro novo chegou há mais de 0,5 s (até completar 3 s sem quadro; antes de 0,5 s continua `phone`, que é o intervalo normal entre quadros); `placeholder` em qualquer outro momento.
+- `source`: `video` quando os quadros vêm do vídeo enviado pelo usuário ("Vídeo como câmera"); `held` quando o usuário congelou a imagem (`controls.frozen`), também com o vídeo; `camera_off` com `controls.cameraOff`; `phone` quando os quadros vêm do celular; `frozen` quando a câmera repete o último quadro do celular porque nenhum quadro novo chegou há mais de 0,5 s (antes de 0,5 s continua `phone`, que é o intervalo normal entre quadros); desde a emenda de 2026-12-08 da spec v1.0.0, `frozen` dura enquanto a sessão estiver `live`, sem trocar para `placeholder` depois de 3 s, e vira `last_frame` quando a sessão cai; `last_frame` quando a sessão terminou por `connection_failed` ou `disconnected_by_phone` com a câmera mostrando o celular (`phone`, `frozen` ou `held`) e a câmera continua repetindo o último quadro entregue (spec v1.0.0, emenda de 2026-12-08); sai quando um celular novo entrega quadros em `live`, com `DELETE /api/virtual-camera/last-frame` (volta o quadro de espera) ou ao reiniciar o agente, e não vale com `cameraOff` nem com o vídeo ativo; `placeholder` em qualquer outro momento.
 - `session.video.colorRange`: faixa declarada pelo celular no quadro mais recente, `full`, `limited` ou `unspecified`. `colorMatrix`: matriz declarada, `bt709`, `bt601`, outro nome do FFmpeg ou `unspecified`. A câmera sempre entrega faixa limitada; quadro em faixa cheia é ajustado pelo agente (CA-2, emenda da v0.6.0).
 - `session.video.colorCorrection`: correção de cor da conexão atual, derivada do `colorSpace` declarado pela câmera em `camera_capabilities` (spec v0.6.0 §1.1). `state`: `applied` (curva de exibição aplicada ao Y) ou `default` (só a faixa: sem `colorSpace`, transferência `srgb`, HDR ou convenção `standard`). `transfer`: o declarado, ou `null`. `display`: convenção de exibição do celular pela plataforma do `User-Agent`, `apple` (iPhone, iPad, Safari no macOS) ou `standard`. Recalculada a cada `camera_capabilities`; nada é guardado entre conexões.
 - `session.video.decoder` (spec v0.10.0 §1.1): como o PC decodifica a faixa do celular, `hardware` (placa de vídeo) ou `software` (PyAV no processador); `null` antes do primeiro quadro. Mudança conta para o SSE do console.

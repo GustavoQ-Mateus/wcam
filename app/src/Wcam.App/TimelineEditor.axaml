@@ -1,0 +1,94 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Wcam.App"
+             x:Class="Wcam.App.TimelineEditor"
+             DragDrop.AllowDrop="True">
+  <UserControl.Resources>
+    <SolidColorBrush x:Key="SliderTrackFill" Color="#2a2a2a" />
+    <SolidColorBrush x:Key="SliderTrackFillPointerOver" Color="#353535" />
+    <SolidColorBrush x:Key="SliderTrackFillPressed" Color="#353535" />
+    <SolidColorBrush x:Key="SliderTrackValueFill" Color="#b4b4b4" />
+    <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#ffffff" />
+    <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#ffffff" />
+    <SolidColorBrush x:Key="SliderThumbBackground" Color="#ffffff" />
+    <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#ffffff" />
+    <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#e6e6e6" />
+    <x:Double x:Key="SliderHorizontalThumbWidth">10</x:Double>
+    <x:Double x:Key="SliderHorizontalThumbHeight">10</x:Double>
+    <x:Double x:Key="SliderTrackThemeHeight">2</x:Double>
+  </UserControl.Resources>
+  <StackPanel Spacing="6">
+    <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="4">
+      <TextBlock Grid.Column="0" x:Name="PositionText" Classes="figure" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center" />
+      <Button Grid.Column="1" x:Name="SplitButton" Classes="plain quiet" Height="28" Padding="8,0" FontSize="13" Click="OnSplit">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <app:StrokeIcon Data="{StaticResource LucideScissors}" Width="14" Height="14" />
+          <TextBlock x:Name="SplitText" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+      <Button Grid.Column="2" x:Name="DeleteButton" Classes="plain quiet" Height="28" Padding="8,0" FontSize="13" Click="OnDelete">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <app:StrokeIcon Data="{StaticResource LucideTrash}" Width="14" Height="14" />
+          <TextBlock x:Name="DeleteText" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+      <Button Grid.Column="4" x:Name="ZoomOutButton" Classes="plain quiet" Width="24" Height="28" Padding="0"
+              HorizontalContentAlignment="Center" Foreground="{StaticResource Faint}" Click="OnZoomOut">
+        <app:StrokeIcon Data="{StaticResource LucideZoomOut}" Width="14" Height="14" />
+      </Button>
+      <Slider Grid.Column="5" x:Name="ZoomSlider" Width="80" Minimum="0" Maximum="100" VerticalAlignment="Center" />
+      <Button Grid.Column="6" x:Name="ZoomInButton" Classes="plain quiet" Width="24" Height="28" Padding="0"
+              Margin="0,0,8,0" HorizontalContentAlignment="Center" Foreground="{StaticResource Faint}"
+              Click="OnZoomIn">
+        <app:StrokeIcon Data="{StaticResource LucideZoomIn}" Width="14" Height="14" />
+      </Button>
+      <Button Grid.Column="7" x:Name="AddButton" Classes="plain surface" Height="28" Padding="8,0" FontSize="13">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <app:StrokeIcon Data="{StaticResource LucidePlus}" Width="14" Height="14" />
+          <TextBlock x:Name="AddText" VerticalAlignment="Center" />
+        </StackPanel>
+        <Button.Flyout>
+          <Flyout Placement="TopEdgeAlignedRight" FlyoutPresenterClasses="menu" Opening="OnLibraryOpening">
+            <StackPanel Spacing="12" Margin="8" MaxWidth="456">
+              <Button x:Name="PickFileButton" Classes="plain raised" Height="28" Padding="8,0" FontSize="13"
+                      Click="OnChooseFiles">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <app:StrokeIcon Data="{StaticResource LucideUpload}" Width="14" Height="14" />
+                  <TextBlock x:Name="PickFileText" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <TextBlock x:Name="SavedLabel" Classes="label" />
+              <WrapPanel x:Name="LibraryItems" ItemSpacing="12" LineSpacing="12" />
+            </StackPanel>
+          </Flyout>
+        </Button.Flyout>
+      </Button>
+    </Grid>
+
+    <Border Background="{StaticResource Surface}" CornerRadius="10" Padding="10,8">
+      <Panel MinHeight="{x:Static app:TimelineLane.LaneHeight}">
+        <ScrollViewer x:Name="LaneScroller" HorizontalScrollBarVisibility="Auto"
+                      VerticalScrollBarVisibility="Disabled">
+          <app:TimelineLane x:Name="Lane" />
+        </ScrollViewer>
+        <TextBlock x:Name="SelectionAnnouncement" AutomationProperties.LiveSetting="Polite" Opacity="0"
+                   IsHitTestVisible="False" Height="1" VerticalAlignment="Top" />
+        <StackPanel x:Name="EmptyView" Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center"
+                    VerticalAlignment="Center" IsVisible="False">
+          <app:StrokeIcon Data="{StaticResource LucideFilm}" Width="20" Height="20"
+                          Foreground="{StaticResource Muted}" VerticalAlignment="Center" />
+          <TextBlock x:Name="EmptyText" Classes="muted" FontSize="13" VerticalAlignment="Center" />
+          <Button x:Name="ChooseButton" Classes="plain raised" Height="28" Padding="8,0" FontSize="13"
+                  VerticalAlignment="Center" Click="OnChooseFiles">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <app:StrokeIcon Data="{StaticResource LucideUpload}" Width="14" Height="14" />
+              <TextBlock x:Name="ChooseText" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Panel>
+    </Border>
+
+    <TextBlock x:Name="ErrorText" Classes="muted" TextWrapping="Wrap" IsVisible="False" />
+  </StackPanel>
+</UserControl>

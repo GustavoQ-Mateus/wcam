@@ -1,0 +1,20 @@
+@font-face { font-family: Inter; font-weight: 400; src: url(../../../app/src/Wcam.Prototype/Assets/Fonts/Inter-Regular.ttf); }
+@font-face { font-family: Inter; font-weight: 500; src: url(../../../app/src/Wcam.Prototype/Assets/Fonts/Inter-Medium.ttf); }
+@font-face { font-family: Inter; font-weight: 600; src: url(../../../app/src/Wcam.Prototype/Assets/Fonts/Inter-SemiBold.ttf); }
+:root {
+  --ground: #000; --surface: #111; --raised: #2a2a2a; --rule: #1a1a1a; --divider: #222;
+  --ink: #fff; --muted: #b4b4b4; --faint: #949494; --data: #3ecf8e; --warning: #e5a93b;
+  --scrim: rgba(0, 0, 0, 0.6);
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1280px; height: 800px; overflow: hidden; }
+body { background: var(--ground); color: var(--ink); font: 400 14px/1.4 Inter, sans-serif; font-feature-settings: "tnum"; }
+.window { display: grid; grid-template-rows: 44px 1fr; height: 800px; }
+.titlebar { display: flex; align-items: center; gap: 10px; padding-left: 14px; }
+.titlebar .mark { width: 18px; height: 18px; display: block; }
+.titlebar .name { font-weight: 600; letter-spacing: -0.02em; }
+.titlebar .caption { margin-left: auto; display: flex; height: 44px; }
+.titlebar .caption span { width: 46px; display: grid; place-items: center; color: var(--muted); }
+.titlebar .caption svg { width: 10px; height: 10px; }
+svg.icon { width: 20px; height: 20px; fill: currentColor; }
+.photo { background: url(previa.jpg) center / cover; }
