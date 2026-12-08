@@ -16,26 +16,31 @@ A phone camera is usually much better than a laptop webcam, but the usual ways t
 - Live video from the phone browser to the PC over WebRTC (H.264), with no app installed on the phone.
 - A native Windows virtual camera called "WCam", built on Media Foundation, that apps see as a regular webcam.
 - Resolution and frame rate chosen by the user among what the phone delivers and the PC sustains, from 1080p30 up to 2160p30 as best effort.
-- A console on the PC with the QR code, connection state, preview, controls (pause, switch camera, disconnect) and a details area with metrics.
+- A Windows app built with Avalonia: a main window with the QR code, connection state, preview, controls (pause, mirror, switch camera, disconnect) and the video library, a tray icon with a quick panel, an on screen shortcut (Win + Ctrl + W by default) and a floating preview.
+- Settings chosen by the user: mirror, hide the WCam panels from screenshots and screen sharing, dim the preview when paused, and preview every frame or half of them to save CPU.
+- When the phone drops without being disconnected, the camera keeps its last image instead of going blank, and the app shows what the camera is still sending next to the QR code, with a button to stop it.
+- An installer that registers the camera, adds a firewall rule limited to the private network and removes everything on uninstall.
+- A browser console at `http://127.0.0.1:8080/` with the same controls, kept for development.
 - Videos from the PC as the camera source, edited on a timeline (order, trim, split) and played in a loop.
 - Hardware video decoding for library videos, in a separate process, with automatic fallback to software.
 
-In progress: a native Windows app with tray, window and installer (version 1.0.0), see the [roadmap](docs/planejamento.md).
-
 ## Demo
-Screenshots and a demo GIF will be added to [`docs/midia`](docs/midia) with the 1.0.0 release.
+A demo video of the 1.0.0 release, from installing to the image in a meeting, will be added to [`docs/midia`](docs/midia).
 
 ## Getting started
-**Requirements:** Windows 11, Python 3.13 with [uv](https://docs.astral.sh/uv/), Node 24, .NET 10 SDK, and phone and PC on the same Wi-Fi.
+**Install:** download `WCam-1.0.0-setup.exe` from the [releases page](https://github.com/GustavoQ-Mateus/wcam/releases) and run it. It asks for administrator permission once. Open WCam, scan the QR code with the phone on the same Wi-Fi, confirm the code shown on both screens and pick "WCam" as the camera in your meeting app. If something does not work, see the [troubleshooting guide](docs/solucao-de-problemas.md).
+
+**From source.** Requirements: Windows 11, Python 3.13 with [uv](https://docs.astral.sh/uv/), Node 24, .NET 10 SDK, and phone and PC on the same Wi-Fi.
 
 ```bash
 cd web && npm ci && npm run build
 cd ../vcam && dotnet publish src/Wcam.VirtualCamera -r win-x64 -c Release
 # once, in an administrator terminal: scripts/register-vcam.ps1
-cd ../agent && uv sync && uv run wcam
+cd ../agent && uv sync
+cd ../app && dotnet publish src/Wcam.App -r win-x64 -c Release
 ```
 
-Open the console at `http://127.0.0.1:8080/`, scan the QR code with the phone and pick "WCam" as the camera in your meeting app.
+Run the published `WCam.exe`. From the repository it starts the agent with `uv run wcam`; set `WCAM_UV` to the full path of `uv` if it is not on the `PATH`. The agent alone also runs with `uv run wcam`, with the browser console at `http://127.0.0.1:8080/`.
 
 Docker environment for development and CI (headless agent with a fake camera, web in dev mode and end to end tests):
 
@@ -54,21 +59,24 @@ flowchart LR
     cam["/cam page in the browser"]
   end
   subgraph pc[Windows PC]
-    console["Console / in the browser"]
+    app["WCam app, C#<br/>Avalonia, tray and shortcut"]
+    console["Console / in the browser<br/>development"]
     agent["Agent, Python<br/>FastAPI, aiortc, PyAV"]
     decoder["Decoder process<br/>hardware video decoding"]
     vcam["WCam virtual camera, C#<br/>Media Foundation media source"]
     apps["Meet, Teams, Zoom, OBS"]
   end
   user --> cam
-  user --> console
+  user --> app
+  app -- "starts as a child process<br/>HTTP and SSE 127.0.0.1:8080" --> agent
+  vcam -. "same frames for the previews" .-> app
   cam -- "HTTPS :8443 on the LAN<br/>WebRTC video and DataChannel" --> agent
   console -- "HTTP and SSE<br/>127.0.0.1:8080" --> agent
   agent <--> decoder
   agent -- "frames in shared memory<br/>Local\WCamFrames" --> vcam
   vcam -- "Windows Camera Frame Server" --> apps
 ```
-The agent serves both web surfaces: the phone page on the LAN over HTTPS with a self signed certificate, and the console only on localhost. After pairing, the phone sends video over WebRTC and controls over the DataChannel; the console follows the state in real time over SSE. The agent decodes the video, keeps the original size and color, and publishes NV12 frames to a shared memory section that the native media source, loaded by the Windows Camera Frame Server, hands to any app.
+The WCam app starts the agent as a child process, talks to it over the local API and draws its previews from the same shared memory frames the camera uses. The agent serves both web surfaces: the phone page on the LAN over HTTPS with a self signed certificate, and the console only on localhost. After pairing, the phone sends video over WebRTC and controls over the DataChannel; the console follows the state in real time over SSE. The agent decodes the video, keeps the original size and color, and publishes NV12 frames to a shared memory section that the native media source, loaded by the Windows Camera Frame Server, hands to any app.
 
 ## Technical decisions
 | Decision | Why | ADR |
@@ -83,6 +91,8 @@ The agent serves both web surfaces: the phone page on the LAN over HTTPS with a 
 | H.264 kept as the codec | Measured against the alternatives in quality, CPU and phone heat | [0014](docs/adr/0014-codec-h264.md) |
 | Hardware decoding in a separate process | Keeps the event loop and the GIL free | [0018](docs/adr/0018-decodificacao-na-placa-em-processo-separado.md) |
 | 4K live as best effort | 1080p30 is guaranteed, 2160p30 depends on the PC | [0021](docs/adr/0021-4k-ao-vivo-como-melhor-esforco.md) |
+| Windows app in C# with the agent as a child process | One app with tray and installer, with the agent tied to its lifetime | [0022](docs/adr/0022-app-windows-em-csharp.md) |
+| App interface in Avalonia | Its own visual identity, Native AOT, and the same code ready for Linux and macOS | [0025](docs/adr/0025-interface-do-app-em-avalonia.md) |
 
 ## Stack
 | Layer | Technologies |
@@ -90,9 +100,12 @@ The agent serves both web surfaces: the phone page on the LAN over HTTPS with a 
 | Agent | Python 3.13, uv, FastAPI, uvicorn, aiortc, PyAV, numpy, Pydantic Settings |
 | Web | React 19, Vite 8, TypeScript 6, SCSS, Vitest 5, Playwright 1.64 |
 | Virtual camera | C# on .NET 10, Native AOT, CsWin32, Media Foundation, xUnit |
+| Windows app | C# on .NET 10, Native AOT, Avalonia 12, CsWin32, xUnit |
+| Installer | Inno Setup 6 |
 | Development and CI | Docker Compose, GitHub Actions, Renovate |
 
 ## Quality
+- Preview cost in the 1.0.0 app at 1080p30: 11.8% of a core for the main window with every frame and 9.2% with half of them; 0.9% with no preview open ([spec v1.0.0](docs/specs/spec-v1.0.0.md)).
 - Tests at the 0.10.0 release: 571 pytest tests, 217 Vitest tests and 33 Playwright end to end tests, all green ([spec v0.10.0](docs/specs/spec-v0.10.0.md)).
 - CI on every pull request: ruff, pyright strict, pytest on Ubuntu and Windows, ESLint, TypeScript build, Vitest, end to end tests in Docker Compose, `dotnet format`, `dotnet test` and Native AOT publish without warnings, pip-audit and npm audit, plus CodeQL, gitleaks and Trivy.
 - Image fidelity measured by SSIM between the reference image and the frames delivered to the camera: 0.984 in the end to end test of 0.10.0, with 0.98 as the minimum.
@@ -112,12 +125,12 @@ The agent serves both web surfaces: the phone page on the LAN over HTTPS with a 
 | 0.8.0 | Console | Delivered |
 | 0.9.0 | Video as camera | Delivered |
 | 0.10.0 | Performance | Delivered |
-| 1.0.0 | Windows app | In progress |
-| 0.11.0 | Zoom and framing | Planned |
-| 0.12.0 | Persistence | Planned |
-| 0.13.0 | Robustness | Planned |
-| 0.14.0 | Front end polish | Planned |
-| 0.15.0 | Engineering and observability | Planned |
+| 1.0.0 | Windows app | Delivered |
+| 1.1.0 | Zoom, framing and recording | Planned |
+| 1.2.0 | Persistence | Planned |
+| 1.3.0 | Robustness | Planned |
+| 1.4.0 | Front end polish | Planned |
+| 1.5.0 | Engineering and observability | Planned |
 
 ## License
 MIT. Made by Gustavo Queiroz Mateus, [LinkedIn](https://www.linkedin.com/in/gustavo-queiroz-mateus-935255283/).

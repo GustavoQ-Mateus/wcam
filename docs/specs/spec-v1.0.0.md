@@ -1,6 +1,7 @@
 # Spec v1.0.0, App Windows
 
 Status: Entregue (2026-12-08, por decisão do usuário, com as pendências do changelog)
+Divulgação: Post
 Branch de integração: `feature/windows-app`
 Sessões: `app` (nova, C#, pasta `app`), `agent`, `web` (pouco), `installer` (pode ser a mesma sessão `app`)
 Referências: `docs/planejamento.md` §1 (CA-1 a CA-4), §3, §5.4, §6 (linha 1.0.0); ADR 0008 (app Windows e Docker no desenvolvimento), ADR 0011 (câmera nativa, registro pelo instalador), ADR 0015 (prévia por WebRTC local), ADR 0018 a 0021; spec v0.10.0, "Não verificado"; `docs/backlog.md` (princípios).
@@ -172,5 +173,5 @@ A maior parte do custo vem do pulso do indicador "ao vivo", cerca de 5 pontos po
 | 7. CA-4 | Pendente: conferência das portas no próprio PC com a versão instalada; a varredura de outro aparelho foi para a v1.5.0 |
 | 8. Decodificação na placa | Pendente: executável instalado, vem com o vídeo |
 | 9. Verificação | CI verde em todos os PRs da integração, inclusive o e2e. A verificação completa depois de `git merge origin/main` fica para o PR para a `main` |
-| 10. Documentação | Pendente: guia de solução de problemas e README da v1.0.0; o vídeo do usuário substitui o GIF |
+| 10. Documentação | Feito: `docs/solucao-de-problemas.md`, `README.md` e `README.pt-BR.md` da v1.0.0 e `docs/vitrine.md`. O vídeo do usuário substitui o GIF e entra em `docs/midia` quando estiver pronto |
 | 11. Última imagem | Verificado pelo usuário no app real |

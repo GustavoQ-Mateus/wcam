@@ -16,26 +16,31 @@ A câmera do celular costuma ser muito melhor que a webcam do notebook, mas os j
 - Vídeo ao vivo do navegador do celular para o PC por WebRTC em H.264, sem instalar nada no celular.
 - Câmera virtual nativa do Windows chamada "WCam", feita sobre o Media Foundation, que os apps enxergam como uma webcam comum.
 - Resolução e fps escolhidos pelo usuário entre o que o celular entrega e o PC sustenta, de 1080p30 até 2160p30 como melhor esforço.
-- Console no PC com o QR code, o estado da conexão, a prévia, os controles de pausar, trocar câmera e desconectar, e uma área de detalhes com as métricas.
+- App do Windows feito em Avalonia: janela principal com o QR code, o estado da conexão, a prévia, os controles de pausar, espelhar, trocar câmera e desconectar e a biblioteca de vídeos, ícone na bandeja com um painel rápido, atalho na tela (Win + Ctrl + W por padrão) e prévia flutuante.
+- Ajustes escolhidos pelo usuário: espelhar, esconder os painéis do WCam em prints e no compartilhamento de tela, escurecer a prévia ao pausar e mostrar a prévia com todos os quadros ou com metade, para gastar menos processador.
+- Quando o celular cai sem ter sido desconectado, a câmera fica com a última imagem em vez de apagar, e o app mostra, ao lado do QR code, o que a câmera ainda está enviando, com um botão para parar.
+- Instalador que registra a câmera, cria uma regra de firewall só para a rede privada e remove tudo na desinstalação.
+- Console no navegador em `http://127.0.0.1:8080/`, com os mesmos controles, mantido para desenvolvimento.
 - Vídeos do PC como origem da câmera, montados numa linha do tempo com ordem, corte e divisão, e tocados em repetição.
 - Decodificação dos vídeos da biblioteca na placa de vídeo, num processo separado, com volta automática para o processador.
 
-Em andamento: app nativo do Windows com bandeja, janela e instalador na versão 1.0.0, ver o [roteiro](docs/planejamento.md).
-
 ## Demonstração
-Prints e um GIF de demonstração entram em [`docs/midia`](docs/midia) junto com a versão 1.0.0.
+Um vídeo de demonstração da versão 1.0.0, da instalação até a imagem numa reunião, vai entrar em [`docs/midia`](docs/midia).
 
 ## Como rodar
-**Pré-requisitos:** Windows 11, Python 3.13 com [uv](https://docs.astral.sh/uv/), Node 24, SDK do .NET 10, e celular e PC na mesma rede Wi-Fi.
+**Instalar:** baixe o `WCam-1.0.0-setup.exe` na [página de versões](https://github.com/GustavoQ-Mateus/wcam/releases) e execute. Ele pede permissão de administrador uma vez. Abra o WCam, leia o QR code com o celular na mesma rede Wi-Fi, confira o código que aparece nas duas telas e escolha "WCam" como câmera no app da reunião. Se algo não funcionar, veja o [guia de solução de problemas](docs/solucao-de-problemas.md).
+
+**A partir do código.** Pré-requisitos: Windows 11, Python 3.13 com [uv](https://docs.astral.sh/uv/), Node 24, SDK do .NET 10, e celular e PC na mesma rede Wi-Fi.
 
 ```bash
 cd web && npm ci && npm run build
 cd ../vcam && dotnet publish src/Wcam.VirtualCamera -r win-x64 -c Release
 # uma vez, num terminal de administrador: scripts/register-vcam.ps1
-cd ../agent && uv sync && uv run wcam
+cd ../agent && uv sync
+cd ../app && dotnet publish src/Wcam.App -r win-x64 -c Release
 ```
 
-Abra o console em `http://127.0.0.1:8080/`, leia o QR code com o celular e escolha "WCam" como câmera no app da reunião.
+Rode o `WCam.exe` publicado. A partir do repositório, ele sobe o agente com `uv run wcam`; defina `WCAM_UV` com o caminho completo do `uv` se ele não estiver no `PATH`. O agente sozinho também roda com `uv run wcam`, com o console no navegador em `http://127.0.0.1:8080/`.
 
 Ambiente Docker para desenvolvimento e CI, com o agente sem tela e câmera falsa, o web em modo dev e os testes ponta a ponta:
 
@@ -54,21 +59,24 @@ flowchart LR
     cam["Página /cam no navegador"]
   end
   subgraph pc[PC com Windows]
-    console["Console / no navegador"]
+    app["App WCam em C#<br/>Avalonia, bandeja e atalho"]
+    console["Console / no navegador<br/>desenvolvimento"]
     agent["Agente em Python<br/>FastAPI, aiortc, PyAV"]
     decoder["Processo de decodificação<br/>na placa de vídeo"]
     vcam["Câmera virtual WCam em C#<br/>media source do Media Foundation"]
     apps["Meet, Teams, Zoom, OBS"]
   end
   user --> cam
-  user --> console
+  user --> app
+  app -- "sobe como processo filho<br/>HTTP e SSE 127.0.0.1:8080" --> agent
+  vcam -. "os mesmos quadros nas prévias" .-> app
   cam -- "HTTPS :8443 na rede local<br/>vídeo WebRTC e DataChannel" --> agent
   console -- "HTTP e SSE<br/>127.0.0.1:8080" --> agent
   agent <--> decoder
   agent -- "quadros em memória compartilhada<br/>Local\WCamFrames" --> vcam
   vcam -- "Windows Camera Frame Server" --> apps
 ```
-O agente serve as duas superfícies web. A página do celular fica na rede local, por HTTPS com certificado autoassinado, e o console só responde no próprio PC. Depois do pareamento, o celular manda o vídeo por WebRTC e os controles pelo DataChannel, e o console acompanha o estado em tempo real por SSE. O agente decodifica o vídeo, mantém o tamanho e a cor originais e publica quadros NV12 numa memória compartilhada, que a media source nativa, carregada pelo Windows Camera Frame Server, entrega a qualquer app.
+O app WCam sobe o agente como processo filho, conversa com ele pela API local e desenha as prévias a partir dos mesmos quadros em memória compartilhada que a câmera usa. O agente serve as duas superfícies web. A página do celular fica na rede local, por HTTPS com certificado autoassinado, e o console só responde no próprio PC. Depois do pareamento, o celular manda o vídeo por WebRTC e os controles pelo DataChannel, e o console acompanha o estado em tempo real por SSE. O agente decodifica o vídeo, mantém o tamanho e a cor originais e publica quadros NV12 numa memória compartilhada, que a media source nativa, carregada pelo Windows Camera Frame Server, entrega a qualquer app.
 
 ## Decisões técnicas
 | Decisão | Por quê | ADR |
@@ -83,6 +91,8 @@ O agente serve as duas superfícies web. A página do celular fica na rede local
 | H.264 mantido como codec | Medido contra as alternativas em qualidade, CPU e aquecimento do celular | [0014](docs/adr/0014-codec-h264.md) |
 | Decodificação na placa em processo separado | Deixa o event loop e o GIL livres | [0018](docs/adr/0018-decodificacao-na-placa-em-processo-separado.md) |
 | 4K ao vivo como melhor esforço | 1080p30 é garantido, e 2160p30 depende do PC | [0021](docs/adr/0021-4k-ao-vivo-como-melhor-esforco.md) |
+| App Windows em C# com o agente como processo filho | Um app só com bandeja e instalador, e o agente preso ao tempo de vida dele | [0022](docs/adr/0022-app-windows-em-csharp.md) |
+| Interface do app em Avalonia | Identidade visual própria, Native AOT e o mesmo código pronto para Linux e macOS | [0025](docs/adr/0025-interface-do-app-em-avalonia.md) |
 
 ## Stack
 | Camada | Tecnologias |
@@ -90,9 +100,12 @@ O agente serve as duas superfícies web. A página do celular fica na rede local
 | Agente | Python 3.13, uv, FastAPI, uvicorn, aiortc, PyAV, numpy, Pydantic Settings |
 | Web | React 19, Vite 8, TypeScript 6, SCSS, Vitest 5, Playwright 1.64 |
 | Câmera virtual | C# no .NET 10, Native AOT, CsWin32, Media Foundation, xUnit |
+| App Windows | C# no .NET 10, Native AOT, Avalonia 12, CsWin32, xUnit |
+| Instalador | Inno Setup 6 |
 | Desenvolvimento e CI | Docker Compose, GitHub Actions, Renovate |
 
 ## Qualidade
+- Custo da prévia no app da 1.0.0 em 1080p30: 11,8% de um núcleo na janela principal com todos os quadros e 9,2% com metade; 0,9% sem prévia aberta ([spec v1.0.0](docs/specs/spec-v1.0.0.md)).
 - Testes na entrega da 0.10.0, todos verdes: 571 do pytest, 217 do Vitest e 33 ponta a ponta no Playwright ([spec v0.10.0](docs/specs/spec-v0.10.0.md)).
 - CI em todo pull request com ruff, pyright estrito, pytest no Ubuntu e no Windows, ESLint, build do TypeScript, Vitest, testes ponta a ponta no Docker Compose, `dotnet format`, `dotnet test`, publish Native AOT sem avisos, pip-audit e npm audit, além de CodeQL, gitleaks e Trivy.
 - Fidelidade de imagem medida por SSIM entre a imagem de referência e os quadros entregues à câmera. Deu 0,984 no teste ponta a ponta da 0.10.0, com mínimo exigido de 0,98.
@@ -112,12 +125,12 @@ O agente serve as duas superfícies web. A página do celular fica na rede local
 | 0.8.0 | Console | Entregue |
 | 0.9.0 | Vídeo como câmera | Entregue |
 | 0.10.0 | Desempenho | Entregue |
-| 1.0.0 | App Windows | Em andamento |
-| 0.11.0 | Zoom e enquadramento | Planejada |
-| 0.12.0 | Persistência | Planejada |
-| 0.13.0 | Robustez | Planejada |
-| 0.14.0 | Polimento do front | Planejada |
-| 0.15.0 | Engenharia e observabilidade | Planejada |
+| 1.0.0 | App Windows | Entregue |
+| 1.1.0 | Zoom, enquadramento e gravação | Planejada |
+| 1.2.0 | Persistência | Planejada |
+| 1.3.0 | Robustez | Planejada |
+| 1.4.0 | Polimento do front | Planejada |
+| 1.5.0 | Engenharia e observabilidade | Planejada |
 
 ## Licença
 MIT. Feito por Gustavo Queiroz Mateus, [LinkedIn](https://www.linkedin.com/in/gustavo-queiroz-mateus-935255283/).
