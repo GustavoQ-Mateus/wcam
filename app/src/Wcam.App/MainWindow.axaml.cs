@@ -36,6 +36,7 @@ public sealed partial class MainWindow : Window
     private bool _videosChosen;
     private string? _shownTitle;
     private Stage? _shownStage;
+    private WaitingNotice _shownNotice;
     private IReadOnlyList<string> _shownFormats = [];
     private string? _shownFormat;
 
@@ -301,6 +302,7 @@ public sealed partial class MainWindow : Window
         Preview.IsVisible = image;
         PreviewWaiting.IsVisible = image && !Preview.Showing;
         CodeView.IsVisible = _state.Stage == Stage.Code && _pairing.Current is not null;
+        ShowNotice();
         ConfirmationView.IsVisible = _state.Stage == Stage.Confirmation;
         bool cameraOff = _state.Stage == Stage.CameraOff;
         CameraOffView.IsVisible = cameraOff;
@@ -313,6 +315,36 @@ public sealed partial class MainWindow : Window
             Enter(StageBox);
         }
         _shownStage = _state.Stage;
+    }
+
+    private void ShowNotice()
+    {
+        WaitingNotice notice = CodeView.IsVisible ? _state.Notice : WaitingNotice.None;
+        NoticeRow.IsVisible = notice != WaitingNotice.None;
+        NoticePreview.Active = IsVisible && NoticeRow.IsVisible;
+        if (notice == _shownNotice)
+        {
+            return;
+        }
+        bool lastFrame = notice == WaitingNotice.LastFrame;
+        NoticeTitle.Text = _texts.Text(lastFrame ? "app.last_frame_title" : "app.video_running_title");
+        NoticeText.Text = _texts.Text(lastFrame ? "app.last_frame_text" : "app.video_running_text");
+        NoticeStopText.Text = _texts.Text(lastFrame ? "app.last_frame_clear" : "app.video_running_stop");
+        if (NoticeRow.IsVisible && !Motion.Reduced)
+        {
+            Enter(NoticeRow);
+        }
+        _shownNotice = notice;
+    }
+
+    private void OnNoticeStop(object? sender, RoutedEventArgs e)
+    {
+        if (_shownNotice == WaitingNotice.LastFrame)
+        {
+            _ = _client.ClearLastFrameAsync();
+            return;
+        }
+        _ = _client.SetVideoSourceAsync(false);
     }
 
     private void FitBlock()
@@ -434,6 +466,7 @@ public sealed partial class MainWindow : Window
     {
         PreviewRate rate = _overlay.PreviewRate;
         Preview.Rate = rate;
+        NoticePreview.Rate = rate;
         RateFull.Classes.Set("selected", rate == PreviewRate.Full);
         RateHalf.Classes.Set("selected", rate == PreviewRate.Half);
         RateFullCheck.IsVisible = rate == PreviewRate.Full;

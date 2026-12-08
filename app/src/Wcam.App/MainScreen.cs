@@ -25,6 +25,13 @@ internal enum Source
     Videos,
 }
 
+internal enum WaitingNotice
+{
+    None,
+    LastFrame,
+    VideoRunning,
+}
+
 internal sealed record ScreenState(
     StateMark Mark,
     string TitleKey,
@@ -40,6 +47,8 @@ internal sealed record ScreenState(
     bool CanTurnCameraOff,
     bool CanChooseCamera)
 {
+    public WaitingNotice Notice { get; init; }
+
     public bool ShowTimeline => ShowControls && Source == Source.Videos;
 }
 
@@ -95,7 +104,11 @@ internal static class MainScreen
         }
         if (!status.HasSession)
         {
-            return Empty("app.status_waiting", "app.status_waiting_text") with { Stage = Stage.Code };
+            return Empty("app.status_waiting", "app.status_waiting_text") with
+            {
+                Stage = Stage.Code,
+                Notice = status.ShowsLastFrame ? WaitingNotice.LastFrame : WaitingNotice.None,
+            };
         }
         if (status.Confirming)
         {

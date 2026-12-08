@@ -161,6 +161,23 @@
                                  TextWrapping="Wrap" />
                       <TextBlock x:Name="QrText" Classes="muted" LineHeight="21" TextWrapping="Wrap" />
                       <TextBlock x:Name="QrExpires" Classes="label figure" />
+                      <Grid x:Name="NoticeRow" ColumnDefinitions="Auto,*" ColumnSpacing="12" Margin="0,12,0,0"
+                            IsVisible="False">
+                        <Border Width="96" Height="54" Background="{StaticResource Surface}" ClipToBounds="True"
+                                VerticalAlignment="Top">
+                          <app:FramePreview x:Name="NoticePreview" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Spacing="4">
+                          <TextBlock x:Name="NoticeTitle" FontSize="14" FontWeight="SemiBold" LineHeight="19"
+                                     TextWrapping="Wrap" />
+                          <TextBlock x:Name="NoticeText" Classes="muted" FontSize="13" LineHeight="19"
+                                     TextWrapping="Wrap" />
+                          <Button x:Name="NoticeStop" Classes="plain raised" Height="32" Padding="14,0"
+                                  Margin="0,6,0,0" HorizontalAlignment="Left" Click="OnNoticeStop">
+                            <TextBlock x:Name="NoticeStopText" />
+                          </Button>
+                        </StackPanel>
+                      </Grid>
                     </StackPanel>
                   </Grid>
                 </Viewbox>

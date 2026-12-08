@@ -126,6 +126,8 @@ internal sealed class ConsoleClient : IHealthProbe, IDisposable
         }
     }
 
+    public Task ClearLastFrameAsync() => SendAsync(HttpMethod.Delete, "api/virtual-camera/last-frame", null);
+
     public Task DisconnectAsync() => SendAsync(HttpMethod.Delete, "api/sessions/current", null);
 
     public Task ConfirmAsync() => SendAsync(HttpMethod.Post, "api/sessions/current/confirm", null);

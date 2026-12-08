@@ -36,6 +36,37 @@ public class MainScreenTests
     }
 
     [Fact]
+    public void LastFrameWithoutPhone_ShowsTheLastFrameNoticeBesideTheCode()
+    {
+        AgentStatus status = AgentStatus.Parse(
+            "{\"virtualCamera\":{\"state\":\"active\",\"source\":\"last_frame\"},\"session\":null}");
+
+        ScreenState state = MainScreen.From(AgentLifecycle.Running, status, false);
+
+        Assert.Equal(Stage.Code, state.Stage);
+        Assert.Equal(WaitingNotice.LastFrame, state.Notice);
+    }
+
+    [Fact]
+    public void PlaceholderWithoutPhone_ShowsNoNotice()
+    {
+        ScreenState state = MainScreen.From(
+            AgentLifecycle.Running, Live with { SessionState = null, CameraSource = "placeholder" }, false);
+
+        Assert.Equal(WaitingNotice.None, state.Notice);
+    }
+
+    [Fact]
+    public void PhoneConnectingOverTheLastFrame_HidesTheNotice()
+    {
+        AgentStatus status = Live with { SessionState = AgentStatus.ConfirmingState, CameraSource = "last_frame" };
+
+        ScreenState state = MainScreen.From(AgentLifecycle.Running, status, false);
+
+        Assert.Equal(WaitingNotice.None, state.Notice);
+    }
+
+    [Fact]
     public void SessionAwaitingConfirmation_ShowsTheConfirmationWithDisconnect()
     {
         ScreenState state = MainScreen.From(AgentLifecycle.Running, Live with { SessionState = "awaiting_confirmation" }, false);

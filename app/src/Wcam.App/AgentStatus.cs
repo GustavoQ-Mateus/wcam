@@ -25,6 +25,7 @@ internal sealed record AgentStatus(
     public const string LiveState = "live";
     public const string ConfirmingState = "awaiting_confirmation";
     public const string PhoneSource = "phone";
+    public const string LastFrameSource = "last_frame";
 
     public static readonly AgentStatus Unknown =
         new(false, null, null, new Controls(false, false, false, Facing.None), false, false);
@@ -60,6 +61,8 @@ internal sealed record AgentStatus(
     public bool HasSession => SessionState is not null;
 
     public bool Live => SessionState == LiveState;
+
+    public bool ShowsLastFrame => CameraSource == LastFrameSource;
 
     public bool Confirming => SessionState == ConfirmingState;
 
