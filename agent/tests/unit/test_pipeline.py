@@ -11,7 +11,7 @@ from wcam.api.schemas import video_body
 from wcam.media.color_correction import CameraColorSpace, DisplayConvention, color_correction
 from wcam.media.color_range import LUMA_TABLE
 from wcam.media.metrics import Orientation, VideoStats
-from wcam.media.pipeline import FREEZE_SECONDS, FramePipeline, FrameSource, nv12_planes
+from wcam.media.pipeline import FramePipeline, FrameSource, nv12_planes
 from wcam.media.placeholder import black_nv12
 from wcam.virtualcam.fake_sink import FakeSink
 from wcam.virtualcam.sink import OUTPUT_FPS, OUTPUT_HEIGHT, OUTPUT_WIDTH, I420Frame
@@ -20,7 +20,8 @@ SEED = 7
 PLACEHOLDERS_TO_WAIT_FOR = 10
 PLACEHOLDER_WAIT_SECONDS = 3.0
 SPARE_FRAMES = 2
-FREEZE_TOLERANCE_SECONDS = 0.2
+LONG_GAP_SECONDS = 60.0
+FROZEN_TICKS_SECONDS = 6.0
 STANDARD = DisplayConvention.STANDARD
 PORTRAIT_WIDTH = 1080
 PORTRAIT_HEIGHT = 1920
@@ -215,8 +216,8 @@ def test_short_gap_repeats_the_last_phone_frame() -> None:
     assert pipeline.source is FrameSource.PHONE
 
 
-@pytest.mark.parametrize("seconds", [0.6, 1.5, FREEZE_SECONDS - FREEZE_TOLERANCE_SECONDS])
-def test_gap_shorter_than_three_seconds_freezes_the_last_phone_frame(seconds: float) -> None:
+@pytest.mark.parametrize("seconds", [0.6, 3.5, LONG_GAP_SECONDS])
+def test_gap_while_live_freezes_the_last_phone_frame_without_turning_to_black(seconds: float) -> None:
     clock = SteppingClock()
     pipeline, sink = live_pipeline(clock)
     pipeline.deliver(phone_frame())
@@ -227,20 +228,6 @@ def test_gap_shorter_than_three_seconds_freezes_the_last_phone_frame(seconds: fl
 
     assert sink.last_frame is sent
     assert pipeline.source is FrameSource.FROZEN
-
-
-def test_gap_longer_than_three_seconds_turns_to_black() -> None:
-    clock = SteppingClock()
-    pipeline, sink = live_pipeline(clock)
-    pipeline.deliver(phone_frame())
-
-    clock.now += FREEZE_SECONDS + FREEZE_TOLERANCE_SECONDS
-    pipeline.deliver(None)
-
-    assert sink.last_frame is not None
-    assert (sink.last_frame[:OUTPUT_HEIGHT] == 16).all()
-    assert (sink.last_frame[OUTPUT_HEIGHT:] == 128).all()
-    assert pipeline.source is FrameSource.PLACEHOLDER
 
 
 def test_frame_after_freeze_goes_back_to_phone() -> None:
@@ -304,12 +291,12 @@ def test_unopened_sink_receives_nothing() -> None:
     assert sink.frames_sent == 0
 
 
-def test_frozen_frame_is_sent_on_every_tick_until_black() -> None:
+def test_frozen_frame_is_sent_on_every_tick() -> None:
     clock = SteppingClock()
     pipeline, sink = live_pipeline(clock)
     pipeline.deliver(phone_frame())
     frozen = sink.last_frame
-    ticks = round((FREEZE_SECONDS - FREEZE_TOLERANCE_SECONDS) * OUTPUT_FPS)
+    ticks = round(FROZEN_TICKS_SECONDS * OUTPUT_FPS)
 
     sent: list[I420Frame | None] = []
     for _ in range(ticks):

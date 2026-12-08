@@ -8,7 +8,7 @@ from tests.unit.test_session_manager import confirm_on_both_sides, connected_man
 from wcam.config import Settings
 from wcam.sessions.controls import Controls, ControlsChange, changed_controls
 from wcam.sessions.errors import NoLiveSessionError
-from wcam.sessions.manager import SessionManager
+from wcam.sessions.manager import OutputControls, SessionManager
 
 CAPABILITIES = {
     "type": "camera_capabilities",
@@ -23,16 +23,20 @@ CAPABILITIES = {
 class RecordingOutput:
     def __init__(self) -> None:
         self.applied: list[tuple[bool, bool, bool]] = []
+        self.kept = 0
 
     def apply_controls(self, frozen: bool, camera_off: bool, mirror: bool) -> None:
         self.applied.append((frozen, camera_off, mirror))
+
+    def keep_last_frame(self) -> None:
+        self.kept += 1
 
 
 def controls_message(frozen: bool, camera_off: bool, mirror: bool, facing: str | None) -> dict[str, object]:
     return {"type": "controls", "frozen": frozen, "cameraOff": camera_off, "mirror": mirror, "facing": facing}
 
 
-async def live_manager_with_output(factory: FakePeerFactory, output: RecordingOutput) -> SessionManager:
+async def live_manager_with_output(factory: FakePeerFactory, output: OutputControls) -> SessionManager:
     manager = SessionManager(factory, output=output)
     await manager.create_session(session_request(manager.open_pairing().token))
     factory.last.events.on_connected()

@@ -124,8 +124,13 @@ class FormatCamera(Protocol):
     def request(self, video_format: VideoFormat) -> None: ...
 
 
+PHONE_SIDE_DROPS = (EndReason.CONNECTION_FAILED, EndReason.DISCONNECTED_BY_PHONE)
+
+
 class OutputControls(Protocol):
     def apply_controls(self, frozen: bool, camera_off: bool, mirror: bool) -> None: ...
+
+    def keep_last_frame(self) -> None: ...
 
 
 type PeerFactory = Callable[[str, PeerEvents], Awaitable[MediaPeer]]
@@ -581,6 +586,8 @@ class SessionManager:
         self._session = None
         self._cancel_confirmation_timer()
         self._last_ended = LastEnded(reason, self._clock(), session.peer.rtp_packets_before_live)
+        if reason in PHONE_SIDE_DROPS and session.state is SessionState.LIVE and self._output is not None:
+            self._output.keep_last_frame()
         self._set_controls(self._controls_after_session())
         self._phone_stats = None
         self._record_event("session_state", {"state": "ended", "reason": reason})
