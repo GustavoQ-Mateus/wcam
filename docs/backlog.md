@@ -56,6 +56,7 @@ As da spec futura v1.5.0 (benchmark em PR, OpenTelemetry com o painel do Aspire,
 | D3 | Instalador assinado: Azure Trusted Signing ou SignPath (gratuito para open source) | Tira o aviso do SmartScreen; junto do 1.0.0. |
 | D4 | Publicação no WinGet | Junto do 1.0.0. |
 | D5 | Site de documentação: DocFX ou MkDocs com ADRs, contrato e solução de problemas | Sem dado do usuário publicado. |
+| D6 | Erros da API no formato Problem Details (RFC 9457), no lugar de `{"error":{"code","message"}}` | Decidido pelo usuário em 2026-11-30, com o padrão de projeto público. Muda o contrato do agent e o tratamento no web e no app: spec MAJOR própria, com o `code` mantido estável. |
 
 ## Já no roteiro como proposta
 
