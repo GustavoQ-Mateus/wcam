@@ -3,7 +3,7 @@
   #define AppVersion "1.0.0"
 #endif
 #ifndef AppSource
-  #define AppSource "..\app\src\Wcam.App\bin\Release\net10.0-windows10.0.22000.0\win-x64\publish"
+  #define AppSource "..\app\src\Wcam.App\bin\Release\net10.0-windows10.0.22621.0\win-x64\publish"
 #endif
 #ifndef AgentSource
   #define AgentSource "..\agent\dist\wcam"
