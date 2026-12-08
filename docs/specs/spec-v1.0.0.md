@@ -27,13 +27,13 @@ Prevalece sobre o texto abaixo onde houver conflito.
 
 ## Emenda de 2026-12-08: última imagem depois que o celular sai
 
-Pedido do usuário: com a câmera pausada, ele sai do Safari para usar outro app no celular, a página fica congelada pelo sistema e a conexão cai. Hoje a câmera troca para o quadro de espera depois de 3 s e o app volta ao QR sem dizer o que a reunião está vendo.
+Pedido do usuário: vale com a câmera pausada ou não. Com a câmera pausada, ele sai do Safari para usar outro app no celular, a página fica congelada pelo sistema e a conexão cai. Hoje a câmera troca para o quadro de espera depois de 3 s e o app volta ao QR sem dizer o que a reunião está vendo.
 
 - Quando a sessão termina por `connection_failed` e a câmera estava mostrando o celular (`phone`, `frozen` ou `held`), a câmera virtual continua repetindo o último quadro entregue (com espelho) em vez do quadro de espera. `virtualCamera.source` vira `last_frame`. Com `cameraOff` ou com o vídeo ativo, nada muda.
 - A última imagem sai quando um celular novo chega a `live` e entrega quadros, quando o usuário tira a imagem (`DELETE /api/virtual-camera/last-frame`) ou quando o agente reinicia. Ela não fica gravada em disco.
 - No app, a tela de espera mostra, ao lado do QR, um aviso com a miniatura do que a câmera está mostrando:
-  - com `last_frame`: a última imagem do celular continua na câmera, com o botão "Tirar imagem";
-  - com o vídeo ativo e sem celular: o vídeo continua rodando, com o botão "Parar vídeo" (`PUT /api/video-source` com `active: false`).
+  - com `last_frame`: a última imagem do celular continua na câmera, com o botão "Parar", que volta a câmera ao quadro de espera (o mesmo de quando não há celular);
+  - com o vídeo ativo e sem celular: o vídeo continua rodando, com o botão "Parar" (`PUT /api/video-source` com `active: false`), que também volta ao quadro de espera. O aviso não oferece trocar nem remover o vídeo.
 - Encerramento por escolha do usuário (`disconnected_by_pc`, `disconnected_by_phone`) e as outras razões continuam mostrando o quadro de espera, como hoje.
 - Segurança e privacidade: nenhuma rota nova na LAN; a rota nova fica só no console (`127.0.0.1`). Quem está na chamada continua vendo uma imagem parada depois que o celular cai, até o usuário agir ou o celular voltar; o aviso no app existe para isso.
 - A reconexão sem QR e a janela de tempo continuam na v1.3.0 (Robustez).
@@ -128,4 +128,4 @@ Chaves novas antes do código: itens novos da bandeja (iniciar com o Windows, ag
 6. Fluxo real com a versão instalada: QR, celular, imagem em Meet, Teams, Zoom, Discord, OBS e um site com `getUserMedia` (CA-1); SSIM do CA-2 no e2e; Android se houver aparelho, senão registrado como não verificado.
 7. CA-4: varredura `nmap` de outro aparelho da rede mostra só a 8443 com o WCam ativo e nada com o app fechado; o console não responde fora do PC.
 8. Decodificação na placa de vídeo do vídeo da biblioteca funcionando no executável instalado; prioridade do agente medida em 2160p30 e mantida só se reduzir as travadas do PC.
-9. Verificação completa do CLAUDE.md (agent, web, vcam e o novo `app`, com `dotnet publish` sem avisos de AOT); `npm run test:e2e`; `version` 1.0.0 no agent, no web, no app e no instalador.I. Com a câmera pausada, sair do navegador no celular até a conexão cair: a câmera continua com a última imagem, o app mostra o aviso com a miniatura ao lado do QR, "Tirar imagem" volta ao quadro de espera, e um celular novo pelo QR substitui a imagem. Com o vídeo ativo, o aviso mostra o vídeo e "Parar vídeo" funciona.
+9. Verificação completa do CLAUDE.md (agent, web, vcam e o novo `app`, com `dotnet publish` sem avisos de AOT); `npm run test:e2e`; `version` 1.0.0 no agent, no web, no app e no instalador.I. Com a câmera pausada, sair do navegador no celular até a conexão cair: a câmera continua com a última imagem, o app mostra o aviso com a miniatura ao lado do QR, "Parar" volta ao quadro de espera, e um celular novo pelo QR substitui a imagem. Com o vídeo ativo, o aviso mostra o vídeo e "Parar" desliga o vídeo.

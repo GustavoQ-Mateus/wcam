@@ -145,6 +145,6 @@ Sessão agent:
 
 Sessão app:
 - Na tela de espera da janela, ao lado do QR, um aviso com a miniatura da prévia (a mesma prévia do quadro entregue), sem fundo de cartão, no estilo da tela:
-  - `source` `last_frame`: `app.last_frame_title`, `app.last_frame_text` e o botão `app.last_frame_clear`, que chama a rota nova;
-  - vídeo ativo sem celular: `app.video_running_title`, `app.video_running_text` e o botão `app.video_running_stop` (`PUT /api/video-source` com `active: false`).
+  - `source` `last_frame`: `app.last_frame_title`, `app.last_frame_text` e o botão `app.last_frame_clear` ("Parar"), que chama a rota nova e volta ao quadro de espera;
+  - vídeo ativo sem celular: `app.video_running_title`, `app.video_running_text` e o botão `app.video_running_stop` (`PUT /api/video-source` com `active: false`). Só esse botão: nada de trocar ou remover o vídeo.
 - O aviso some quando a câmera volta ao quadro de espera ou quando um celular conecta. Entrada com a mesma animação da tela de espera, desligada com "reduzir movimento". O painel da bandeja e o atalho ficam como estão.
