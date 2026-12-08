@@ -169,13 +169,57 @@ public class MainScreenTests
     }
 
     [Fact]
-    public void ActiveVideoWithoutPhone_KeepsControlsButNoDisconnect()
+    public void ActiveVideoWithoutPhone_KeepsTrayControlsButNoDisconnect()
     {
         ScreenState state = MainScreen.From(AgentLifecycle.Running, Live with { SessionState = null, VideoActive = true }, false);
 
         Assert.True(state.ShowControls);
         Assert.False(state.CanDisconnect);
         Assert.False(state.CanChooseCamera);
+    }
+
+    [Fact]
+    public void ActiveVideoWithoutPhone_ShowsTheCodeWithTheVideoNoticeInTheWindow()
+    {
+        AgentStatus status = Live with { SessionState = null, VideoActive = true, Controls = Normal with { Mirror = true } };
+
+        ScreenState state = MainScreen.ForWindow(AgentLifecycle.Running, status, false);
+
+        Assert.Equal(Stage.Code, state.Stage);
+        Assert.Equal(WaitingNotice.VideoRunning, state.Notice);
+        Assert.False(state.ShowControls);
+        Assert.False(state.Mirror);
+        Assert.True(state.CanFreeze);
+    }
+
+    [Fact]
+    public void PausedVideoWithoutPhone_KeepsThePauseStateInTheWindowNotice()
+    {
+        AgentStatus status = Live with { SessionState = null, VideoActive = true, Controls = Normal with { Frozen = true } };
+
+        ScreenState state = MainScreen.ForWindow(AgentLifecycle.Running, status, false);
+
+        Assert.True(state.Frozen);
+    }
+
+    [Fact]
+    public void ActiveVideoWithPhone_KeepsTheVideoScreenInTheWindow()
+    {
+        ScreenState state = MainScreen.ForWindow(AgentLifecycle.Running, Live with { VideoActive = true }, false);
+
+        Assert.Equal(Stage.Image, state.Stage);
+        Assert.Equal(WaitingNotice.None, state.Notice);
+        Assert.True(state.ShowControls);
+    }
+
+    [Fact]
+    public void LastFrameWithoutPhone_KeepsTheLastFrameNoticeInTheWindow()
+    {
+        AgentStatus status = Live with { SessionState = null, CameraSource = AgentStatus.LastFrameSource };
+
+        ScreenState state = MainScreen.ForWindow(AgentLifecycle.Running, status, false);
+
+        Assert.Equal(WaitingNotice.LastFrame, state.Notice);
     }
 
     [Fact]
@@ -210,7 +254,7 @@ public class MainScreenTests
     }
 
     [Fact]
-    public void MirroredVideosWithoutPhone_ShowTheMirrorPressed()
+    public void MirroredVideosWithoutPhone_ShowTheMirrorPressedInTheTray()
     {
         AgentStatus status = Live with
         {

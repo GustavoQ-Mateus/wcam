@@ -172,10 +172,16 @@
                                      TextWrapping="Wrap" />
                           <TextBlock x:Name="NoticeText" Classes="muted" FontSize="13" LineHeight="19"
                                      TextWrapping="Wrap" />
-                          <Button x:Name="NoticeStop" Classes="plain raised" Height="32" Padding="14,0"
-                                  Margin="0,6,0,0" HorizontalAlignment="Left" Click="OnNoticeStop">
-                            <TextBlock x:Name="NoticeStopText" />
-                          </Button>
+                          <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+                            <Button x:Name="NoticePause" Classes="plain raised" Height="32" Padding="14,0"
+                                    Click="OnFreeze">
+                              <TextBlock x:Name="NoticePauseText" />
+                            </Button>
+                            <Button x:Name="NoticeStop" Classes="plain raised" Height="32" Padding="14,0"
+                                    Click="OnNoticeStop">
+                              <TextBlock x:Name="NoticeStopText" />
+                            </Button>
+                          </StackPanel>
                         </StackPanel>
                       </Grid>
                     </StackPanel>

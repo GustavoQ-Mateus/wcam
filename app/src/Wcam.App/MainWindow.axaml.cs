@@ -174,7 +174,7 @@ public sealed partial class MainWindow : Window
         {
             return;
         }
-        _state = MainScreen.From(_lifecycle, _status, _videosChosen);
+        _state = MainScreen.ForWindow(_lifecycle, _status, _videosChosen);
         RenderStatus();
         DisconnectButton.IsVisible = _state.CanDisconnect;
         ControlsColumn.IsVisible = _state.ShowControls;
@@ -322,6 +322,9 @@ public sealed partial class MainWindow : Window
         WaitingNotice notice = CodeView.IsVisible ? _state.Notice : WaitingNotice.None;
         NoticeRow.IsVisible = notice != WaitingNotice.None;
         NoticePreview.Active = IsVisible && NoticeRow.IsVisible;
+        NoticePreview.Muted = PreviewVeil.Visible(_state.Frozen, _overlay.DimPausedPreview);
+        NoticePause.IsVisible = notice == WaitingNotice.VideoRunning;
+        NoticePauseText.Text = _texts.Text(_state.Frozen ? "app.resume_picture" : "app.pause_picture");
         if (notice == _shownNotice)
         {
             return;
@@ -448,6 +451,7 @@ public sealed partial class MainWindow : Window
         _overlay.ChangeDimPausedPreview(!_overlay.DimPausedPreview);
         DimPausedPreview.IsChecked = _overlay.DimPausedPreview;
         Preview.Muted = PreviewVeil.Visible(_state.Frozen, _overlay.DimPausedPreview);
+        NoticePreview.Muted = Preview.Muted;
     }
 
     private void OnHideFromCapture(object? sender, RoutedEventArgs e)

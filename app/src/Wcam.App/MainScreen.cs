@@ -80,6 +80,25 @@ internal static class MainScreen
         return state;
     }
 
+    public static ScreenState ForWindow(AgentLifecycle lifecycle, AgentStatus status, bool videosChosen)
+    {
+        ScreenState state = From(lifecycle, status, videosChosen);
+        bool videoWithoutPhone = lifecycle == AgentLifecycle.Running && status.CameraActive
+            && status.VideoActive && !status.HasSession;
+        if (!videoWithoutPhone)
+        {
+            return state;
+        }
+        return Empty("app.status_waiting", "app.status_waiting_text") with
+        {
+            Stage = Stage.Code,
+            Notice = WaitingNotice.VideoRunning,
+            Source = Source.Videos,
+            Frozen = status.Controls.Frozen,
+            CanFreeze = true,
+        };
+    }
+
     private static ScreenState? Unavailable(AgentLifecycle lifecycle) => lifecycle switch
     {
         AgentLifecycle.Starting => Empty("app.status_starting", "app.status_starting_text"),
