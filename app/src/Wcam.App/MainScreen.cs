@@ -25,6 +25,13 @@ internal enum Source
     Videos,
 }
 
+internal enum WaitingNotice
+{
+    None,
+    LastFrame,
+    VideoRunning,
+}
+
 internal sealed record ScreenState(
     StateMark Mark,
     string TitleKey,
@@ -40,6 +47,8 @@ internal sealed record ScreenState(
     bool CanTurnCameraOff,
     bool CanChooseCamera)
 {
+    public WaitingNotice Notice { get; init; }
+
     public bool ShowTimeline => ShowControls && Source == Source.Videos;
 }
 
@@ -71,6 +80,25 @@ internal static class MainScreen
         return state;
     }
 
+    public static ScreenState ForWindow(AgentLifecycle lifecycle, AgentStatus status, bool videosChosen)
+    {
+        ScreenState state = From(lifecycle, status, videosChosen);
+        bool videoWithoutPhone = lifecycle == AgentLifecycle.Running && status.CameraActive
+            && status.VideoActive && !status.HasSession;
+        if (!videoWithoutPhone)
+        {
+            return state;
+        }
+        return Empty("app.status_waiting", "app.status_waiting_text") with
+        {
+            Stage = Stage.Code,
+            Notice = WaitingNotice.VideoRunning,
+            Source = Source.Videos,
+            Frozen = status.Controls.Frozen,
+            CanFreeze = true,
+        };
+    }
+
     private static ScreenState? Unavailable(AgentLifecycle lifecycle) => lifecycle switch
     {
         AgentLifecycle.Starting => Empty("app.status_starting", "app.status_starting_text"),
@@ -95,7 +123,11 @@ internal static class MainScreen
         }
         if (!status.HasSession)
         {
-            return Empty("app.status_waiting", "app.status_waiting_text") with { Stage = Stage.Code };
+            return Empty("app.status_waiting", "app.status_waiting_text") with
+            {
+                Stage = Stage.Code,
+                Notice = status.ShowsLastFrame ? WaitingNotice.LastFrame : WaitingNotice.None,
+            };
         }
         if (status.Confirming)
         {
