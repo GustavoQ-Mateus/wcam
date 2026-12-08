@@ -163,15 +163,15 @@ A maior parte do custo vem do pulso do indicador "ao vivo", cerca de 5 pontos po
 
 | Critério | Resultado |
 |---|---|
-| 1. Instalação | Pendente: o instalador foi gerado e o teste no PC do usuário vem com o vídeo; o Windows limpo foi para a v1.5.0 |
-| 2. Desinstalação | Pendente: vem com o vídeo |
+| 1. Instalação | Verificado pelo usuário no próprio PC durante a gravação do vídeo de demonstração (2026-12-08), pelo `WCam-1.0.0-setup.exe`; o Windows limpo foi para a v1.5.0 |
+| 2. Desinstalação | Verificado pelo usuário no próprio PC (2026-12-08) |
 | 3. App e agente | Verificado: o app e o agente encerram juntos ao Sair, as portas abrem com o agente e há uma instância só. A queda do agente não foi testada de novo nesta rodada |
 | 4. Sincronia dos controles | Verificado pelo usuário no app real; os 300 ms não foram medidos por instrumento |
 | 5. Prévia | Verificado em 1080p30 (números acima); 2160p30 não medido |
 | 5a. Atalho na tela | Verificado pelo usuário: painel, Win + Ctrl + W e compartilhamento no Meet |
 | 6. CA-1 | Verificado pelo usuário com a versão de desenvolvimento; com a versão instalada, vem com o vídeo. SSIM no e2e do CI, verde. Android não verificado |
-| 7. CA-4 | Pendente: conferência das portas no próprio PC com a versão instalada; a varredura de outro aparelho foi para a v1.5.0 |
-| 8. Decodificação na placa | Pendente: executável instalado, vem com o vídeo |
+| 7. CA-4 | Não verificado: a conferência das portas com a versão instalada não foi feita; a varredura de outro aparelho e esta conferência foram para a v1.5.0 |
+| 8. Decodificação na placa | Não verificado à parte no executável instalado; o usuário relatou que tudo funcionou na gravação, sem medição da decodificação |
 | 9. Verificação | CI verde em todos os PRs da integração, inclusive o e2e. A verificação completa depois de `git merge origin/main` fica para o PR para a `main` |
 | 10. Documentação | Feito: `docs/solucao-de-problemas.md`, `README.md` e `README.pt-BR.md` da v1.0.0 e `docs/vitrine.md`. O vídeo do usuário substitui o GIF e entra em `docs/midia` quando estiver pronto |
 | 11. Última imagem | Verificado pelo usuário no app real |

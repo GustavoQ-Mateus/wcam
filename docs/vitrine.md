@@ -15,8 +15,8 @@ O WCam virou um app de Windows de verdade, com instalador. Antes era um console 
 | Mídia | Arquivo | O que mostra |
 |---|---|---|
 | Print | `docs/midia/v0.9.0-icones-antes-depois.png` | Ícones do celular e do console antes e depois da troca para lucide |
-
-Falta o vídeo de demonstração da 1.0.0, da instalação até a imagem numa reunião, que o autor está gravando.
+| Vídeo | `docs/midia/wcam-v1.0.0-demo.mp4` | Demonstração da 1.0.0 em português, com capa em `docs/midia/wcam-v1.0.0-demo-capa.png` |
+| Vídeo | `docs/midia/wcam-v1.0.0-demo-en.mp4` | Demonstração da 1.0.0 em inglês, com capa em `docs/midia/wcam-v1.0.0-demo-en-capa.png` |
 
 ## Números medidos
 | Medida | Valor | Onde foi medido |

@@ -25,7 +25,9 @@ A câmera do celular costuma ser muito melhor que a webcam do notebook, mas os j
 - Decodificação dos vídeos da biblioteca na placa de vídeo, num processo separado, com volta automática para o processador.
 
 ## Demonstração
-Um vídeo de demonstração da versão 1.0.0, da instalação até a imagem numa reunião, vai entrar em [`docs/midia`](docs/midia).
+[![Demonstração do WCam 1.0.0](docs/midia/wcam-v1.0.0-demo-capa.png)](docs/midia/wcam-v1.0.0-demo.mp4)
+
+Clique na imagem para ver a demonstração da 1.0.0 ([`docs/midia/wcam-v1.0.0-demo.mp4`](docs/midia/wcam-v1.0.0-demo.mp4)).
 
 ## Como rodar
 **Instalar:** baixe o `WCam-1.0.0-setup.exe` na [página de versões](https://github.com/GustavoQ-Mateus/wcam/releases) e execute. Ele pede permissão de administrador uma vez. Abra o WCam, leia o QR code com o celular na mesma rede Wi-Fi, confira o código que aparece nas duas telas e escolha "WCam" como câmera no app da reunião. Se algo não funcionar, veja o [guia de solução de problemas](docs/solucao-de-problemas.md).
