@@ -22,7 +22,7 @@ Prevalece sobre o texto abaixo onde houver conflito.
   - O ícone fica escondido. Só aparece quando o usuário segura Ctrl e leva o mouse perto do lugar dele; soltando o Ctrl ou afastando o mouse, ele some. Na primeira abertura do app, aparece uma vez com a dica de como chamá-lo.
   - O painel não é uma lista como o menu da bandeja: é um painel moderno de botões com ícone para cada ação (e rótulo curto), que abre com animação a partir do ícone, com estado visível em cada botão (por exemplo, congelado aceso). Visual profissional, na identidade do app.
 - Prévias do app desenhadas pelo Avalonia a partir da seção `Local\WCamFrames`.
-- Web (§3): nada nesta versão além da `version` 1.0.0; o polimento do front web fica para a v1.4.0.
+- Web (§3): a `version` 1.0.0 e a mensagem `leave` ao tocar em Desconectar (emenda de 2026-12-08); o polimento do front web fica para a v1.4.0.
 - Spike novo: Avalonia 12 com Native AOT (publish sem avisos), bandeja, janela sem moldura do sistema, janela sempre por cima sem foco com exclusão de captura, e a prévia NV12 em 1080p30 e 2160p30 (CPU).
 
 ## Emenda de 2026-12-08: última imagem depois que o celular sai
@@ -33,8 +33,9 @@ Pedido do usuário: vale com a câmera pausada ou não. Com a câmera pausada, e
 - A última imagem sai quando um celular novo chega a `live` e entrega quadros, quando o usuário tira a imagem (`DELETE /api/virtual-camera/last-frame`) ou quando o agente reinicia. Ela não fica gravada em disco.
 - No app, a tela de espera mostra, ao lado do QR, um aviso com a miniatura do que a câmera está mostrando:
   - com `last_frame`: a última imagem do celular continua na câmera, com o botão "Parar", que volta a câmera ao quadro de espera (o mesmo de quando não há celular);
-  - com o vídeo ativo e sem celular: o vídeo continua rodando, com o botão "Parar" (`PUT /api/video-source` com `active: false`), que também volta ao quadro de espera. O aviso não oferece trocar nem remover o vídeo.
+  - com o vídeo ativo e sem celular: o vídeo continua rodando, com os botões "Pausar imagem"/"Continuar imagem" (`controls.frozen`) e "Parar" (`PUT /api/video-source` com `active: false`, volta ao quadro de espera). O aviso não oferece trocar nem remover o vídeo. Com o vídeo ativo e sem celular, o app passa a mostrar a tela de espera com esse aviso, no lugar da tela do vídeo (decisão do usuário em 2026-12-08); Espelhar sai desse estado e volta quando um celular conecta.
 - Encerramento por escolha do usuário (`disconnected_by_pc`, `disconnected_by_phone`) e as outras razões continuam mostrando o quadro de espera, como hoje.
+- Para separar a escolha do usuário da queda: o iPhone congela a página sem aviso, e o agente via isso como `disconnected_by_phone` (medição da sessão agent com o aiortc 1.15). Agora o celular envia `leave` no DataChannel quando o usuário toca em Desconectar, antes de fechar. Só com `leave` o encerramento é `disconnected_by_phone`; canal fechado ou conexão `closed` ou `failed` sem `leave` é `connection_failed`.
 - Segurança e privacidade: nenhuma rota nova na LAN; a rota nova fica só no console (`127.0.0.1`). Quem está na chamada continua vendo uma imagem parada depois que o celular cai, até o usuário agir ou o celular voltar; o aviso no app existe para isso.
 - A reconexão sem QR e a janela de tempo continuam na v1.3.0 (Robustez).
 
@@ -128,4 +129,6 @@ Chaves novas antes do código: itens novos da bandeja (iniciar com o Windows, ag
 6. Fluxo real com a versão instalada: QR, celular, imagem em Meet, Teams, Zoom, Discord, OBS e um site com `getUserMedia` (CA-1); SSIM do CA-2 no e2e; Android se houver aparelho, senão registrado como não verificado.
 7. CA-4: varredura `nmap` de outro aparelho da rede mostra só a 8443 com o WCam ativo e nada com o app fechado; o console não responde fora do PC.
 8. Decodificação na placa de vídeo do vídeo da biblioteca funcionando no executável instalado; prioridade do agente medida em 2160p30 e mantida só se reduzir as travadas do PC.
-9. Verificação completa do CLAUDE.md (agent, web, vcam e o novo `app`, com `dotnet publish` sem avisos de AOT); `npm run test:e2e`; `version` 1.0.0 no agent, no web, no app e no instalador.I. Com a câmera pausada, sair do navegador no celular até a conexão cair: a câmera continua com a última imagem, o app mostra o aviso com a miniatura ao lado do QR, "Parar" volta ao quadro de espera, e um celular novo pelo QR substitui a imagem. Com o vídeo ativo, o aviso mostra o vídeo e "Parar" desliga o vídeo.
+9. Verificação completa do CLAUDE.md (agent, web, vcam e o novo `app`, com `dotnet publish` sem avisos de AOT); `npm run test:e2e`; `version` 1.0.0 no agent, no web, no app e no instalador.
+10. Guia de solução de problemas e `README.md` com instalação e GIF.
+11. Com a câmera pausada, sair do navegador no celular até a conexão cair: a câmera continua com a última imagem, o app mostra o aviso com a miniatura ao lado do QR, "Parar" volta ao quadro de espera, e um celular novo pelo QR substitui a imagem. Com o vídeo ativo, o aviso mostra o vídeo e "Parar" desliga o vídeo.

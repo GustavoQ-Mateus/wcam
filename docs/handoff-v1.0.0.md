@@ -141,10 +141,15 @@ Spec v1.0.0, emenda de 2026-12-08, e critério 11. Contrato: `virtualCamera.sour
 Sessão agent:
 - Sessão encerrada por `connection_failed` com a câmera mostrando o celular (`phone`, `frozen` ou `held`): a câmera continua repetindo o último quadro entregue, com o espelho aplicado, e `source` vira `last_frame`. Com `cameraOff`, vídeo ativo ou outras razões, nada muda.
 - A imagem sai com um celular novo entregando quadros em `live`, com a rota nova (volta o quadro de espera, `204` também sem imagem) ou ao reiniciar. Sem gravar em disco. A prévia do console mostra a última imagem, porque mostra o quadro entregue.
-- Testes no formato cenário e resultado para cada regra. Conferir com o iPhone real qual razão o agente registra quando o Safari vai para segundo plano. Se não for `connection_failed`, me avise antes de mudar a regra.
+- Mensagem `leave` do celular (contrato, DataChannel): só com ela o encerramento é `disconnected_by_phone`; canal fechado, `closed` ou `failed` sem `leave` antes é `connection_failed`. Medição da sessão agent: o iPhone congelado chega como `closed`, sem `failed`.
+- Testes no formato cenário e resultado para cada regra.
+
+Sessão web:
+- No `/cam`, ao tocar em Desconectar em `live`, enviar `{"type": "leave"}` pelo DataChannel e só então fechar a conexão. Montagem da mensagem em `data/`, com Vitest.
 
 Sessão app:
 - Na tela de espera da janela, ao lado do QR, um aviso com a miniatura da prévia (a mesma prévia do quadro entregue), sem fundo de cartão, no estilo da tela:
   - `source` `last_frame`: `app.last_frame_title`, `app.last_frame_text` e o botão `app.last_frame_clear` ("Parar"), que chama a rota nova e volta ao quadro de espera;
-  - vídeo ativo sem celular: `app.video_running_title`, `app.video_running_text` e o botão `app.video_running_stop` (`PUT /api/video-source` com `active: false`). Só esse botão: nada de trocar ou remover o vídeo.
+  - vídeo ativo sem celular: `app.video_running_title`, `app.video_running_text` e os botões `app.pause_picture`/`app.resume_picture` (`controls.frozen`) e `app.video_running_stop` ("Parar", `PUT /api/video-source` com `active: false`). Nada de trocar ou remover o vídeo.
+- Decisão do usuário em 2026-12-08: com o vídeo ativo e sem celular, o app mostra a tela de espera com esse aviso, no lugar da tela do vídeo. Espelhar sai desse estado e volta quando um celular conecta. Os testes que fixavam a tela do vídeo sem celular mudam junto.
 - O aviso some quando a câmera volta ao quadro de espera ou quando um celular conecta. Entrada com a mesma animação da tela de espera, desligada com "reduzir movimento". O painel da bandeja e o atalho ficam como estão.
