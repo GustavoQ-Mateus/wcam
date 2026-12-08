@@ -381,5 +381,11 @@
   "app.hide_from_capture": "Esconder em prints e compartilhamento",
   "app.hide_from_capture_hint": "O atalho, o painel da bandeja e a prévia flutuante não aparecem em prints nem quando você compartilha a tela.",
   "app.dim_paused_preview": "Escurecer a prévia ao pausar",
-  "app.dim_paused_preview_hint": "Só muda o que você vê no WCam. Os apps continuam vendo o último quadro normal."
+  "app.dim_paused_preview_hint": "Só muda o que você vê no WCam. Os apps continuam vendo o último quadro normal.",
+  "app.last_frame_title": "A câmera ainda mostra a última imagem do celular",
+  "app.last_frame_text": "O celular saiu, e quem está na chamada vê esta imagem parada. Ela muda quando um celular voltar.",
+  "app.last_frame_clear": "Tirar imagem",
+  "app.video_running_title": "A câmera está mostrando um vídeo",
+  "app.video_running_text": "O vídeo continua rodando sem o celular.",
+  "app.video_running_stop": "Parar vídeo"
 }

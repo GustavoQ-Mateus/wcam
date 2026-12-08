@@ -133,3 +133,18 @@ Ajustes do teste real do usuário (2026-12-07):
 - Ajuste "Esconder em prints e compartilhamento" (`app.hide_from_capture`, frase `app.hide_from_capture_hint`), ligado por padrão, em Ajustes. Desligado, o atalho, o painel da bandeja e a prévia flutuante deixam de usar a exclusão de captura. Pedido do usuário em 2026-12-07.
 - ~~Item "Console de desenvolvedor" em Ajustes~~: retirado em 2026-12-07 por decisão do usuário (no PC não se usa navegador). O console vira tela do app na spec v1.5.0 §6.
 - Ajuste "Escurecer a prévia ao pausar" (`app.dim_paused_preview`, frase `app.dim_paused_preview_hint`), ligado por padrão. Desligado, a prévia pausada aparece sem o véu cinza na janela, na prévia flutuante e na miniatura. Pedido do usuário em 2026-12-07.
+
+## Adendo de 2026-12-08 (última imagem depois que o celular sai)
+
+Spec v1.0.0, emenda de 2026-12-08, e critério 11. Contrato: `virtualCamera.source` `last_frame` e `DELETE /api/virtual-camera/last-frame`.
+
+Sessão agent:
+- Sessão encerrada por `connection_failed` com a câmera mostrando o celular (`phone`, `frozen` ou `held`): a câmera continua repetindo o último quadro entregue, com o espelho aplicado, e `source` vira `last_frame`. Com `cameraOff`, vídeo ativo ou outras razões, nada muda.
+- A imagem sai com um celular novo entregando quadros em `live`, com a rota nova (volta o quadro de espera, `204` também sem imagem) ou ao reiniciar. Sem gravar em disco. A prévia do console mostra a última imagem, porque mostra o quadro entregue.
+- Testes no formato cenário e resultado para cada regra. Conferir com o iPhone real qual razão o agente registra quando o Safari vai para segundo plano. Se não for `connection_failed`, me avise antes de mudar a regra.
+
+Sessão app:
+- Na tela de espera da janela, ao lado do QR, um aviso com a miniatura da prévia (a mesma prévia do quadro entregue), sem fundo de cartão, no estilo da tela:
+  - `source` `last_frame`: `app.last_frame_title`, `app.last_frame_text` e o botão `app.last_frame_clear`, que chama a rota nova;
+  - vídeo ativo sem celular: `app.video_running_title`, `app.video_running_text` e o botão `app.video_running_stop` (`PUT /api/video-source` com `active: false`).
+- O aviso some quando a câmera volta ao quadro de espera ou quando um celular conecta. Entrada com a mesma animação da tela de espera, desligada com "reduzir movimento". O painel da bandeja e o atalho ficam como estão.

@@ -381,5 +381,11 @@
   "app.hide_from_capture": "Hide from screenshots and sharing",
   "app.hide_from_capture_hint": "The shortcut, the tray panel and the floating preview don't show in screenshots or when you share your screen.",
   "app.dim_paused_preview": "Dim the preview when paused",
-  "app.dim_paused_preview_hint": "Only changes what you see in WCam. The apps still see the last frame as it was."
+  "app.dim_paused_preview_hint": "Only changes what you see in WCam. The apps still see the last frame as it was.",
+  "app.last_frame_title": "The camera still shows the phone's last image",
+  "app.last_frame_text": "The phone left, and people on the call see this still image. It changes when a phone comes back.",
+  "app.last_frame_clear": "Remove image",
+  "app.video_running_title": "The camera is showing a video",
+  "app.video_running_text": "The video keeps playing without the phone.",
+  "app.video_running_stop": "Stop video"
 }
