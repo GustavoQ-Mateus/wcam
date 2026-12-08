@@ -30,6 +30,7 @@ Prevalece sobre o texto abaixo onde houver conflito.
 Pedido do usuário: vale com a câmera pausada ou não. Com a câmera pausada, ele sai do Safari para usar outro app no celular, a página fica congelada pelo sistema e a conexão cai. Hoje a câmera troca para o quadro de espera depois de 3 s e o app volta ao QR sem dizer o que a reunião está vendo.
 
 - Quando a sessão termina por queda do lado do celular (`connection_failed` ou `disconnected_by_phone`) e a câmera estava mostrando o celular (`phone`, `frozen` ou `held`), a câmera virtual continua repetindo o último quadro entregue (com espelho) em vez do quadro de espera. `virtualCamera.source` vira `last_frame`. Com `cameraOff` ou com o vídeo ativo, nada muda.
+- Sem pausa, o iPhone congela a página e os quadros param uns 30 s antes de a conexão cair (consentimento do ICE). Para a imagem não piscar para o quadro de espera nesse meio tempo, `frozen` deixa de virar `placeholder` depois de 3 s: a câmera repete o último quadro enquanto a sessão estiver `live` e passa a `last_frame` quando ela cai.
 - A última imagem sai quando um celular novo chega a `live` e entrega quadros, quando o usuário tira a imagem (`DELETE /api/virtual-camera/last-frame`) ou quando o agente reinicia. Ela não fica gravada em disco.
 - No app, a tela de espera mostra, ao lado do QR, um aviso com a miniatura do que a câmera está mostrando:
   - com `last_frame`: a última imagem do celular continua na câmera, com o botão "Parar", que volta a câmera ao quadro de espera (o mesmo de quando não há celular);
