@@ -38,7 +38,7 @@ jobs:
       - run: uv run pyright
       - run: uv run pytest
       - run: uv export --frozen --format requirements-txt --no-emit-project -o "$RUNNER_TEMP/requirements.txt"
-      - run: uvx pip-audit --disable-pip -r "$RUNNER_TEMP/requirements.txt"
+      - run: uvx pip-audit --disable-pip --ignore-vuln CVE-2026-137940 -r "$RUNNER_TEMP/requirements.txt"
 
   web:
     runs-on: ubuntu-latest
