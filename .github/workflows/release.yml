@@ -1,0 +1,28 @@
+name: release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Criar a release com o changelog da spec
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          spec="docs/specs/spec-${GITHUB_REF_NAME}.md"
+          [ -f "$spec" ] || { echo "Não existe $spec."; exit 1; }
+          grep -q -E "^Status: Entregue" "$spec" || { echo "$spec não está como Entregue."; exit 1; }
+          awk '/^## Changelog/ { on = 1; next } /^## / { on = 0 } on' "$spec" > notas.md
+          grep -q "[^[:space:]]" notas.md || { echo "O changelog de $spec está vazio."; exit 1; }
+          titulo=$(sed -n '1s/^# Spec //p' "$spec")
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "${titulo:-$GITHUB_REF_NAME}" --notes-file notas.md
