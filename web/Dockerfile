@@ -4,7 +4,10 @@ WORKDIR /app/web
 USER node
 COPY --chown=node:node web/package.json web/package-lock.json ./
 RUN npm ci
+USER root
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+USER node
 COPY --chown=node:node locales /app/locales
 COPY --chown=node:node web ./
 EXPOSE 5173
-CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
+CMD ["node_modules/.bin/vite", "--host", "0.0.0.0"]

@@ -22,17 +22,14 @@ def repositories(root: Path) -> list[Path]:
 
 
 def changed_files(repository: Path) -> list[Path]:
-    output = git(["status", "--porcelain", "--untracked-files=all"], repository)
-    files = []
-    for line in output.splitlines():
-        path = line[3:].split(" -> ")[-1].strip('"')
-        file = repository / path
-        if file.exists():
-            files.append(file)
-    return files
+    output = git(["status", "--porcelain", "-z", "--no-renames", "--untracked-files=all"], repository)
+    files = [repository / entry[3:] for entry in output.split("\0") if entry]
+    return [file for file in files if file.exists()]
 
 
 def project_root(file: Path, repository: Path) -> tuple[str, Path] | None:
+    if file.suffix == ".tf":
+        return "terraform", file.parent
     for directory in [file.parent, *file.parent.parents]:
         if list(directory.glob("*.sln")) or list(directory.glob("*.slnx")):
             return "dotnet", directory
@@ -42,6 +39,8 @@ def project_root(file: Path, repository: Path) -> tuple[str, Path] | None:
             return "node", directory
         if (directory / "go.mod").exists():
             return "go", directory
+        if (directory / "gradlew").exists():
+            return "kotlin", directory
         if directory == repository:
             break
     if file.suffix == ".cs":
@@ -68,6 +67,18 @@ def node_checks(directory: Path) -> list[list[str]]:
     return checks
 
 
+def kotlin_checks(directory: Path) -> list[list[str]]:
+    gradle = str(directory / ("gradlew.bat" if os.name == "nt" else "gradlew"))
+    return [[gradle, "ktlintCheck", "test", "--quiet"]]
+
+
+def terraform_checks(directory: Path) -> list[list[str]]:
+    checks = [["terraform", "fmt", "-check", "-diff"]]
+    if (directory / ".terraform").exists():
+        checks.append(["terraform", "validate", "-no-color"])
+    return checks
+
+
 def checks_for(kind: str, directory: Path) -> list[list[str]]:
     if kind == "python":
         return python_checks(directory)
@@ -80,6 +91,10 @@ def checks_for(kind: str, directory: Path) -> list[list[str]]:
         return node_checks(directory)
     if kind == "go":
         return [["go", "vet", "./..."], ["go", "test", "-short", "./..."]]
+    if kind == "kotlin":
+        return kotlin_checks(directory)
+    if kind == "terraform":
+        return terraform_checks(directory)
     return []
 
 
@@ -111,15 +126,15 @@ def main() -> None:
         return
     event = read_event()
     session_id = event.get("session_id", "")
-    targets: dict[Path, str] = {}
+    targets: set[tuple[str, Path]] = set()
     for repository in repositories(project_dir()):
         for file in changed_files(repository):
             found = project_root(file, repository)
             if found:
-                targets[found[1]] = found[0]
+                targets.add(found)
     os.environ["CI"] = "true"
     failures = []
-    for directory, kind in targets.items():
+    for kind, directory in sorted(targets):
         for command in checks_for(kind, directory):
             code, output = run(command, directory, timeout=CHECK_TIMEOUT_SECONDS)
             if is_failure(command, code, output):

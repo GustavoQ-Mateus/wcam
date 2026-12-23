@@ -5,9 +5,29 @@
       "Read(./.env.*)",
       "Read(./**/.env)",
       "Read(./**/.env.*)",
+      "Read(./**/*.env)",
+      "Read(./**/.netrc)",
+      "Read(./**/.pypirc)",
+      "Read(./**/kubeconfig)",
+      "Read(~/.kube/**)",
+      "Read(~/.netrc)",
+      "Read(~/.pypirc)",
+      "Read(~/.npmrc)",
       "Read(./**/*.pem)",
       "Read(./**/*.key)",
-      "Read(./**/*.pfx)"
+      "Read(./**/*.pfx)",
+      "Read(./**/*.p12)",
+      "Read(./**/*.tfstate)",
+      "Read(./**/*.tfstate.backup)",
+      "Read(./**/*.tfvars)",
+      "Read(./**/*.tfvars.json)",
+      "Read(./**/*.tfplan)",
+      "Read(~/.aws/**)",
+      "Read(~/.ssh/**)",
+      "Bash(aws configure get:*)",
+      "Bash(aws configure export-credentials:*)",
+      "Bash(aws iam create-access-key:*)",
+      "Bash(terraform state pull:*)"
     ],
     "allow": [
       "Read(./**/.env.example)"
@@ -15,8 +35,8 @@
   },
   "hooks": {
     "PreToolUse": [
-      {"matcher": "Bash", "hooks": [{"type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_bash.py\"", "timeout": 30}]},
-      {"matcher": "Edit|Write|MultiEdit", "hooks": [{"type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_write.py\"", "timeout": 10}]}
+      {"matcher": "Bash|PowerShell", "hooks": [{"type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_bash.py\"", "timeout": 30}]},
+      {"matcher": "Edit|Write|MultiEdit|NotebookEdit", "hooks": [{"type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_write.py\"", "timeout": 10}]}
     ],
     "PostToolUse": [
       {"matcher": "Edit|Write|MultiEdit", "hooks": [{"type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/format_file.py\"", "timeout": 90}]}

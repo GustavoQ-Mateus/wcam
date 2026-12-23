@@ -25,8 +25,8 @@ Monorepo único, conta `GustavoQ-Mateus` no GitHub.
 | raiz | Docker Compose | Ambiente de desenvolvimento e CI |
 
 ## Papéis das sessões
-- A sessão aberta na raiz é o **orquestrador**: define escopo e contrato, escreve planejamento, specs, ADRs e handoffs, revisa diffs contra a spec, contra o `AGENTS.md` e contra este arquivo, e roda a revisão antes do PR. Não implementa código.
-- As sessões **implementadoras** são abertas pelo usuário, cada uma no seu escopo, e só mexem nele. O orquestrador envia o trabalho por `docs/handoff-*.md` e recebe o fechamento por `docs/relatorio-*.md`.
+- A sessão aberta na raiz, no checkout principal, é o **orquestrador**: define escopo e contrato, escreve planejamento, specs, ADRs e handoffs na worktree dela, revisa diffs contra a spec, contra o `AGENTS.md` e contra este arquivo, e roda a revisão antes do PR. Não implementa código.
+- As sessões **implementadoras** são abertas pelo usuário, cada uma dentro da própria worktree e no seu escopo, e só mexem nele. O orquestrador envia o trabalho por `docs/handoff-*.md`, com a branch e a pasta, e recebe o fechamento por `docs/relatorio-*.md`.
 - Mudança que atravessa escopos (contrato, chave de idioma compartilhada, porta, variável de ambiente) é decidida pelo orquestrador e registrada na spec e no handoff antes do código.
 - O contrato entre `web` e `agent` (rotas HTTP, mensagens do DataChannel, eventos SSE) vive em `docs/contrato.md`.
 
@@ -49,7 +49,8 @@ Monorepo único, conta `GustavoQ-Mateus` no GitHub.
 Além do `AGENTS.md` §15: o fluxo real é `uv run wcam`, escanear o QR com o celular, ver a imagem no console e conferir a câmera virtual nos apps do CA-1 que a spec tocar.
 
 ## Git flow do WCam
-- Na branch de integração `feature/<nome-curto>`, o orquestrador coloca o que é compartilhado (handoffs, `docs/contrato.md`, `locales/`). Cada sessão implementadora trabalha em `feature/<nome-curto>-<sessão>` (`-agent`, `-web`), criada a partir da integração, num worktree próprio em `.worktrees/<sessão>`, com PR para a branch de integração. Só a sessão dona mexe no seu worktree.
+- Vale o fluxo do `AGENTS.md` §12, sem branch de integração. Cada sessão implementadora trabalha em `feature/<nome-curto>-<sessão>`, como `-agent` ou `-web`, criada a partir de `origin/main` em `.worktrees/<nome-curto>-<sessão>`, com PR direto para a `main`.
+- O que é compartilhado, como handoffs, `docs/contrato.md` e `locales/`, entra na `main` pelo PR de documentação do orquestrador, antes do código.
 - `.worktrees/` fica fora do git, do contexto Docker e da busca do editor.
 - Antes do PR para a `main`, `version` em `agent/pyproject.toml` e em `web/package.json` fica igual à versão da spec, mesmo que um dos lados não tenha outro trabalho nela.
 
@@ -81,12 +82,14 @@ Configurados em `.claude/settings.json`, com os scripts em `.claude/hooks/`. Ele
 
 | Evento | Script | O que faz |
 |---|---|---|
-| `PreToolUse` em `Bash` | `guard_bash.py` | Bloqueia commit e push na `main`, commit com `--no-verify`, commit com `Co-Authored-By` ou linha de IA, force push, `git add` de `.env`, chave ou certificado e leitura de segredo pelo terminal |
-| `PreToolUse` em `Edit` e `Write` | `guard_write.py` | Bloqueia escrita em `.env`, chave ou certificado e conteúdo com travessão |
+| `PreToolUse` em `Bash` e `PowerShell` | `guard_bash.py` | Bloqueia commit e push na `main`, troca e criação de branch no checkout principal, worktree criada fora de `.worktrees/` ou com `--force`, commit e push com `--no-verify`, troca do `core.hooksPath`, commit, PR e release com `Co-Authored-By` ou linha de IA, force push, `git add`, leitura e cópia de arquivo sensível, como `.env`, chave, certificado, `~/.aws`, tfstate, tfvars e tfplan, comandos que mostram, criam ou gravam credencial, como `aws configure get`, `export-credentials`, `create-access-key`, `terraform state pull` e `env`, e credencial escrita no comando |
+| `PreToolUse` em `Edit` e `Write` | `guard_write.py` | Bloqueia escrita em arquivo sensível, conteúdo com chave da AWS, de provedor de LLM, token do GitHub ou chave privada, e conteúdo com travessão |
 | `PostToolUse` em `Edit` e `Write` | `format_file.py` | Roda o formatador do arquivo alterado, como `ruff format`, `dotnet format whitespace` ou o `prettier` do projeto. Ferramenta ausente é ignorada |
-| `Stop` | `quick_check.py` | Roda lint e testes de unidade dos projetos com arquivo alterado e devolve a falha ao agente, no máximo três vezes seguidas por sessão. `QUICK_CHECK=0` desliga |
-| `SessionStart` | `active_spec.py` | Mostra a branch, a última spec e o status dela, avisa se a sessão começou na `main` e se a conta ativa do `gh` é a errada |
+| `Stop` | `quick_check.py` | Roda lint e testes de unidade dos projetos .NET, Python e Node com arquivo alterado, e devolve a falha ao agente, no máximo três vezes seguidas por sessão. `QUICK_CHECK=0` desliga |
+| `SessionStart` | `active_spec.py` | Mostra a branch de cada repositório, a última spec e o status dela, se a sessão está no checkout principal ou numa worktree, as outras worktrees ativas, worktree fora de `.worktrees/` e se a conta ativa do `gh` é a errada |
 
 Os testes de integração e ponta a ponta ficam fora do `Stop` e rodam no CI. Em .NET eles levam o trait `Category` com `Integration` ou `E2E`, e em Python os marcadores `integration` ou `e2e`.
 
 Os scripts leem o JSON do evento pela entrada padrão e saem com código 2 para bloquear, explicando o motivo na saída de erro.
+
+Os hooks do agente valem só para o Claude Code. Para o Codex, para outras ferramentas e para commit feito à mão, a barreira são os hooks de git em `.githooks/`, ligados por `git config core.hooksPath .githooks`. O `pre-commit` recusa commit na `main`, arquivo sensível, arquivo acima de 10 MB e credencial. O `commit-msg` recusa crédito a ferramenta de IA. O `pre-push` recusa push na `main` e credencial. O uso de worktree não tem como ser barrado por hook de git, então nessas ferramentas ele depende do handoff, que traz a pasta e o comando de conferência.

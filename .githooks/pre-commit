@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SENSITIVE='(^|/)([^/]*\.env|\.env\..+|credentials(\.json)?|secrets\.json|_?\.?netrc|\.pypirc|kubeconfig|service[-_]account[^/]*|id_(rsa|ed25519|ecdsa))$|\.(tfstate|tfstate\.backup|tfvars|tfvars\.json|tfplan|pem|key|pfx|p12|jks|keystore)$|(^|/)\.(aws|ssh|kube|terraform)/'
+ALLOWED='\.(example|sample|template)$|(^|/)(example|sample)\.env$'
+MAX_BYTES=$((10 * 1024 * 1024))
+
+branch=$(git branch --show-current)
+if [[ "$branch" =~ ^(main|master)$ ]] && git rev-parse --verify --quiet HEAD >/dev/null; then
+  echo "Commit bloqueado: a $branch só recebe mudança por PR."
+  echo "Crie uma worktree: git worktree add .worktrees/<nome-curto> -b feature/<nome-curto> origin/main"
+  exit 1
+fi
+
+staged=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR)
+blocked=$(printf '%s\n' "$staged" | grep -E "$SENSITIVE" | grep -v -E "$ALLOWED" || true)
+if [ -n "$blocked" ]; then
+  echo "Commit bloqueado: arquivo sensível no stage."
+  printf '%s\n' "$blocked" | sed 's/^/  /'
+  echo "Tire do stage com git restore --staged <arquivo> e coloque no .gitignore."
+  exit 1
+fi
+
+if [ -n "$staged" ]; then
+  large=$(printf '%s\n' "$staged" | sed 's/^/:/' | git cat-file --batch-check='%(objectsize) %(objectname)' \
+    | paste -d ' ' - <(printf '%s\n' "$staged") | awk -v max="$MAX_BYTES" '$1 + 0 > max { size = $1; $1 = ""; $2 = ""; printf "%s, %d MB\n", $0, size / 1048576 }')
+  if [ -n "$large" ]; then
+    echo "Commit bloqueado: arquivo acima de $((MAX_BYTES / 1048576)) MB no stage."
+    printf '%s\n' "$large"
+    echo "Vídeo bruto, dataset e modelo ficam fora do git, conforme as seções 2 e 19 do AGENTS.md."
+    exit 1
+  fi
+fi
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "Commit bloqueado: gitleaks não está instalado, e sem ele o commit não é verificado."
+  echo "Windows: winget install Gitleaks.Gitleaks. Linux e macOS: github.com/gitleaks/gitleaks/releases."
+  exit 1
+fi
+
+gitleaks git --pre-commit --staged --redact --no-banner --verbose

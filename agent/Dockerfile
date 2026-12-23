@@ -16,6 +16,7 @@ COPY agent/src/ ./src/
 RUN uv sync --frozen --no-dev
 COPY locales/ /app/locales/
 COPY --from=web /app/web/dist/ /app/web/dist/
+RUN pip uninstall --yes --root-user-action=ignore pip
 RUN useradd --create-home wcam && mkdir /reference && chown wcam /reference
 USER wcam
 EXPOSE 8080 8443
