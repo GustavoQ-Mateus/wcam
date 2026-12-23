@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+TRAILERS='^co-authored-by:.*(claude|anthropic|codex|openai|copilot|cursor|gemini)|generated with \[?(claude|codex|copilot|cursor|gemini)|noreply@anthropic\.com|🤖'
+
+if found=$(grep -n -i -E "$TRAILERS" "$1"); then
+  echo "Commit bloqueado: a mensagem credita uma ferramenta de IA."
+  printf '%s\n' "$found" | sed 's/^/  linha /'
+  echo "Tire a linha e refaça o commit."
+  exit 1
+fi

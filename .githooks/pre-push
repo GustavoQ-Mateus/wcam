@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "Push bloqueado: gitleaks não está instalado. Windows: winget install Gitleaks.Gitleaks."
+  exit 1
+fi
+
+zero=0000000000000000000000000000000000000000
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [[ "$remote_ref" =~ ^refs/heads/(main|master)$ ]] && [ "$remote_sha" != "$zero" ]; then
+    echo "Push bloqueado: a ${remote_ref#refs/heads/} só recebe mudança por PR."
+    exit 1
+  fi
+  [ "$local_sha" = "$zero" ] && continue
+  if [ "$remote_sha" = "$zero" ]; then
+    range="$local_sha --not --remotes"
+  else
+    range="$remote_sha..$local_sha"
+  fi
+  if ! gitleaks git --redact --no-banner --log-opts="$range" . </dev/null; then
+    echo "Push bloqueado: o gitleaks achou credencial nos commits de $local_ref."
+    echo "Revogue a credencial primeiro e depois reescreva os commits locais antes de tentar de novo."
+    exit 1
+  fi
+done
