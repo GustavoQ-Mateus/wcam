@@ -1,4 +1,4 @@
-from _comum import block, is_sensitive, read_event
+from _comum import block, find_secret, is_sensitive, read_event
 
 FORBIDDEN_CHARACTERS = {chr(0x2014): "travessão"}
 
@@ -25,6 +25,8 @@ def main() -> None:
     if path and is_sensitive(path):
         block(f"Escrita em arquivo sensível está bloqueada: {path}. Use o .env.example.")
     text = written_text(tool_input)
+    if find_secret(text):
+        block("O conteúdo parece ter uma credencial, como chave da AWS, token do GitHub ou chave privada. Credencial nunca vai para arquivo do projeto. Use variável de ambiente ou o gerenciador de segredos.")
     for character, name in FORBIDDEN_CHARACTERS.items():
         if character in text:
             line = first_line_with(text, character)
